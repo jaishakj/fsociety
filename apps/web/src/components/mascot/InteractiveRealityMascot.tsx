@@ -367,54 +367,92 @@ export function InteractiveRealityMascot({ className = "", title = "Reality Masc
         }
 
         // ----------------------------------------------------
-        // 3. DRAW DYNAMIC PROCEDURAL EYES (Gaze & Expressions)
+        // 3. DRAW DYNAMIC PROCEDURAL EYES (Gaze, Depth & Expressions)
         // ----------------------------------------------------
-        // Left Eye center: (219.0, 456.0)
-        // Right Eye center: (356.5, 455.0)
-        const pupilRadius = 14;
+        // Center coordinates of the character's eye frames:
+        const leftSocketX = 220.0;
+        const leftSocketY = 447.0;
+        const rightSocketX = 358.0;
+        const rightSocketY = 447.0;
 
-        const leftPupilX = 219.0 + s.currentEyeX;
-        const leftPupilY = 456.0 + s.currentEyeY;
+        // Inner eye frame dimensions:
+        const socketW = 46;
+        const socketH = 44;
 
-        const rightPupilX = 356.5 + s.currentEyeX;
-        const rightPupilY = 455.0 + s.currentEyeY;
+        // Pupil dimensions:
+        const pupilW = 26;
+        const pupilH = 34;
+        const maxGazeX = 9.0;
+        const maxGazeY = 7.0;
 
-        const drawEye = (cx: number, cy: number, isRight: boolean) => {
+        // Smooth gaze tracking clamped to socket:
+        const gazeX = Math.max(-maxGazeX, Math.min(maxGazeX, s.currentEyeX));
+        const gazeY = Math.max(-maxGazeY, Math.min(maxGazeY, s.currentEyeY));
+
+        const drawEye = (socketCenterX: number, socketCenterY: number, isRight: boolean) => {
           ctx.save();
-          ctx.translate(cx, cy);
+          ctx.translate(socketCenterX, socketCenterY);
 
+          // 1. Clip everything strictly inside the character's pink eye frame socket!
+          // This guarantees that animated pupils, lids, and effects stay naturally seated inside the frame!
+          ctx.beginPath();
+          ctx.roundRect(-socketW * 0.5, -socketH * 0.5, socketW, socketH, [13, 13, 20, 20]);
+          ctx.clip();
+
+          // 2. Soft atmospheric ambient occlusion shadow under the bangs
+          const bgGrad = ctx.createLinearGradient(0, -socketH * 0.5, 0, socketH * 0.5);
+          bgGrad.addColorStop(0, "rgba(8, 7, 12, 0.45)");
+          bgGrad.addColorStop(1, "rgba(25, 20, 28, 0.05)");
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(-socketW * 0.5, -socketH * 0.5, socketW, socketH);
+
+          // 3. Render Expression / Pupil
           if (s.reaction === "dizzy") {
-            // Spiral dizzy eye
+            // Hypnotic rotating cyber spiral
+            ctx.save();
             ctx.rotate(s.time * 8);
-            ctx.fillStyle = "#ff6699";
-            ctx.font = "bold 36px 'JetBrains Mono', monospace";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillText("@", 0, 0);
-          } else if (s.reaction === "happy") {
-            // Smiling closed arc eye (^ ^)
-            ctx.strokeStyle = "#ff77a8";
-            ctx.lineWidth = 7;
+            ctx.strokeStyle = "#ff4081";
+            ctx.shadowColor = "#00e5ff";
+            ctx.shadowBlur = 12;
+            ctx.lineWidth = 3.5;
             ctx.lineCap = "round";
             ctx.beginPath();
-            ctx.arc(0, 6, 18, Math.PI * 1.15, Math.PI * 1.85);
+            for (let a = 0; a < Math.PI * 4; a += 0.18) {
+              const r = 2.0 + a * 2.8;
+              const x = Math.cos(a) * r;
+              const y = Math.sin(a) * r;
+              if (a === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+          } else if (s.reaction === "happy") {
+            // Cute glowing smiling arc (^ ^)
+            ctx.strokeStyle = "#ff77a8";
+            ctx.shadowColor = "#ff4081";
+            ctx.shadowBlur = 14;
+            ctx.lineWidth = 5;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.arc(0, 4, 15, Math.PI * 1.15, Math.PI * 1.85);
             ctx.stroke();
 
-            // Soft pink blush
-            ctx.fillStyle = "rgba(255, 100, 160, 0.32)";
+            // Soft pink blush on cheek below socket
+            ctx.fillStyle = "rgba(255, 75, 140, 0.35)";
             ctx.beginPath();
-            ctx.ellipse(isRight ? 18 : -18, 42, 20, 9, 0, 0, Math.PI * 2);
+            ctx.ellipse(isRight ? 18 : -18, 24, 20, 9, 0, 0, Math.PI * 2);
             ctx.fill();
           } else if (s.reaction === "starstruck") {
-            // Glowing golden star eye
+            // Glowing golden/neon-pink rotating star
+            ctx.save();
             ctx.rotate(s.time * 4);
             ctx.fillStyle = "#ffea00";
-            ctx.shadowColor = "#ffe600";
-            ctx.shadowBlur = 16;
+            ctx.shadowColor = "#ff77a8";
+            ctx.shadowBlur = 18;
             ctx.beginPath();
             const spikes = 4;
-            const outerR = 22;
-            const innerR = 8;
+            const outerR = 21;
+            const innerR = 7;
             for (let sp = 0; sp < spikes * 2; sp++) {
               const r = sp % 2 === 0 ? outerR : innerR;
               const angle = (sp * Math.PI) / spikes;
@@ -425,54 +463,110 @@ export function InteractiveRealityMascot({ className = "", title = "Reality Masc
             }
             ctx.closePath();
             ctx.fill();
+            ctx.restore();
           } else {
-            // Glossy dark pupil with specular highlights
-            const blinkScale = s.isBlinking ? 0.08 : 1;
-            ctx.scale(s.reaction === "surprised" ? 1.25 : 1, blinkScale);
+            // High-fidelity 3D Cyber-Vinyl Gaze Tracking Eye
+            ctx.save();
+            ctx.translate(gazeX, gazeY);
 
-            // Dark pupil
-            ctx.fillStyle = "#1e1b22";
+            const isSurprised = s.reaction === "surprised";
+            const scale = isSurprised ? 1.18 : 1.0;
+            ctx.scale(scale, scale);
+
+            // A. Deep obsidian pupil capsule
+            const pupilGrad = ctx.createLinearGradient(0, -pupilH * 0.5, 0, pupilH * 0.5);
+            pupilGrad.addColorStop(0, "#0c0a10");
+            pupilGrad.addColorStop(0.5, "#15101a");
+            pupilGrad.addColorStop(1, "#230e1d");
+            ctx.fillStyle = pupilGrad;
             ctx.beginPath();
-            ctx.arc(0, 0, pupilRadius, 0, Math.PI * 2);
+            ctx.roundRect(-pupilW * 0.5, -pupilH * 0.5, pupilW, pupilH, pupilW * 0.5);
             ctx.fill();
 
-            // Specular catchlight
-            if (!s.isBlinking) {
-              ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+            // B. Luminescent cyber-pink inner iris ring
+            ctx.strokeStyle = "rgba(255, 95, 160, 0.7)";
+            ctx.lineWidth = 1.8;
+            ctx.shadowColor = "#ff4081";
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            ctx.roundRect(-pupilW * 0.5 + 1.2, -pupilH * 0.5 + 1.2, pupilW - 2.4, pupilH - 2.4, (pupilW - 2.4) * 0.5);
+            ctx.stroke();
+            ctx.shadowBlur = 0; // reset shadow
+
+            // C. Deep core aperture dot
+            ctx.fillStyle = "#040306";
+            ctx.beginPath();
+            ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // D. Primary studio specular catchlight (top-right curved capsule)
+            ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+            ctx.beginPath();
+            ctx.ellipse(pupilW * 0.22, -pupilH * 0.22, 3.8, 6.2, Math.PI * 0.12, 0, Math.PI * 2);
+            ctx.fill();
+
+            // E. Secondary ambient rim reflection (bottom-left)
+            ctx.fillStyle = "rgba(255, 140, 190, 0.45)";
+            ctx.beginPath();
+            ctx.ellipse(-pupilW * 0.22, pupilH * 0.22, 2.2, 4.0, -Math.PI * 0.12, 0, Math.PI * 2);
+            ctx.fill();
+
+            // F. Micro catchlight sparkle
+            ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+            ctx.beginPath();
+            ctx.arc(-pupilW * 0.15, -pupilH * 0.32, 1.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+
+            // 4. Organic smooth eyelid blink (drapes down naturally from under bangs)
+            if (s.isBlinking) {
+              ctx.fillStyle = "#18141e";
               ctx.beginPath();
-              ctx.arc(pupilRadius * 0.3, -pupilRadius * 0.35, pupilRadius * 0.35, 0, Math.PI * 2);
+              ctx.rect(-socketW * 0.5 - 2, -socketH * 0.5 - 2, socketW + 4, socketH * 0.88);
               ctx.fill();
 
-              // Secondary reflection
-              ctx.fillStyle = "rgba(255, 255, 255, 0.3)";
+              // Stylized eyelid crease line with soft pink accent
+              ctx.strokeStyle = "rgba(255, 120, 170, 0.75)";
+              ctx.lineWidth = 2.5;
+              ctx.lineCap = "round";
               ctx.beginPath();
-              ctx.arc(-pupilRadius * 0.35, pupilRadius * 0.35, pupilRadius * 0.2, 0, Math.PI * 2);
-              ctx.fill();
+              ctx.moveTo(-socketW * 0.4, socketH * 0.38);
+              ctx.quadraticCurveTo(0, socketH * 0.44, socketW * 0.4, socketH * 0.38);
+              ctx.stroke();
             }
           }
 
           ctx.restore();
         };
 
-        drawEye(leftPupilX, leftPupilY, false);
-        drawEye(rightPupilX, rightPupilY, true);
+        drawEye(leftSocketX, leftSocketY, false);
+        drawEye(rightSocketX, rightSocketY, true);
 
         // ----------------------------------------------------
-        // 4. CHEST MECHANICAL GEAR ROTATION & GLOW
+        // 4. CHEST MECHANICAL GEAR ROTATION & DIRECTIONAL SHADOW
         // ----------------------------------------------------
-        // Gear center: (283, 612)
+        // True geometric center: (284.5, 622.7)
         if (s.gearImg) {
           ctx.save();
-          ctx.translate(283, 612);
+          ctx.translate(284.5, 622.7);
           ctx.rotate(s.gearRotation);
 
-          // Subtle neon gear glow on click
+          // Realistic directional contact drop shadow onto hoodie
+          ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+          ctx.shadowBlur = 9;
+          ctx.shadowOffsetX = 1;
+          ctx.shadowOffsetY = 4;
+
+          // Reactive cyber bloom on happy/starstruck clicks
           if (s.reaction === "happy" || s.reaction === "starstruck") {
-            ctx.shadowColor = "rgba(255, 110, 180, 0.85)";
-            ctx.shadowBlur = 24;
+            ctx.shadowColor = "rgba(255, 90, 160, 0.95)";
+            ctx.shadowBlur = 28;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 0;
           }
 
-          ctx.drawImage(s.gearImg, -57, -62, 115, 125);
+          ctx.drawImage(s.gearImg, -70, -70, 140, 140);
           ctx.restore();
         }
 
