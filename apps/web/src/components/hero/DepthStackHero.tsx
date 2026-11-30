@@ -1,4 +1,5 @@
 import { InteractiveHeroMascot } from "@/components/mascot/InteractiveHeroMascot";
+import { InteractiveRealityMascot } from "@/components/mascot/InteractiveRealityMascot";
 import gsap from "gsap";
 import { useEffect, useRef } from "react";
 
@@ -106,6 +107,8 @@ export function DepthStackHero({
         >
           {imageUrl === "/hero-model.png" ? (
             <InteractiveHeroMascot title={title} />
+          ) : imageUrl === "/reality-hero.jpg" ? (
+            <InteractiveRealityMascot title={title} />
           ) : (
             <div className="relative aspect-[3/4] w-full overflow-visible md:h-full md:w-auto flex items-end justify-center">
               <img
