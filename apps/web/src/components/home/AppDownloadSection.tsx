@@ -1,9 +1,141 @@
 import { ArrowDownToLine, Smartphone } from "lucide-react";
+import { useEffect, useState } from "react";
 
-const ANDROID_APK_URL =
-  "https://github.com/jaishakj/fsociety-app/releases/download/android-apk-v0.16/fsociety-debug-arm64.apk";
+const GITHUB_RELEASES_API =
+  "https://api.github.com/repos/jaishakj/fsociety-app/releases?per_page=10";
+const FALLBACK_APK_URL =
+  "https://github.com/jaishakj/fsociety-app/releases/latest/download/fsociety-release-arm64.apk";
+const FALLBACK_APK_FILENAME = "fsociety-release-arm64.apk";
+const CACHE_KEY = "fsociety.android_apk_release.v1";
+const CACHE_TTL_MS = 5 * 60 * 1000;
+
+interface ReleaseAsset {
+  name?: string;
+  browser_download_url?: string;
+}
+
+interface GitHubRelease {
+  tag_name?: string;
+  name?: string;
+  draft?: boolean;
+  prerelease?: boolean;
+  assets?: ReleaseAsset[];
+}
+
+interface ResolvedApk {
+  url: string;
+  filename: string;
+  version: string | null;
+}
+
+function pickApkAsset(assets: ReleaseAsset[] = []): ReleaseAsset | undefined {
+  const apkAssets = assets.filter(
+    (asset) =>
+      typeof asset.name === "string" &&
+      asset.name.toLowerCase().endsWith(".apk") &&
+      typeof asset.browser_download_url === "string" &&
+      asset.browser_download_url.startsWith("https://"),
+  );
+
+  return (
+    apkAssets.find((asset) => asset.name?.toLowerCase() === FALLBACK_APK_FILENAME) ??
+    apkAssets.find((asset) => /release.*arm64.*\.apk$/i.test(asset.name ?? "")) ??
+    apkAssets.find((asset) => /release.*\.apk$/i.test(asset.name ?? "")) ??
+    apkAssets[0]
+  );
+}
+
+function extractVersionLabel(tagName?: string, releaseName?: string): string | null {
+  const source = `${tagName ?? ""} ${releaseName ?? ""}`;
+  const match = source.match(/v\d+(?:\.\d+)*/i);
+  return match ? match[0].toLowerCase() : null;
+}
+
+function resolveLatestApk(releases: GitHubRelease[]): ResolvedApk | null {
+  const stable = releases.filter((release) => !release.draft && !release.prerelease);
+  const candidates = [...stable, ...releases.filter((release) => !release.draft && release.prerelease)];
+
+  for (const release of candidates) {
+    const asset = pickApkAsset(release.assets);
+    if (asset?.browser_download_url && asset.name) {
+      return {
+        url: asset.browser_download_url,
+        filename: asset.name,
+        version: extractVersionLabel(release.tag_name, release.name),
+      };
+    }
+  }
+
+  return null;
+}
+
+function readCachedApk(): ResolvedApk | null {
+  try {
+    const raw = window.sessionStorage.getItem(CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<ResolvedApk> & { fetchedAt?: number };
+    if (
+      typeof parsed.fetchedAt === "number" &&
+      Date.now() - parsed.fetchedAt < CACHE_TTL_MS &&
+      typeof parsed.url === "string" &&
+      typeof parsed.filename === "string"
+    ) {
+      return {
+        url: parsed.url,
+        filename: parsed.filename,
+        version: typeof parsed.version === "string" ? parsed.version : null,
+      };
+    }
+  } catch {
+    // Ignore storage errors in private browsing or restricted contexts.
+  }
+  return null;
+}
+
+function writeCachedApk(apk: ResolvedApk): void {
+  try {
+    window.sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ...apk, fetchedAt: Date.now() }));
+  } catch {
+    // Ignore storage errors in private browsing or restricted contexts.
+  }
+}
 
 export function AppDownloadSection() {
+  const [apk, setApk] = useState<ResolvedApk>(() => {
+    const cached = typeof window !== "undefined" ? readCachedApk() : null;
+    return (
+      cached ?? {
+        url: FALLBACK_APK_URL,
+        filename: FALLBACK_APK_FILENAME,
+        version: null,
+      }
+    );
+  });
+
+  useEffect(() => {
+    if (readCachedApk()) return;
+
+    const controller = new AbortController();
+
+    fetch(GITHUB_RELEASES_API, {
+      headers: { Accept: "application/vnd.github+json" },
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? (res.json() as Promise<GitHubRelease[]>) : null))
+      .then((releases) => {
+        if (!Array.isArray(releases)) return;
+        const resolved = resolveLatestApk(releases);
+        if (!resolved) return;
+        setApk(resolved);
+        writeCachedApk(resolved);
+      })
+      .catch(() => {
+        // Keep the GitHub latest-release permalink fallback if the API request fails.
+      });
+
+    return () => controller.abort();
+  }, []);
+
   return (
     <section
       aria-labelledby="android-app-heading"
@@ -41,8 +173,8 @@ export function AppDownloadSection() {
 
         <div className="flex flex-col items-stretch gap-3 sm:items-start md:items-end">
           <a
-            href={ANDROID_APK_URL}
-            download="fsociety-debug-arm64.apk"
+            href={apk.url}
+            download={apk.filename}
             aria-label="Download the FSOCIETY Android app for ARM64"
             className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[var(--color-signal)] px-6 text-sm font-semibold text-[var(--color-void)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-signal)] sm:min-w-64"
           >
@@ -51,6 +183,12 @@ export function AppDownloadSection() {
           </a>
           <p className="text-center font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-steel)] sm:text-left md:text-right">
             Android <span aria-hidden="true">·</span> ARM64 APK
+            {apk.version ? (
+              <>
+                {" "}
+                <span aria-hidden="true">·</span> {apk.version}
+              </>
+            ) : null}
           </p>
         </div>
       </div>
