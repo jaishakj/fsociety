@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { DiwaliSaleSection } from "@/components/home/DiwaliSaleSection";
+import { AppDownloadSection } from "@/components/home/AppDownloadSection";
 import { DepthStackHero } from "@/components/hero/DepthStackHero";
 import { ProductCard } from "@/components/product/ProductCard";
 import { AmbientGlow } from "@/components/ui/AmbientGlow";
@@ -61,7 +61,7 @@ export default function HomePage() {
         ]}
       />
 
-      <DiwaliSaleSection />
+      <AppDownloadSection />
 
       <section className="relative z-10 mt-20">
         <div className="mb-7 flex items-end justify-between gap-4">
