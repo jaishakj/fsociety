@@ -1,7 +1,7 @@
 import { ArrowDownToLine, Smartphone } from "lucide-react";
 
 const ANDROID_APK_URL =
-  "https://github.com/jaishakj/fsociety-app/releases/download/android-apk/fsociety-release-arm64.apk";
+  "https://github.com/jaishakj/fsociety-app/releases/download/android-apk-v0.16/fsociety-debug-arm64.apk";
 
 export function AppDownloadSection() {
   return (
@@ -42,7 +42,7 @@ export function AppDownloadSection() {
         <div className="flex flex-col items-stretch gap-3 sm:items-start md:items-end">
           <a
             href={ANDROID_APK_URL}
-            download="fsociety-release-arm64.apk"
+            download="fsociety-debug-arm64.apk"
             aria-label="Download the FSOCIETY Android app for ARM64"
             className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[var(--color-signal)] px-6 text-sm font-semibold text-[var(--color-void)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-signal)] sm:min-w-64"
           >
