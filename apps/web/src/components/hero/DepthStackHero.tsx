@@ -1,3 +1,5 @@
+import { InteractiveHeroMascot } from "@/components/mascot/InteractiveHeroMascot";
+import { InteractiveRealityMascot } from "@/components/mascot/InteractiveRealityMascot";
 import gsap from "gsap";
 import { useEffect, useRef } from "react";
 
@@ -100,12 +102,23 @@ export function DepthStackHero({
       {imageUrl ? (
         <div
           ref={imageRef}
-          className="relative z-10 mx-auto mt-5 w-full max-w-[18rem] sm:mt-7 sm:max-w-sm lg:absolute lg:right-10 lg:-top-4 lg:bottom-0 lg:mx-0 lg:mt-0 lg:w-auto xl:right-16"
+          className="relative z-10 mx-auto mt-5 w-full max-w-[18rem] sm:mt-7 sm:max-w-sm lg:absolute lg:right-10 lg:-top-8 lg:bottom-0 lg:mx-0 lg:mt-0 lg:w-auto xl:right-16 flex items-end justify-center"
           style={{ transformStyle: "preserve-3d" }}
         >
-          <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl md:h-full md:w-auto">
-            <img src={imageUrl} alt={title} className="h-full w-full object-contain object-center md:object-cover md:object-top" />
-          </div>
+          {imageUrl === "/hero-model.png" ? (
+            <InteractiveHeroMascot title={title} />
+          ) : imageUrl === "/reality-hero.jpg" ? (
+            <InteractiveRealityMascot title={title} />
+          ) : (
+            <div className="relative aspect-[3/4] w-full overflow-visible md:h-full md:w-auto flex items-end justify-center">
+              <img
+                src={imageUrl}
+                alt={title}
+                className="h-full w-full object-contain object-bottom drop-shadow-[0_25px_40px_rgba(0,0,0,0.7)] select-none transition-transform duration-300 hover:scale-[1.02]"
+                draggable={false}
+              />
+            </div>
+          )}
         </div>
       ) : null}
 

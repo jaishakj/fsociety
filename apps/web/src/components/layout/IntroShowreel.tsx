@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { TypeGardenEngine } from "@/components/layout/typeGardenEngine";
 
-const INTRO_SEEN_KEY = "fsociety-showreel-seen";
+const INTRO_SEEN_KEY = "fsociety-garden-intro-seen";
 const INTRO_TEXT = "Fsociety";
 const INTRO_DURATION_MS = 6200;
 const FADE_OUT_MS = 420;
