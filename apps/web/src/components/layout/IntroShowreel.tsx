@@ -1,9 +1,14 @@
-import gsap from "gsap";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-const INTRO_SEEN_KEY = "fsociety-luxury-intro-seen";
+import { TypeGardenEngine } from "@/components/layout/typeGardenEngine";
 
-function shouldShowIntro() {
+const INTRO_SEEN_KEY = "fsociety-garden-intro-seen";
+const INTRO_TEXT = "Fsociety";
+const INTRO_DURATION_MS = 6200;
+const FADE_OUT_MS = 420;
+const SENTINEL = String.fromCharCode(0x200b);
+
+function shouldShowShowreel() {
   if (typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     return false;
   }
@@ -16,237 +21,392 @@ function shouldShowIntro() {
 }
 
 export function IntroShowreel() {
-  const [visible, setVisible] = useState(shouldShowIntro);
-  const [percent, setPercent] = useState(0);
+  const [visible, setVisible] = useState(shouldShowShowreel);
+  const [closing, setClosing] = useState(false);
+  const [interacted, setInteracted] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const topCurtainRef = useRef<HTMLDivElement>(null);
-  const bottomCurtainRef = useRef<HTMLDivElement>(null);
-  const centerContentRef = useRef<HTMLDivElement>(null);
-  const progressLineRef = useRef<HTMLDivElement>(null);
-  const timelineRef = useRef<gsap.core.Timeline | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const skipRef = useRef<HTMLButtonElement>(null);
+  const progressRef = useRef<HTMLSpanElement>(null);
+
+  const engineRef = useRef<TypeGardenEngine | null>(null);
+  const interactedRef = useRef(false);
+  const closingRef = useRef(false);
+  const autoTimersRef = useRef<number[]>([]);
+  const closeTimerRef = useRef<number | null>(null);
+  const keyDownHandledRef = useRef(false);
+  const composingRef = useRef(false);
+  const inputValRef = useRef(SENTINEL);
+  const pointerTypeRef = useRef("mouse");
+
+  const startFadeOut = useCallback(() => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    setClosing(true);
+
+    const finish = () => setVisible(false);
+    const root = rootRef.current;
+    if (root && root.getAnimations().length === 0) {
+      window.setTimeout(finish, FADE_OUT_MS);
+      return;
+    }
+    window.setTimeout(finish, FADE_OUT_MS);
+  }, []);
+
+  const cancelAutoSequence = useCallback(() => {
+    if (!interactedRef.current) {
+      interactedRef.current = true;
+      setInteracted(true);
+    }
+    while (autoTimersRef.current.length > 0) {
+      const id = autoTimersRef.current.pop();
+      if (id !== undefined) window.clearTimeout(id);
+    }
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
 
   useEffect(() => {
-    if (!visible || !rootRef.current) return;
+    if (!visible || !canvasRef.current || !rootRef.current) return;
 
     try {
       window.sessionStorage.setItem(INTRO_SEEN_KEY, "1");
     } catch {
-      // storage unavailable in private browsing modes
+      // The intro still plays when storage is unavailable; it simply won't persist the dismissal.
     }
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    const root = rootRef.current;
-    const topCurtain = topCurtainRef.current;
-    const bottomCurtain = bottomCurtainRef.current;
-    const centerContent = centerContentRef.current;
-    const progressLine = progressLineRef.current;
+    const canvas = canvasRef.current;
+    const engine = new TypeGardenEngine(canvas);
+    engineRef.current = engine;
 
-    const tl = gsap.timeline({
-      onComplete: () => {
-        setVisible(false);
-        document.body.style.overflow = previousOverflow;
-      },
-    });
-    timelineRef.current = tl;
-
-    // Counter object for fast, fluid numeric tweening (0 -> 100)
-    const counter = { val: 0 };
-
-    // 1. Initial State: Fade in Center Content gracefully
-    tl.fromTo(
-      centerContent,
-      { autoAlpha: 0, y: 16, scale: 0.98 },
-      { autoAlpha: 1, y: 0, scale: 1, duration: 0.35, ease: "power3.out" },
-      0.05
-    );
-
-    // 2. Animate counter & progress bar simultaneously (0.1s to 0.88s)
-    tl.to(
-      counter,
-      {
-        val: 100,
-        duration: 0.78,
-        ease: "power2.inOut",
-        onUpdate: () => {
-          setPercent(Math.round(counter.val));
-        },
-      },
-      0.1
-    );
-
-    if (progressLine) {
-      tl.fromTo(
-        progressLine,
-        { scaleX: 0, transformOrigin: "left center" },
-        { scaleX: 1, duration: 0.78, ease: "power2.inOut" },
-        0.1
-      );
+    const inputEl = inputRef.current;
+    if (inputEl) {
+      inputValRef.current = SENTINEL;
+      inputEl.value = SENTINEL;
     }
 
-    // 3. Subtle wordmark lift at 100%
-    tl.to(
-      centerContent,
-      {
-        autoAlpha: 0,
-        y: -12,
-        scale: 0.97,
-        duration: 0.25,
-        ease: "power2.in",
-      },
-      0.92
-    );
-
-    // 4. Split Silk Curtain Reveal (0.95s to 1.35s)
-    if (topCurtain && bottomCurtain) {
-      tl.to(
-        topCurtain,
-        {
-          yPercent: -100,
-          duration: 0.42,
-          ease: "power4.inOut",
-        },
-        0.95
-      );
-      tl.to(
-        bottomCurtain,
-        {
-          yPercent: 100,
-          duration: 0.42,
-          ease: "power4.inOut",
-        },
-        0.95
-      );
+    const isTouch = Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+    if (!isTouch && inputEl) {
+      window.setTimeout(() => inputEl.focus({ preventScroll: true }), 40);
     }
 
-    // 5. Root overlay fades out
-    tl.to(
-      root,
-      {
-        autoAlpha: 0,
-        duration: 0.15,
-        ease: "power2.out",
-      },
-      1.25
-    );
+    let rafId = 0;
+    let pausedAt: number | null = null;
+    let remainingMs = INTRO_DURATION_MS;
+    let runStartedAt = performance.now();
 
-    // Skip handler on keypress
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
-        dismiss();
+    const updateProgress = (now: number) => {
+      if (interactedRef.current || closingRef.current || !progressRef.current) return;
+      const elapsed = now - runStartedAt;
+      const ratio = Math.max(0, Math.min(1, (INTRO_DURATION_MS - remainingMs + elapsed) / INTRO_DURATION_MS));
+      progressRef.current.style.transform = `scaleX(${ratio})`;
+    };
+
+    const scheduleExit = (ms: number) => {
+      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+      if (interactedRef.current || closingRef.current) return;
+      runStartedAt = performance.now();
+      remainingMs = ms;
+      closeTimerRef.current = window.setTimeout(() => {
+        if (!interactedRef.current) startFadeOut();
+      }, ms);
+    };
+
+    const tick = (now: number) => {
+      rafId = window.requestAnimationFrame(tick);
+      engine.step(now);
+      updateProgress(now);
+    };
+
+    const startLoop = () => {
+      if (rafId) return;
+      engine.resetClock();
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      if (!rafId) return;
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    };
+
+    startLoop();
+
+    let startedTyping = false;
+    const beginIntroTyping = () => {
+      if (startedTyping || interactedRef.current) return;
+      startedTyping = true;
+      engine.resetFontCache();
+      scheduleExit(INTRO_DURATION_MS);
+
+      Array.from(INTRO_TEXT).forEach((ch, idx) => {
+        const timer = window.setTimeout(() => {
+          if (interactedRef.current || closingRef.current) return;
+          engine.addChar(ch, performance.now());
+        }, 160 + idx * 135);
+        autoTimersRef.current.push(timer);
+      });
+    };
+
+    const fontFallbackTimer = window.setTimeout(beginIntroTyping, 450);
+    if (document.fonts && document.fonts.load) {
+      document.fonts
+        .load('700 100px "Playfair Display"')
+        .then(() => {
+          window.clearTimeout(fontFallbackTimer);
+          beginIntroTyping();
+        })
+        .catch(() => {
+          window.clearTimeout(fontFallbackTimer);
+          beginIntroTyping();
+        });
+    } else {
+      window.clearTimeout(fontFallbackTimer);
+      beginIntroTyping();
+    }
+
+    const onResize = () => engine.resize();
+    const onPointerDown = (e: PointerEvent) => {
+      pointerTypeRef.current = e.pointerType || "mouse";
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      engine.setPointer(e.clientX, e.clientY);
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (e.pointerType && e.pointerType !== "mouse") engine.setPointer(null, null);
+    };
+    const onPointerLeave = () => {
+      engine.setPointer(null, null);
+    };
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop();
+        if (closeTimerRef.current !== null && !interactedRef.current) {
+          pausedAt = performance.now();
+          remainingMs = Math.max(0, remainingMs - (pausedAt - runStartedAt));
+          window.clearTimeout(closeTimerRef.current);
+          closeTimerRef.current = null;
+        }
+      } else {
+        startLoop();
+        if (pausedAt !== null && !interactedRef.current && !closingRef.current) {
+          pausedAt = null;
+          scheduleExit(remainingMs);
+        }
       }
     };
+
+    const markKeyDown = () => {
+      keyDownHandledRef.current = true;
+      window.setTimeout(() => {
+        keyDownHandledRef.current = false;
+      }, 0);
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (closingRef.current) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        startFadeOut();
+        return;
+      }
+      if (e.key === "Tab") {
+        if (document.activeElement !== skipRef.current) {
+          e.preventDefault();
+          skipRef.current?.focus();
+        }
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.target instanceof HTMLButtonElement && (e.key === "Enter" || e.key === " ")) return;
+
+      if (e.key === "Backspace") {
+        e.preventDefault();
+        cancelAutoSequence();
+        markKeyDown();
+        engine.witherLast(performance.now());
+        return;
+      }
+      if (e.key === "Enter") {
+        e.preventDefault();
+        cancelAutoSequence();
+        markKeyDown();
+        engine.clear(performance.now());
+        return;
+      }
+      if (e.key.length === 1) {
+        e.preventDefault();
+        cancelAutoSequence();
+        markKeyDown();
+        engine.addChar(e.key, performance.now());
+      }
+    };
+
+    const applyInputDiff = (el: HTMLInputElement) => {
+      if (keyDownHandledRef.current) {
+        inputValRef.current = composingRef.current ? el.value : SENTINEL;
+        if (!composingRef.current) el.value = SENTINEL;
+        return;
+      }
+      const oldVal = inputValRef.current ?? SENTINEL;
+      const curVal = el.value;
+      let p = 0;
+      while (p < oldVal.length && p < curVal.length && oldVal[p] === curVal[p]) p++;
+      let dels = oldVal.length - p;
+      if (p === 0 && oldVal[0] === SENTINEL && oldVal.length > 1) dels -= 1;
+
+      const now = performance.now();
+      if (dels > 0 || curVal.slice(p).replace(SENTINEL, "").length > 0) {
+        cancelAutoSequence();
+      }
+      for (let i = 0; i < dels; i++) engine.witherLast(now);
+      for (const ch of curVal.slice(p)) {
+        if (ch === SENTINEL) continue;
+        if (ch.charCodeAt(0) === 10) engine.clear(now);
+        else engine.addChar(ch, now);
+      }
+      if (composingRef.current) {
+        inputValRef.current = curVal;
+      } else {
+        el.value = SENTINEL;
+        inputValRef.current = SENTINEL;
+      }
+    };
+
+    const onInput = () => {
+      if (inputEl) applyInputDiff(inputEl);
+    };
+    const onCompositionStart = () => {
+      composingRef.current = true;
+    };
+    const onCompositionEnd = () => {
+      composingRef.current = false;
+      window.setTimeout(() => {
+        if (inputEl && !composingRef.current) applyInputDiff(inputEl);
+      }, 0);
+    };
+
+    window.addEventListener("resize", onResize);
+    window.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
+    document.addEventListener("pointerleave", onPointerLeave);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     window.addEventListener("keydown", onKeyDown);
+    if (inputEl) {
+      inputEl.addEventListener("input", onInput);
+      inputEl.addEventListener("compositionstart", onCompositionStart);
+      inputEl.addEventListener("compositionend", onCompositionEnd);
+    }
 
     return () => {
+      stopLoop();
+      window.clearTimeout(fontFallbackTimer);
+      while (autoTimersRef.current.length > 0) {
+        const id = autoTimersRef.current.pop();
+        if (id !== undefined) window.clearTimeout(id);
+      }
+      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
+      document.removeEventListener("pointerleave", onPointerLeave);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("keydown", onKeyDown);
-      tl.kill();
+      if (inputEl) {
+        inputEl.removeEventListener("input", onInput);
+        inputEl.removeEventListener("compositionstart", onCompositionStart);
+        inputEl.removeEventListener("compositionend", onCompositionEnd);
+      }
       document.body.style.overflow = previousOverflow;
     };
-  }, [visible]);
-
-  const dismiss = () => {
-    if (timelineRef.current) {
-      timelineRef.current.kill();
-    }
-    document.body.style.overflow = "";
-    setVisible(false);
-  };
+  }, [cancelAutoSequence, startFadeOut, visible]);
 
   if (!visible) return null;
+
+  const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.target instanceof HTMLElement && e.target.closest("button")) return;
+    const isTouch = e.pointerType && e.pointerType !== "mouse";
+    if (!isTouch) {
+      inputRef.current?.focus({ preventScroll: true });
+    } else if (e.target === canvasRef.current && e.cancelable) {
+      e.preventDefault();
+    }
+    if (e.target === canvasRef.current) {
+      engineRef.current?.spawnFly(e.clientX, e.clientY);
+    }
+  };
+
+  const handleStageClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (pointerTypeRef.current !== "mouse" && e.target === canvasRef.current) {
+      inputRef.current?.focus({ preventScroll: true });
+    }
+  };
 
   return (
     <div
       ref={rootRef}
-      className="fixed inset-0 z-[1200] flex items-center justify-center overflow-hidden select-none cursor-pointer"
-      onClick={dismiss}
+      className={`tg-intro-overlay${closing ? " is-closing" : ""}`}
       role="dialog"
       aria-modal="true"
-      aria-label="FSOCIETY Fashion House Entrance"
+      aria-label="FSOCIETY loading intro"
+      onPointerDown={handleStagePointerDown}
+      onClick={handleStageClick}
     >
-      {/* Top Split Silk Curtain */}
-      <div
-        ref={topCurtainRef}
-        className="absolute inset-x-0 top-0 h-1/2 bg-[#09090b] border-b border-white/[0.04] shadow-[0_10px_30px_rgba(0,0,0,0.8)]"
-        style={{ willChange: "transform" }}
-      >
-        {/* Subtle Luxury Radial Vignette */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_100%,rgba(255,46,67,0.06),transparent_60%)]" />
-      </div>
+      <canvas ref={canvasRef} className="tg-intro-canvas" />
+      <input
+        ref={inputRef}
+        className="tg-intro-input"
+        aria-label="Type to grow a garden"
+        autoCapitalize="off"
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
+      />
 
-      {/* Bottom Split Silk Curtain */}
-      <div
-        ref={bottomCurtainRef}
-        className="absolute inset-x-0 bottom-0 h-1/2 bg-[#09090b] border-t border-white/[0.04] shadow-[0_-10px_30px_rgba(0,0,0,0.8)]"
-        style={{ willChange: "transform" }}
-      >
-        {/* Subtle Luxury Radial Vignette */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(230,200,162,0.05),transparent_60%)]" />
-      </div>
-
-      {/* Center High-Fashion Brand Stage */}
-      <div
-        ref={centerContentRef}
-        className="relative z-10 flex flex-col items-center justify-center text-center px-6 max-w-lg w-full pointer-events-none"
-      >
-        {/* Editorial Eyebrow */}
-        <div className="flex items-center gap-2 mb-4">
-          <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-signal)] shadow-[0_0_8px_var(--color-signal)] animate-pulse" />
-          <span className="font-mono text-[10px] tracking-[0.3em] uppercase text-[var(--color-steel)]">
-            AUTUMN / WINTER 2026 • ATELIER
-          </span>
+      <header className="tg-intro-header">
+        <div className="tg-intro-brand">
+          <img className="tg-intro-mark" src="/favicon.svg" alt="" />
+          <span className="tg-intro-wordmark">FSOCIETY</span>
         </div>
 
-        {/* Brand Monogram Icon */}
-        <div className="relative mb-5 flex items-center justify-center">
-          <img
-            src="/favicon.svg"
-            alt=""
-            className="w-10 h-10 drop-shadow-[0_0_16px_rgba(255,46,67,0.4)]"
-          />
+        <button
+          ref={skipRef}
+          type="button"
+          className="tg-intro-skip"
+          onClick={startFadeOut}
+        >
+          {interacted ? "Enter site" : "Skip intro"} <span aria-hidden="true">↗</span>
+        </button>
+      </header>
+
+      <footer className="tg-intro-footer">
+        <div className="tg-intro-hints">
+          <span className="tg-intro-fine">type to grow</span>
+          <span className="tg-intro-coarse">tap to type</span>
+          <span>space cuts</span>
+          <span className="tg-intro-fine">backspace withers</span>
+          <span className="tg-intro-coarse">⌫ withers</span>
+          <span className="tg-intro-fine">enter clears</span>
+          <span className="tg-intro-coarse">return clears</span>
         </div>
 
-        {/* High-Fashion Wordmark */}
-        <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-[0.22em] text-[var(--color-paper)] uppercase pl-[0.22em] leading-none mb-2">
-          FSOCIETY
-        </h1>
-
-        {/* Subtitle */}
-        <p className="font-mono text-[10px] sm:text-xs tracking-[0.26em] uppercase text-white/50 pl-[0.26em] mb-7">
-          HAUTE COUTURE & READY-TO-WEAR
-        </p>
-
-        {/* Luxury Hairline Progress Tracker */}
-        <div className="w-48 sm:w-60 h-[1.5px] bg-white/10 relative overflow-hidden rounded-full mb-3">
-          <div
-            ref={progressLineRef}
-            className="absolute inset-0 bg-gradient-to-r from-[var(--color-signal)] via-[#e6c8a2] to-[var(--color-paper)] shadow-[0_0_10px_rgba(255,46,67,0.8)]"
-          />
-        </div>
-
-        {/* Chic Tabular Numerical Counter */}
-        <div className="flex items-center justify-between w-48 sm:w-60 font-mono text-[11px] text-[var(--color-steel)]">
-          <span className="tracking-[0.15em]">PARIS • TOKYO</span>
-          <span className="tabular-nums font-medium text-white/90 tracking-wider">
-            {String(percent).padStart(2, "0")}%
-          </span>
-        </div>
-      </div>
-
-      {/* Discreet Luxury Skip Pill (Bottom Right) */}
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          dismiss();
-        }}
-        data-cursor
-        className="absolute bottom-6 right-6 z-20 font-mono text-[10px] tracking-[0.2em] uppercase text-white/40 hover:text-white px-3 py-1.5 rounded-full border border-white/10 hover:border-white/30 hover:bg-white/5 transition-all duration-200"
-      >
-        Skip ↗
-      </button>
+        {!interacted ? (
+          <div className="tg-intro-progress" aria-hidden="true">
+            <span ref={progressRef} className="tg-intro-progress-fill" />
+          </div>
+        ) : null}
+      </footer>
     </div>
   );
 }
