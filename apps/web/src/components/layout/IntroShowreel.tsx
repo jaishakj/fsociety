@@ -4,8 +4,8 @@ import { TypeGardenEngine } from "@/components/layout/typeGardenEngine";
 
 const INTRO_SEEN_KEY = "fsociety-garden-intro-seen";
 const INTRO_TEXT = "Fsociety";
-const INTRO_DURATION_MS = 6200;
-const FADE_OUT_MS = 420;
+const INTRO_DURATION_MS = 2850;
+const FADE_OUT_MS = 350;
 const SENTINEL = String.fromCharCode(0x200b);
 
 function shouldShowShowreel() {
@@ -150,12 +150,12 @@ export function IntroShowreel() {
         const timer = window.setTimeout(() => {
           if (interactedRef.current || closingRef.current) return;
           engine.addChar(ch, performance.now());
-        }, 160 + idx * 135);
+        }, 60 + idx * 85);
         autoTimersRef.current.push(timer);
       });
     };
 
-    const fontFallbackTimer = window.setTimeout(beginIntroTyping, 450);
+    const fontFallbackTimer = window.setTimeout(beginIntroTyping, 300);
     if (document.fonts && document.fonts.load) {
       document.fonts
         .load('700 100px "Playfair Display"')
