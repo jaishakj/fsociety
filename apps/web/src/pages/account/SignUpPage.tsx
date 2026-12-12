@@ -1,8 +1,16 @@
-import { useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { useCustomerAuth } from "@/auth/customerAuth";
+import { ProgressSteps } from "@/components/feedback/ProgressSteps";
+import { ValidationChecklist } from "@/components/feedback/ValidationChecklist";
 import { Button } from "@/components/ui/Button";
+import { passwordValidationRules } from "@/lib/passwordValidation";
+
+const SETUP_STEPS = [
+  { id: "account", label: "Account" },
+  { id: "shipping", label: "Shipping" },
+];
 
 function registrationError(error: unknown) {
   const response = typeof error === "object" && error !== null && "response" in error
@@ -22,11 +30,17 @@ export default function SignUpPage() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
+  const rules = useMemo(
+    () => passwordValidationRules(password, confirmPassword),
+    [password, confirmPassword],
+  );
+  const passwordReady = rules.every((rule) => rule.met);
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    if (password !== confirmPassword) {
-      setError("The passwords do not match.");
+    if (!passwordReady) {
+      setError("Meet both password requirements before continuing.");
       return;
     }
     setSaving(true);
@@ -45,6 +59,9 @@ export default function SignUpPage() {
       <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-signal)]">FSOCIETY / ACCOUNT</p>
       <h1 className="mt-3 font-display text-4xl text-[var(--color-paper)]">Make it yours.</h1>
       <p className="mt-3 max-w-md text-sm leading-6 text-[var(--color-steel)]">Create your account with email and password. Add your shipping phone and address in the next step.</p>
+
+      <ProgressSteps steps={SETUP_STEPS} current={0} label="Account setup" className="mt-8" />
+
       <form onSubmit={submit} className="mt-8 grid gap-5 rounded-3xl border border-white/10 bg-[var(--color-panel)] p-5 sm:p-8">
         <label className="grid gap-2 text-sm text-[var(--color-steel)]">
           Email address
@@ -52,15 +69,17 @@ export default function SignUpPage() {
         </label>
         <label className="grid gap-2 text-sm text-[var(--color-steel)]">
           Password
-          <input required type="password" autoComplete="new-password" minLength={12} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} className="min-h-12 rounded-xl border border-white/10 bg-[var(--color-void)] px-4 text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]" />
-          <span className="text-xs">Use at least 12 characters.</span>
+          <input required type="password" autoComplete="new-password" minLength={12} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} aria-describedby="password-requirements" className="min-h-12 rounded-xl border border-white/10 bg-[var(--color-void)] px-4 text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]" />
         </label>
         <label className="grid gap-2 text-sm text-[var(--color-steel)]">
           Confirm password
-          <input required type="password" autoComplete="new-password" minLength={12} maxLength={128} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className="min-h-12 rounded-xl border border-white/10 bg-[var(--color-void)] px-4 text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]" />
+          <input required type="password" autoComplete="new-password" minLength={12} maxLength={128} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} aria-describedby="password-requirements" className="min-h-12 rounded-xl border border-white/10 bg-[var(--color-void)] px-4 text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]" />
         </label>
+        <div id="password-requirements">
+          <ValidationChecklist rules={rules} />
+        </div>
         {error ? <p role="alert" className="text-sm text-[var(--color-signal)]">{error}</p> : null}
-        <Button type="submit" disabled={saving || !auth.isLoaded} className="w-full">{saving ? "Creating account…" : "Create account"}</Button>
+        <Button type="submit" disabled={saving || !auth.isLoaded || !passwordReady} className="w-full">{saving ? "Creating account…" : "Create account"}</Button>
         <p className="text-xs leading-5 text-[var(--color-steel)]">Your password is stored as a one-way Argon2 hash. Your shipping details are stored separately in the store database.</p>
       </form>
       <p className="mt-6 text-sm text-[var(--color-steel)]">Already a member? <Link className="text-[var(--color-paper)] underline underline-offset-4" to="/sign-in">Sign in</Link></p>

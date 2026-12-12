@@ -1,16 +1,22 @@
 import gsap from "gsap";
-import { Heart } from "lucide-react";
 import type { MouseEvent } from "react";
-import { useRef } from "react";
+import { useRef, type MutableRefObject } from "react";
 import { Link } from "react-router-dom";
 
+import { MouseSpotlight } from "@/components/interactions/MouseSpotlight";
+import { useParticleBurst } from "@/components/feedback/ParticleBurst";
+import { ExpandingButton } from "@/components/shared/ExpandingButton";
+import { HeartActionIcon } from "@/components/shared/MorphIcons";
+import { useMouseSpotlight } from "@/hooks/useMouseSpotlight";
 import { useWishlistStore } from "@/stores/wishlistStore";
 import type { Product } from "@/types/product";
 
 export function ProductCard({ product }: { product: Product }) {
-  const cardRef = useRef<HTMLAnchorElement>(null);
+  const cardRef = useRef<HTMLAnchorElement>(null) as MutableRefObject<HTMLAnchorElement | null>;
   const isWishlisted = useWishlistStore((state) => state.has(product.id));
   const toggleWishlist = useWishlistStore((state) => state.toggle);
+  const { burst } = useParticleBurst();
+  const spotlight = useMouseSpotlight<HTMLAnchorElement>();
 
   function onMove(e: MouseEvent<HTMLAnchorElement>) {
     const el = cardRef.current;
@@ -30,6 +36,9 @@ export function ProductCard({ product }: { product: Product }) {
   function onWishlistClick(e: MouseEvent<HTMLButtonElement>) {
     e.preventDefault();
     e.stopPropagation();
+    if (!isWishlisted) {
+      burst({ x: e.clientX, y: e.clientY, count: 8 });
+    }
     toggleWishlist(product);
   }
 
@@ -37,12 +46,17 @@ export function ProductCard({ product }: { product: Product }) {
 
   return (
     <Link
-      ref={cardRef}
+      ref={(node) => {
+        cardRef.current = node;
+        spotlight.ref.current = node;
+      }}
       to={`/product/${product.slug}`}
       data-cursor
       onMouseMove={onMove}
       onMouseLeave={onLeave}
-      className="product-card group block min-w-0 rounded-3xl border border-white/10 bg-[var(--color-panel)] p-3 sm:p-4"
+      onPointerMove={spotlight.handlers.onPointerMove}
+      onPointerLeave={spotlight.handlers.onPointerLeave}
+      className="product-card group relative block min-w-0 rounded-3xl border border-white/10 bg-[var(--color-panel)] p-3 sm:p-4"
       style={{ perspective: "800px" }}
     >
       <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-black/40">
@@ -54,18 +68,13 @@ export function ProductCard({ product }: { product: Product }) {
             className="product-card-image h-full w-full object-cover"
           />
         ) : null}
-        <button
-          type="button"
-          data-cursor
+        <ExpandingButton
           onClick={onWishlistClick}
-          aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-          className="absolute right-2 top-2 flex min-h-12 min-w-12 items-center justify-center rounded-full border border-white/15 bg-[var(--color-panel)] transition-colors hover:bg-[var(--color-void)]"
-        >
-          <Heart
-            size={16}
-            className={isWishlisted ? "fill-[var(--color-signal)] text-[var(--color-signal)]" : "text-white"}
-          />
-        </button>
+          icon={<HeartActionIcon active={isWishlisted} />}
+          label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+          expandedLabel={isWishlisted ? "Saved" : "Save"}
+          className="absolute right-2 top-2 z-10 min-w-12 justify-center border border-white/15 bg-[var(--color-panel)] px-3 hover:bg-[var(--color-void)]"
+        />
       </div>
       <div className="mt-3 flex min-w-0 flex-col items-start gap-2 sm:mt-4 sm:flex-row sm:items-center sm:justify-between">
         <h3 className="line-clamp-2 min-w-0 text-sm text-[var(--color-paper)]">{product.name}</h3>
@@ -73,6 +82,7 @@ export function ProductCard({ product }: { product: Product }) {
           {product.currency} {product.price}
         </span>
       </div>
+      <MouseSpotlight className="rounded-3xl" />
     </Link>
   );
 }

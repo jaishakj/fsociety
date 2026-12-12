@@ -1,7 +1,9 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { X } from "lucide-react";
+import { ShoppingBag, X } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { AnimatedNumber } from "@/components/feedback/AnimatedNumber";
+import { PlusMinusIcon } from "@/components/shared/MorphIcons";
 import { Button } from "@/components/ui/Button";
 import { handleDialogKeyDown, useDialogFocusRestore } from "@/components/ui/dialogKeyboard";
 import { productUsesApparelSizes } from "@/lib/productSizing";
@@ -59,75 +61,109 @@ export function CartDrawer() {
             </div>
 
             <div className="mt-6 flex-1">
-              {items.length === 0 ? (
-                <p className="text-sm text-[var(--color-steel)]">Your bag is empty.</p>
-              ) : (
-                <ul className="space-y-4">
+              <AnimatePresence>
+                {items.length === 0 ? (
+                  <motion.div
+                    key="empty"
+                    initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={reduceMotion ? { duration: 0.12 } : { duration: 0.3, delay: 0.16 }}
+                    className="flex flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-white/10 px-6 py-12 text-center"
+                  >
+                    <span className="grid h-14 w-14 place-items-center rounded-full bg-white/5 text-[var(--color-steel)]">
+                      <ShoppingBag size={22} aria-hidden="true" />
+                    </span>
+                    <p className="text-sm text-[var(--color-steel)]">Your bag is empty.</p>
+                    <Link to="/shop" onClick={close} data-cursor className="text-sm text-[var(--color-signal)] underline underline-offset-4">
+                      Find something to wear
+                    </Link>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
+              <motion.ul layout={!reduceMotion} className="space-y-4">
+                <AnimatePresence initial={false}>
                   {items.map((item) => (
-                    <li key={item.id} className="flex gap-4">
-                      {item.image ? (
-                        <img src={item.image} alt={item.name} className="h-20 w-16 rounded-lg object-cover" />
-                      ) : (
-                        <div className="h-20 w-16 rounded-lg bg-black/40" />
-                      )}
-                      <div className="flex-1">
-                        <p className="text-sm text-[var(--color-paper)]">{item.name}</p>
-                        <p className="font-mono mt-1 text-xs text-[var(--color-signal)]">
-                          {item.currency} {item.price}
-                        </p>
-                        {productUsesApparelSizes(item.categorySlug, item.categoryName) ? (
-                          item.size ? (
-                            <p className="mt-1 text-xs text-[var(--color-steel)]">Size {item.size}</p>
-                          ) : (
-                            <button
-                              type="button"
-                              data-cursor
-                              onClick={() => requestCartItemSize(item.id)}
-                              className="mt-1 rounded text-left text-xs text-[var(--color-signal)] underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)]"
-                            >
-                              Choose size
-                            </button>
-                          )
-                        ) : null}
-                        <div className="mt-2 flex items-center gap-1">
-                          <button
-                            data-cursor
-                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                            className="min-h-12 min-w-10 rounded-full border border-white/10 text-xs text-[var(--color-steel)] transition-colors hover:bg-white/5"
-                            aria-label={`Decrease quantity of ${item.name}`}
-                          >
-                            &minus;
-                          </button>
-                          <span className="font-mono text-xs text-[var(--color-paper)]">{item.quantity}</span>
-                          <button
-                            data-cursor
-                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                            className="min-h-12 min-w-10 rounded-full border border-white/10 text-xs text-[var(--color-steel)] transition-colors hover:bg-white/5"
-                            aria-label={`Increase quantity of ${item.name}`}
-                          >
-                            +
-                          </button>
-                        </div>
-                      </div>
-                      <button
-                        data-cursor
-                        onClick={() => removeItem(item.id)}
-                        aria-label={`Remove ${item.name} from bag`}
-                        className="flex min-h-12 min-w-12 items-center justify-center rounded-full text-[var(--color-steel)] transition-colors hover:bg-white/5 hover:text-[var(--color-signal)]"
+                      <motion.li
+                        key={item.id}
+                        layout={!reduceMotion}
+                        initial={reduceMotion ? false : { opacity: 0, x: 18 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 24, scale: 0.97 }}
+                        transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                        className="flex gap-4"
                       >
-                        <X size={14} />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
+                        {item.image ? (
+                          <img src={item.image} alt={item.name} className="h-20 w-16 rounded-lg object-cover" />
+                        ) : (
+                          <div className="h-20 w-16 rounded-lg bg-black/40" />
+                        )}
+                        <div className="flex-1">
+                          <p className="text-sm text-[var(--color-paper)]">{item.name}</p>
+                          <p className="font-mono mt-1 text-xs text-[var(--color-signal)]">
+                            {item.currency} {item.price}
+                          </p>
+                          {productUsesApparelSizes(item.categorySlug, item.categoryName) ? (
+                            item.size ? (
+                              <p className="mt-1 text-xs text-[var(--color-steel)]">Size {item.size}</p>
+                            ) : (
+                              <button
+                                type="button"
+                                data-cursor
+                                onClick={() => requestCartItemSize(item.id)}
+                                className="mt-1 rounded text-left text-xs text-[var(--color-signal)] underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)]"
+                              >
+                                Choose size
+                              </button>
+                            )
+                          ) : null}
+                          <div className="mt-2 flex items-center gap-1">
+                            <button
+                              data-cursor
+                              onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                              className="grid min-h-12 min-w-10 place-items-center rounded-full border border-white/10 text-[var(--color-steel)] transition-colors hover:bg-white/5"
+                              aria-label={`Decrease quantity of ${item.name}`}
+                            >
+                              <PlusMinusIcon minus size={12} />
+                            </button>
+                            <motion.span
+                              key={item.quantity}
+                              initial={reduceMotion ? false : { opacity: 0, y: -6, scale: 0.9 }}
+                              animate={{ opacity: 1, y: 0, scale: 1 }}
+                              transition={reduceMotion ? { duration: 0.01 } : { type: "spring", stiffness: 520, damping: 30 }}
+                              className="font-mono w-5 text-center text-xs text-[var(--color-paper)]"
+                            >
+                              {item.quantity}
+                            </motion.span>
+                            <button
+                              data-cursor
+                              onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                              className="grid min-h-12 min-w-10 place-items-center rounded-full border border-white/10 text-[var(--color-steel)] transition-colors hover:bg-white/5"
+                              aria-label={`Increase quantity of ${item.name}`}
+                            >
+                              <PlusMinusIcon size={12} />
+                            </button>
+                          </div>
+                        </div>
+                        <button
+                          data-cursor
+                          onClick={() => removeItem(item.id)}
+                          aria-label={`Remove ${item.name} from bag`}
+                          className="grid min-h-12 min-w-12 place-items-center rounded-full text-[var(--color-steel)] transition-colors hover:bg-white/5 hover:text-[var(--color-signal)]"
+                        >
+                          <X size={14} />
+                        </button>
+                      </motion.li>
+                    ))}
+                  </AnimatePresence>
+                </motion.ul>
             </div>
 
             {items.length > 0 ? (
               <div className="mt-6 border-t border-white/10 pt-4">
                 <div className="flex items-center justify-between text-sm text-[var(--color-paper)]">
                   <span>Subtotal</span>
-                  <span>INR {totalPrice.toFixed(2)}</span>
+                  <AnimatedNumber value={totalPrice} decimals={2} prefix="INR " />
                 </div>
                 <Link
                   to="/checkout"

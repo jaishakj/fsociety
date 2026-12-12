@@ -1,5 +1,7 @@
+import { useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 
+import { FloatingSelectionToolbar } from "@/components/interactions/FloatingSelectionToolbar";
 import { ConceptCard } from "../components/ConceptCard";
 import { ConceptSections } from "../components/ConceptSections";
 import { SourceList } from "../components/SourceList";
@@ -17,13 +19,15 @@ export default function ConceptDetailPage() {
   const { slug } = useParams();
   const { data: concept, isLoading } = useConcept(slug);
   const { data: related } = useRelatedConcepts(slug);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   if (isLoading || !concept) {
     return <p className="py-24 text-center text-[var(--color-steel)]">Loading&hellip;</p>;
   }
 
   return (
-    <div className="pb-24">
+    <div ref={contentRef} className="pb-24">
+      <FloatingSelectionToolbar containerRef={contentRef} />
       <section className="mt-6 rounded-[32px] border border-white/10 bg-[var(--color-panel)] px-6 py-16 md:px-16">
         <Link
           to={`/reality/topics/${concept.domain.slug}`}

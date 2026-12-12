@@ -3,7 +3,13 @@ import { Navigate, useNavigate } from "react-router-dom";
 
 import { useCustomerAuth } from "@/auth/customerAuth";
 import { getShippingProfile, saveShippingProfile, type ShippingProfile } from "@/auth/shippingProfile";
+import { ProgressSteps } from "@/components/feedback/ProgressSteps";
 import { Button } from "@/components/ui/Button";
+
+const SETUP_STEPS = [
+  { id: "account", label: "Account" },
+  { id: "shipping", label: "Shipping" },
+];
 
 const emptyProfile: ShippingProfile = {
   phone_number: "",
@@ -76,6 +82,13 @@ export default function ShippingProfilePage() {
       <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-signal)]">DELIVERY DETAILS</p>
       <h1 className="mt-3 font-display text-4xl text-[var(--color-paper)]">Where should it go?</h1>
       <p className="mt-3 text-sm leading-6 text-[var(--color-steel)]">Add your phone number and shipping address to finish setting up your account. Only you and authorized store administrators can access these details.</p>
+      <ProgressSteps
+        steps={SETUP_STEPS}
+        current={1}
+        completed={["account"]}
+        label="Account setup"
+        className="mt-8"
+      />
       <form onSubmit={submit} className="mt-8 grid gap-5 rounded-3xl border border-white/10 bg-[var(--color-panel)] p-5 sm:grid-cols-2 sm:p-8">
         <label className="grid gap-2 text-sm text-[var(--color-steel)] sm:col-span-2">Mobile number<input required autoComplete="tel" type="tel" inputMode="tel" minLength={7} maxLength={32} value={profile.phone_number} onChange={(event) => update("phone_number", event.target.value)} className="min-h-12 rounded-xl border border-white/10 bg-[var(--color-void)] px-4 text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]" /></label>
         <label className="grid gap-2 text-sm text-[var(--color-steel)] sm:col-span-2">Address line 1<input required autoComplete="address-line1" maxLength={200} value={profile.address_line_1} onChange={(event) => update("address_line_1", event.target.value)} className="min-h-12 rounded-xl border border-white/10 bg-[var(--color-void)] px-4 text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]" /></label>

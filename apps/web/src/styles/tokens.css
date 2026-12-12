@@ -15,4 +15,92 @@
 
 :root {
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring-soft: cubic-bezier(0.34, 1.56, 0.64, 1);
+  color-scheme: dark;
+}
+
+/*
+ * Light theme derived from the existing void / panel / paper / signal palette.
+ * The dark theme remains the untouched default identity; this alternate is an
+ * opt-in inversion that keeps the same typography, accents and layout rhythm.
+ */
+[data-theme="light"] {
+  --color-void: #f2efe8;
+  --color-panel: #fbf9f4;
+  --color-paper: #121216;
+  --color-steel: #5c606b;
+  --color-signal: #d31830;
+  --color-signal-dim: #f7e2e4;
+  color-scheme: light;
+}
+
+/* Invert the translucent hairlines and overlays that are hard-coded as white
+ * or black in the existing components. Selectors are escaped Tailwind classes
+ * so the original utility markup does not need to be rewritten. */
+[data-theme="light"] .border-white\/10 {
+  border-color: rgb(18 18 22 / 0.12);
+}
+
+[data-theme="light"] .border-white\/15 {
+  border-color: rgb(18 18 22 / 0.16);
+}
+
+[data-theme="light"] .border-white\/20 {
+  border-color: rgb(18 18 22 / 0.2);
+}
+
+[data-theme="light"] .border-white\/25 {
+  border-color: rgb(18 18 22 / 0.24);
+}
+
+[data-theme="light"] .bg-white\/5 {
+  background-color: rgb(18 18 22 / 0.05);
+}
+
+[data-theme="light"] .bg-white\/10 {
+  background-color: rgb(18 18 22 / 0.08);
+}
+
+[data-theme="light"] .bg-white\/\[0\.03\] {
+  background-color: rgb(18 18 22 / 0.03);
+}
+
+[data-theme="light"] .bg-white\/\[0\.06\] {
+  background-color: rgb(18 18 22 / 0.06);
+}
+
+[data-theme="light"] .hover\:bg-white\/5:hover {
+  background-color: rgb(18 18 22 / 0.06);
+}
+
+[data-theme="light"] .hover\:bg-white\/\[0\.03\]:hover {
+  background-color: rgb(18 18 22 / 0.04);
+}
+
+[data-theme="light"] .hover\:bg-white\/\[0\.06\]:hover {
+  background-color: rgb(18 18 22 / 0.07);
+}
+
+[data-theme="light"] .bg-black\/30 {
+  background-color: rgb(18 18 22 / 0.06);
+}
+
+[data-theme="light"] .bg-black\/40 {
+  background-color: rgb(18 18 22 / 0.08);
+}
+
+[data-theme="light"] .text-white {
+  color: var(--color-paper);
+}
+
+[data-theme="light"] .text-white\/5 {
+  color: rgb(18 18 22 / 0.05);
+}
+
+[data-theme="light"] .hover\:text-white:hover {
+  color: var(--color-paper);
+}
+
+[data-theme="light"] .product-card-image {
+  filter: saturate(0.96);
 }

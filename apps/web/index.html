@@ -24,6 +24,23 @@
     />
   </head>
   <body>
+    <script>
+      // Apply the persisted theme before first paint to avoid a flash of the
+      // wrong palette. Dark remains the product's default identity.
+      (function () {
+        try {
+          var theme = window.localStorage.getItem("fsociety.theme");
+          if (theme === "light") {
+            document.documentElement.dataset.theme = "light";
+            document.documentElement.style.colorScheme = "light";
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute("content", "#F2EFE8");
+          }
+        } catch (error) {
+          /* Storage can be unavailable in private browsing. */
+        }
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

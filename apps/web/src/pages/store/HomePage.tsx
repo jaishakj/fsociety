@@ -3,7 +3,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { AppDownloadSection } from "@/components/home/AppDownloadSection";
+import { ProductGridSkeleton } from "@/components/feedback/Skeleton";
 import { DepthStackHero } from "@/components/hero/DepthStackHero";
+import { Magnetic } from "@/components/interactions/Magnetic";
 import { ProductCard } from "@/components/product/ProductCard";
 import { AmbientGlow } from "@/components/ui/AmbientGlow";
 import { Button } from "@/components/ui/Button";
@@ -122,7 +124,7 @@ export default function HomePage() {
         {isError ? (
           <StateMessage title="Couldn't load new arrivals" action={<Button variant="outline" data-cursor onClick={() => refetch()}>Retry</Button>} />
         ) : isLoading ? (
-          <p className="text-[var(--color-steel)]">Loading…</p>
+          <ProductGridSkeleton count={4} className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4" />
         ) : newArrivals.length === 0 ? (
           <p className="text-[var(--color-steel)]">New pieces will appear here as they arrive.</p>
         ) : (
@@ -137,7 +139,7 @@ export default function HomePage() {
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--color-steel)]">FSOCIETY / New collection</p>
           <h2 className="mt-3 font-display text-3xl text-[var(--color-paper)] sm:text-4xl">Your next favourite starts here.</h2>
         </div>
-        <Link to="/shop"><Button>Explore all styles</Button></Link>
+        <Link to="/shop"><Magnetic strength={6}><Button>Explore all styles</Button></Magnetic></Link>
       </section>
     </div>
   );

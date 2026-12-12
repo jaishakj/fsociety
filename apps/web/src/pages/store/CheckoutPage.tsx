@@ -3,6 +3,7 @@ import { Link, Navigate } from "react-router-dom";
 
 import { useCustomerAuth } from "@/auth/customerAuth";
 import { getShippingProfile } from "@/auth/shippingProfile";
+import { AnimatedNumber } from "@/components/feedback/AnimatedNumber";
 import { productUsesApparelSizes } from "@/lib/productSizing";
 import { useCartStore } from "@/stores/cartStore";
 
@@ -124,7 +125,7 @@ export default function CheckoutPage() {
           <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-4">
             <span className="text-[var(--color-paper)]">Estimated cart total</span>
             <span className="font-mono text-lg text-[var(--color-signal)]">
-              {items[0].currency} {totalPrice.toFixed(2)}
+              <AnimatedNumber value={totalPrice} decimals={2} prefix={`${items[0].currency} `} />
             </span>
           </div>
         </section>

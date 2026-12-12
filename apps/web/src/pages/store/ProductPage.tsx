@@ -1,13 +1,19 @@
-import { Heart, Minus, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { motion } from "motion/react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { DepthStackHero } from "@/components/hero/DepthStackHero";
+import { ProductDetailSkeleton } from "@/components/feedback/Skeleton";
+import { Magnetic } from "@/components/interactions/Magnetic";
 import { ProductGrid } from "@/components/product/ProductGrid";
+import { HeartActionIcon, PlusMinusIcon } from "@/components/shared/MorphIcons";
+import { PageOverlay } from "@/components/shared/PageOverlay";
 import { AmbientGlow } from "@/components/ui/AmbientGlow";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { StateMessage } from "@/components/ui/StateMessage";
+import { useParticleBurst } from "@/components/feedback/ParticleBurst";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useProduct, useRelatedProducts } from "@/hooks/useProducts";
 import { productSizesForCategory, type ProductSize } from "@/lib/productSizing";
 import { useCartStore } from "@/stores/cartStore";
@@ -27,6 +33,8 @@ export default function ProductPage() {
   const addItem = useCartStore((state) => state.addItem);
   const isWishlisted = useWishlistStore((state) => (product ? state.has(product.id) : false));
   const toggleWishlist = useWishlistStore((state) => state.toggle);
+  const { burst } = useParticleBurst();
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     setSelectedIndex(0);
@@ -42,7 +50,7 @@ export default function ProductPage() {
   }, [added]);
 
   if (isLoading) {
-    return <p className="py-24 text-center text-[var(--color-steel)]">Loading&hellip;</p>;
+    return <ProductDetailSkeleton />;
   }
 
   if (isError || !product) {
@@ -64,12 +72,26 @@ export default function ProductPage() {
   const lowStock = !outOfStock && product.stock <= LOW_STOCK_THRESHOLD;
   const availableSizes = productSizesForCategory(product.category.slug, product.category.name);
 
-  const handleAddToBag = () => {
-    setAdded(addItem(product, quantity, selectedSize));
+  const handleAddToBag = (event?: MouseEvent<HTMLButtonElement>) => {
+    const wasAdded = addItem(product, quantity, selectedSize);
+    setAdded(wasAdded);
+    if (wasAdded && event) {
+      burst({ x: event.clientX, y: event.clientY, count: 10 });
+    }
+  };
+
+  const handleWishlistToggle = (event: MouseEvent<HTMLButtonElement>) => {
+    if (product && !isWishlisted) burst({ x: event.clientX, y: event.clientY, count: 8 });
+    toggleWishlist(product);
   };
 
   return (
-    <div className="relative pb-36 md:pb-24">
+    <motion.div
+      className="relative pb-36 md:pb-24"
+      initial={reduceMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: reduceMotion ? 0.12 : 0.3 }}
+    >
       <AmbientGlow />
 
       <nav
@@ -110,14 +132,11 @@ export default function ProductPage() {
           <button
             type="button"
             data-cursor
-            onClick={() => toggleWishlist(product)}
+            onClick={handleWishlistToggle}
             aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-            className="absolute right-3 top-3 flex min-h-12 min-w-12 items-center justify-center rounded-full border border-white/15 bg-[var(--color-void)]/80 backdrop-blur transition-colors hover:bg-[var(--color-panel)]"
+            className="absolute right-3 top-3 flex min-h-12 min-w-12 items-center justify-center rounded-full border border-white/15 bg-[var(--color-void)]/80 text-[var(--color-paper)] backdrop-blur transition-colors hover:bg-[var(--color-panel)]"
           >
-            <Heart
-              size={18}
-              className={isWishlisted ? "fill-[var(--color-signal)] text-[var(--color-signal)]" : "text-[var(--color-paper)]"}
-            />
+            <HeartActionIcon active={isWishlisted} size={18} />
           </button>
         </div>
 
@@ -178,7 +197,7 @@ export default function ProductPage() {
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--color-steel)] transition-colors hover:bg-white/5 disabled:pointer-events-none disabled:opacity-30"
                 >
-                  <Minus size={14} />
+                  <PlusMinusIcon minus size={14} />
                 </button>
                 <span className="font-mono w-8 text-center text-sm text-[var(--color-paper)]">{quantity}</span>
                 <button
@@ -189,7 +208,7 @@ export default function ProductPage() {
                   onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
                   className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--color-steel)] transition-colors hover:bg-white/5 disabled:pointer-events-none disabled:opacity-30"
                 >
-                  <Plus size={14} />
+                  <PlusMinusIcon size={14} />
                 </button>
               </div>
             </div>
@@ -223,7 +242,7 @@ export default function ProductPage() {
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
               className="flex min-h-12 min-w-12 items-center justify-center rounded-full text-[var(--color-steel)] transition-colors hover:bg-white/5 disabled:pointer-events-none disabled:opacity-30"
             >
-              <Minus size={14} />
+              <PlusMinusIcon minus size={14} />
             </button>
             <span className="font-mono w-6 text-center text-sm text-[var(--color-paper)]">{quantity}</span>
             <button
@@ -234,26 +253,25 @@ export default function ProductPage() {
               onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
               className="flex min-h-12 min-w-12 items-center justify-center rounded-full text-[var(--color-steel)] transition-colors hover:bg-white/5 disabled:pointer-events-none disabled:opacity-30"
             >
-              <Plus size={14} />
+              <PlusMinusIcon size={14} />
             </button>
           </div>
         ) : null}
 
-        <Button variant="primary" data-cursor disabled={outOfStock} onClick={handleAddToBag}>
-          {outOfStock ? "Out of stock" : added ? "Added to bag" : "Add to bag"}
-        </Button>
+        <Magnetic>
+          <Button variant="primary" data-cursor disabled={outOfStock} onClick={handleAddToBag}>
+            {outOfStock ? "Out of stock" : added ? "Added to bag" : "Add to bag"}
+          </Button>
+        </Magnetic>
 
         <button
           type="button"
           data-cursor
-          onClick={() => toggleWishlist(product)}
+          onClick={handleWishlistToggle}
           aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-          className="flex min-h-12 min-w-12 items-center justify-center rounded-full border border-white/10 bg-[var(--color-panel)] transition-colors hover:bg-white/5"
+          className="flex min-h-12 min-w-12 items-center justify-center rounded-full border border-white/10 bg-[var(--color-panel)] text-[var(--color-paper)] transition-colors hover:bg-white/5"
         >
-          <Heart
-            size={18}
-            className={isWishlisted ? "fill-[var(--color-signal)] text-[var(--color-signal)]" : "text-[var(--color-paper)]"}
-          />
+          <HeartActionIcon active={isWishlisted} size={18} />
         </button>
 
         <Chip>{product.category.name}</Chip>
@@ -280,11 +298,13 @@ export default function ProductPage() {
         </div>
       ) : null}
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[var(--color-void)]/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-12px_32px_rgb(0_0_0/0.25)] backdrop-blur-xl md:hidden">
-        <Button variant="primary" disabled={outOfStock} onClick={handleAddToBag} className="w-full">
-          {outOfStock ? "Out of stock" : added ? "Added to bag" : "Add to bag"}
-        </Button>
-      </div>
+      <PageOverlay>
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[var(--color-void)]/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-12px_32px_rgb(0_0_0/0.25)] backdrop-blur-xl md:hidden">
+          <Button variant="primary" disabled={outOfStock} onClick={handleAddToBag} className="w-full">
+            {outOfStock ? "Out of stock" : added ? "Added to bag" : "Add to bag"}
+          </Button>
+        </div>
+      </PageOverlay>
 
       {related && related.length > 0 ? (
         <section className="relative z-10 mt-20">
@@ -294,6 +314,6 @@ export default function ProductPage() {
           </div>
         </section>
       ) : null}
-    </div>
+    </motion.div>
   );
 }

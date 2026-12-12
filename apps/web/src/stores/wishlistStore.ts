@@ -18,6 +18,8 @@ interface WishlistState {
   items: WishlistItem[];
   toggle: (product: Product) => void;
   remove: (id: string) => void;
+  /** Re-inserts a previously removed item at its original position for undo. */
+  restore: (item: WishlistItem, index: number) => void;
   has: (id: string) => boolean;
 }
 
@@ -50,6 +52,14 @@ export const useWishlistStore = create<WishlistState>()(
         }),
 
       remove: (id) => set((state) => ({ items: state.items.filter((item) => item.id !== id) })),
+
+      restore: (item, index) =>
+        set((state) => {
+          if (state.items.some((current) => current.id === item.id)) return state;
+          const items = [...state.items];
+          items.splice(Math.max(0, Math.min(index, items.length)), 0, item);
+          return { items };
+        }),
 
       has: (id) => get().items.some((item) => item.id === id),
     }),

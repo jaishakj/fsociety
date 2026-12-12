@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Heart, Instagram, Menu, Search, ShoppingBag, UserRound, X } from "lucide-react";
+import { Heart, Instagram, Search, ShoppingBag, UserRound } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 
@@ -8,6 +8,8 @@ import { useSearchStore } from "@/stores/searchStore";
 import { useWishlistStore } from "@/stores/wishlistStore";
 import { handleDialogKeyDown, useDialogFocusRestore } from "@/components/ui/dialogKeyboard";
 import { useCustomerAuth } from "@/auth/customerAuth";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { MenuIcon } from "@/components/shared/MorphIcons";
 
 const NAV_LINKS = [
   { to: "/", label: "Home" },
@@ -83,10 +85,11 @@ export function NavBar() {
             data-cursor
             aria-label={customerAuth.isSignedIn ? "Your account" : "Sign in or create an account"}
             title={customerAuth.isSignedIn ? "Your account" : "Sign in"}
-            className="flex min-h-12 min-w-12 items-center justify-center rounded-full hover:bg-white/5"
+            className="hidden min-h-12 min-w-12 items-center justify-center rounded-full hover:bg-white/5 sm:flex"
           >
             <UserRound size={18} />
           </Link>
+          <ThemeToggle />
           <a
             href="https://instagram.com"
             data-cursor
@@ -101,9 +104,9 @@ export function NavBar() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation-dialog"
             onClick={() => setMobileOpen(true)}
-            className="flex min-h-12 min-w-12 items-center justify-center rounded-full hover:bg-white/5 md:hidden"
+            className="flex min-h-12 min-w-12 items-center justify-center rounded-full text-[var(--color-paper)] hover:bg-white/5 md:hidden"
           >
-            <Menu size={18} />
+            <MenuIcon open={mobileOpen} size={18} />
           </button>
         </div>
       </header>
@@ -134,8 +137,8 @@ export function NavBar() {
             >
               <div className="flex items-center justify-between">
                 <span className="font-display text-lg text-[var(--color-paper)]">FSOCIETY</span>
-                <button data-cursor aria-label="Close menu" onClick={() => setMobileOpen(false)} className="flex min-h-12 min-w-12 items-center justify-center rounded-full hover:bg-white/5">
-                  <X size={20} className="text-[var(--color-steel)]" />
+                <button data-cursor aria-label="Close menu" onClick={() => setMobileOpen(false)} className="flex min-h-12 min-w-12 items-center justify-center rounded-full text-[var(--color-steel)] hover:bg-white/5">
+                  <MenuIcon open size={20} />
                 </button>
               </div>
               <nav className="mt-6 flex flex-col gap-4">

@@ -316,9 +316,124 @@ a {
   transform: translateY(1px);
 }
 
+/*
+ * Physical press feedback. Uses the standalone `scale` property so it composes
+ * with existing transform-based hover/tilt effects instead of replacing them.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  button:not(:disabled) {
+    transition: scale 220ms var(--ease-spring-soft);
+  }
+
+  button:not(:disabled):active {
+    scale: 0.97;
+  }
+
+  a[data-cursor]:active {
+    scale: 0.99;
+  }
+}
+
+/* View Transitions: circular theme reveal from the click origin. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
 ::selection {
   background: var(--color-signal);
   color: var(--color-void);
+}
+
+/* Selection toolbar highlight uses the CSS Custom Highlight API, so the
+ * document DOM is never mutated by a highlight action. */
+::highlight(fsociety-selection) {
+  background: color-mix(in srgb, var(--color-signal) 26%, transparent);
+  color: inherit;
+}
+
+/* Loading placeholders. Dimensions are supplied by the skeleton component and
+ * match the real content to prevent layout shift when data arrives. */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-steel) 14%, transparent);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-paper) 9%, transparent),
+    transparent
+  );
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Particle feedback: small, short-lived, transform/opacity only. */
+.particle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--particle-size);
+  height: var(--particle-size);
+  border-radius: 999px;
+  background: var(--particle-color);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--particle-color) 55%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: particle-fly var(--particle-duration) var(--ease-out-soft) forwards;
+}
+
+@keyframes particle-fly {
+  0% {
+    opacity: 1;
+    transform: translate3d(
+        calc(var(--particle-origin-x) - 50%),
+        calc(var(--particle-origin-y) - 50%),
+        0
+      )
+      scale(0.4);
+  }
+
+  65% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(
+        calc(var(--particle-origin-x) + var(--particle-dx) - 50%),
+        calc(var(--particle-origin-y) + var(--particle-dy) - 50%),
+        0
+      )
+      scale(0);
+  }
+}
+
+.elastic-content {
+  will-change: transform;
 }
 
 .font-display {

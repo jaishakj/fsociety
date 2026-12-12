@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 
 import { useProducts } from "@/hooks/useProducts";
 import { useSearchStore } from "@/stores/searchStore";
+import { SearchResultsSkeleton } from "@/components/feedback/Skeleton";
 import { handleDialogKeyDown, useDialogFocusRestore } from "@/components/ui/dialogKeyboard";
 
 export function SearchModal() {
@@ -75,7 +76,10 @@ export function SearchModal() {
                   Type at least 2 characters to search.
                 </p>
               ) : isLoading ? (
-                <p className="py-6 text-center text-sm text-[var(--color-steel)]" role="status">Searching&hellip;</p>
+                <div role="status">
+                  <span className="sr-only">Searching products…</span>
+                  <SearchResultsSkeleton count={4} />
+                </div>
               ) : results.length === 0 ? (
                 <p className="py-6 text-center text-sm text-[var(--color-steel)]">
                   No products match &ldquo;{debouncedQuery}&rdquo;.

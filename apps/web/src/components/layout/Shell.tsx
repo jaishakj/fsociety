@@ -1,6 +1,9 @@
 import { Outlet } from "react-router-dom";
 
+import { PageTransition } from "@/animations/transitions/PageTransition";
+import { ScrollRestoration } from "@/animations/transitions/ScrollRestoration";
 import { CartDrawer } from "@/components/cart/CartDrawer";
+import { ParticleBurstProvider } from "@/components/feedback/ParticleBurst";
 import { CustomCursor } from "@/components/cursor/CustomCursor";
 import { Footer } from "@/components/layout/Footer";
 import { IntroShowreel } from "@/components/layout/IntroShowreel";
@@ -12,21 +15,29 @@ import { FireflyField } from "@/components/ui/FireflyField";
 
 export function Shell() {
   return (
-    <div className="relative isolate min-h-screen bg-[var(--color-void)] px-4 pb-4 pt-4">
-      <IntroShowreel />
-      <FallingLeavesField />
-      <FireflyField />
-      <CustomCursor />
-      <CartDrawer />
-      <SizeChoiceDialog />
-      <SearchModal />
-      <NavBar />
-      <main className="relative z-[1] mx-auto max-w-6xl">
-        <Outlet />
-      </main>
-      <div className="relative z-[1]">
-        <Footer />
+    <ParticleBurstProvider>
+      <div className="relative isolate min-h-screen bg-[var(--color-void)] px-4 pb-4 pt-4">
+        <IntroShowreel />
+        <FallingLeavesField />
+        <FireflyField />
+        <CustomCursor />
+        <CartDrawer />
+        <SizeChoiceDialog />
+        <SearchModal />
+        <NavBar />
+        <ScrollRestoration />
+        <main className="relative z-[1] mx-auto max-w-6xl">
+          <PageTransition>
+            <Outlet />
+          </PageTransition>
+          {/* Portal target for page-level fixed overlays that must escape the
+              page transition's transform without escaping the app stack. */}
+          <div id="page-overlay-root" />
+        </main>
+        <div className="relative z-[1]">
+          <Footer />
+        </div>
       </div>
-    </div>
+    </ParticleBurstProvider>
   );
 }

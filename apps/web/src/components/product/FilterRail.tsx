@@ -1,5 +1,7 @@
 import type { Category, ProductFilters } from "@/types/product";
 import { OriginDropdown } from "@/components/ui/origin-dropdown";
+import { AnimatedTabList } from "@/components/interactions/AnimatedTabs";
+import { ElasticScrollArea } from "@/components/interactions/ElasticScrollArea";
 
 interface FilterRailProps {
   categories: Category[];
@@ -14,39 +16,28 @@ export function FilterRail({ categories, filters, onChange }: FilterRailProps) {
     { value: "price_desc", label: "Price: High to Low" },
   ] as const;
   const selectedSort = sortOptions.find((option) => option.value === (filters.sort ?? "newest")) ?? sortOptions[0];
+  const categoryTabs = [
+    { id: "all", label: "All" },
+    ...categories.map((category) => ({ id: category.slug, label: category.name })),
+  ];
 
   return (
     <aside aria-label="Product filters" className="rounded-2xl border border-white/10 bg-[var(--color-panel)] p-4 text-sm text-[var(--color-steel)]">
       <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
-        <div role="group" aria-label="Filter by category" className="mobile-filter-scroll -mx-4 flex max-w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:max-w-full sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-          <button
-            data-cursor
-            type="button"
-            aria-pressed={!filters.category}
-            onClick={() => onChange({ ...filters, category: undefined, page: 1 })}
-            className={`min-h-12 rounded-full border px-4 transition-colors ${
-              !filters.category ? "border-[var(--color-signal)] bg-[var(--color-signal)]/10 text-[var(--color-signal)]" : "border-white/10 hover:bg-white/5"
-            }`}
-          >
-            All
-          </button>
-          {categories.map((category) => (
-            <button
-              key={category.id}
-              data-cursor
-              type="button"
-              aria-pressed={filters.category === category.slug}
-              onClick={() => onChange({ ...filters, category: category.slug, page: 1 })}
-              className={`min-h-12 rounded-full border px-4 transition-colors ${
-                filters.category === category.slug
-                  ? "border-[var(--color-signal)] bg-[var(--color-signal)]/10 text-[var(--color-signal)]"
-                  : "border-white/10 hover:bg-white/5"
-              }`}
-            >
-              {category.name}
-            </button>
-          ))}
-        </div>
+        <ElasticScrollArea
+          axis="x"
+          className="mobile-filter-scroll -mx-4 max-w-[calc(100%+2rem)] overflow-x-auto px-4 pb-1 sm:mx-0 sm:max-w-full sm:overflow-visible sm:px-0 sm:pb-0"
+          contentClassName="w-max sm:w-full"
+        >
+          <AnimatedTabList
+            ariaLabel="Filter by category"
+            layoutId="shop-category-indicator"
+            value={filters.category ?? "all"}
+            tabs={categoryTabs}
+            className="w-max sm:w-full sm:flex-wrap"
+            onChange={(id) => onChange({ ...filters, category: id === "all" ? undefined : id, page: 1 })}
+          />
+        </ElasticScrollArea>
         <OriginDropdown
           side="bottom"
           align="end"
