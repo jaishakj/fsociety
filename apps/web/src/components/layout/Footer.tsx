@@ -9,7 +9,7 @@ export function Footer() {
           <span className="font-display text-lg text-[var(--color-paper)]">FSOCIETY</span>
           <p className="mt-3 text-xs">Dresses built for the person who refuses to blend in.</p>
           <a
-            href="https://instagram.com"
+            href="https://www.instagram.com/seiichi.osabe"
             data-cursor
             aria-label="Instagram"
             className="mt-4 inline-flex rounded-full border border-white/10 p-2 hover:text-[var(--color-paper)]"
