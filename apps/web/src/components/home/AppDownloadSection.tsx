@@ -100,6 +100,26 @@ function writeCachedApk(apk: ResolvedApk): void {
   }
 }
 
+function AndroidLogo({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+      className={className}
+    >
+      <g transform="translate(0 0.75)">
+        <path
+          fillRule="evenodd"
+          clipRule="evenodd"
+          d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-1.39-.63-2.92-.91-4.47-.91s-3.08.28-4.47.91L5.65 5.67c-.19-.29-.55-.38-.84-.22-.3.16-.42.54-.26.85l1.84 3.18C4.08 11.17 2.52 13.78 2.18 17h19.64c-.34-3.22-1.9-5.83-4.22-7.52zM7 14c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm10 0c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"
+        />
+      </g>
+    </svg>
+  );
+}
+
 export function AppDownloadSection() {
   const [apk, setApk] = useState<ResolvedApk>(() => {
     const cached = typeof window !== "undefined" ? readCachedApk() : null;
@@ -175,11 +195,13 @@ export function AppDownloadSection() {
           <a
             href={apk.url}
             download={apk.filename}
+            data-cursor
             aria-label="Download the FSOCIETY Android app for ARM64"
-            className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[var(--color-signal)] px-6 text-sm font-semibold text-[var(--color-void)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-signal)] sm:min-w-64"
+            className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full bg-[var(--color-signal)] px-6 text-sm font-semibold text-[var(--color-void)] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-signal)] sm:min-w-64"
           >
-            <ArrowDownToLine size={18} strokeWidth={2} aria-hidden="true" />
-            Download Android app
+            <AndroidLogo className="h-5 w-5 shrink-0" />
+            <span>Download Android app</span>
+            <ArrowDownToLine size={16} strokeWidth={2.2} className="shrink-0 opacity-85" aria-hidden="true" />
           </a>
           <p className="text-center font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-steel)] sm:text-left md:text-right">
             Android <span aria-hidden="true">·</span> ARM64 APK
