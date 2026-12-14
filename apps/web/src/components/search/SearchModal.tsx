@@ -34,17 +34,20 @@ export function SearchModal() {
   return (
     <AnimatePresence>
       {isOpen ? (
-        <>
-          <motion.div
-            className="fixed inset-0 z-[997] bg-black/60"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={reduceMotion ? { duration: 0.12 } : undefined}
-            onClick={close}
-          />
-          <motion.div
-            ref={dialogRef}
+        <motion.div
+          key="search-backdrop"
+          className="fixed inset-0 z-[997] bg-black/60"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={reduceMotion ? { duration: 0.12 } : undefined}
+          onClick={close}
+        />
+      ) : null}
+      {isOpen ? (
+        <motion.div
+          key="search-dialog"
+          ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label="Search products"
@@ -71,50 +74,79 @@ export function SearchModal() {
             </div>
 
             <div className="mt-4" aria-busy={isLoading}>
-              {debouncedQuery.length <= 1 ? (
-                <p className="py-6 text-center text-sm text-[var(--color-steel)]">
-                  Type at least 2 characters to search.
-                </p>
-              ) : isLoading ? (
-                <div role="status">
-                  <span className="sr-only">Searching products…</span>
-                  <SearchResultsSkeleton count={4} />
-                </div>
-              ) : results.length === 0 ? (
-                <p className="py-6 text-center text-sm text-[var(--color-steel)]">
-                  No products match &ldquo;{debouncedQuery}&rdquo;.
-                </p>
-              ) : (
-                <ul aria-label="Search results" className="space-y-1">
-                  {results.map((product) => (
-                    <li key={product.id}>
-                      <Link
-                        to={`/product/${product.slug}`}
-                        data-cursor
-                        onClick={close}
-                        className="flex min-h-16 items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-white/5"
-                      >
-                        {product.images[0]?.url ? (
-                          <img
-                            src={product.images[0].url}
-                            alt={product.name}
-                            className="h-12 w-10 rounded-lg object-cover"
-                          />
-                        ) : (
-                          <div className="h-12 w-10 rounded-lg bg-black/40" />
-                        )}
-                        <span className="flex-1 text-sm text-[var(--color-paper)]">{product.name}</span>
-                        <span className="font-mono text-xs text-[var(--color-signal)]">
-                          {product.currency} {product.price}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
+              <AnimatePresence mode="wait" initial={false}>
+                {debouncedQuery.length <= 1 ? (
+                  <motion.p
+                    key="idle"
+                    initial={reduceMotion ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: reduceMotion ? 0.1 : 0.15 }}
+                    className="py-6 text-center text-sm text-[var(--color-steel)]"
+                  >
+                    Type at least 2 characters to search.
+                  </motion.p>
+                ) : isLoading ? (
+                  <motion.div
+                    key="loading"
+                    role="status"
+                    initial={false}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: reduceMotion ? 0.1 : 0.14 }}
+                  >
+                    <span className="sr-only">Searching products…</span>
+                    <SearchResultsSkeleton count={4} />
+                  </motion.div>
+                ) : results.length === 0 ? (
+                  <motion.p
+                    key="empty"
+                    initial={reduceMotion ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: reduceMotion ? 0.1 : 0.18 }}
+                    className="py-6 text-center text-sm text-[var(--color-steel)]"
+                  >
+                    No products match &ldquo;{debouncedQuery}&rdquo;.
+                  </motion.p>
+                ) : (
+                  <motion.ul
+                    key="results"
+                    initial={reduceMotion ? false : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: reduceMotion ? 0.1 : 0.2 }}
+                    aria-label="Search results"
+                    className="space-y-1"
+                  >
+                    {results.map((product) => (
+                      <li key={product.id}>
+                        <Link
+                          to={`/product/${product.slug}`}
+                          data-cursor
+                          onClick={close}
+                          className="flex min-h-16 items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-white/5"
+                        >
+                          {product.images[0]?.url ? (
+                            <img
+                              src={product.images[0].url}
+                              alt={product.name}
+                              className="h-12 w-10 rounded-lg object-cover"
+                            />
+                          ) : (
+                            <div className="h-12 w-10 rounded-lg bg-black/40" />
+                          )}
+                          <span className="flex-1 text-sm text-[var(--color-paper)]">{product.name}</span>
+                          <span className="font-mono text-xs text-[var(--color-signal)]">
+                            {product.currency} {product.price}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </motion.ul>
+                )}
+              </AnimatePresence>
             </div>
           </motion.div>
-        </>
       ) : null}
     </AnimatePresence>
   );

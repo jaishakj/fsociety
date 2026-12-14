@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState, type MouseEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 
@@ -49,21 +49,37 @@ export default function ProductPage() {
     return () => clearTimeout(timeout);
   }, [added]);
 
-  if (isLoading) {
-    return <ProductDetailSkeleton />;
-  }
-
-  if (isError || !product) {
+  if (isLoading || isError || !product) {
     return (
-      <StateMessage
-        title="Product not found"
-        description="This product may have been removed or the link is incorrect."
-        action={
-          <Link to="/shop" data-cursor className="text-[var(--color-signal)] underline">
-            Back to shop
-          </Link>
-        }
-      />
+      <AnimatePresence mode="wait" initial={false}>
+        {isLoading ? (
+          <motion.div
+            key="loading"
+            initial={false}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0.12 : 0.16 }}
+          >
+            <ProductDetailSkeleton />
+          </motion.div>
+        ) : (
+          <motion.div
+            key="error"
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: reduceMotion ? 0.12 : 0.22 }}
+          >
+            <StateMessage
+              title="Product not found"
+              description="This product may have been removed or the link is incorrect."
+              action={
+                <Link to="/shop" data-cursor className="text-[var(--color-signal)] underline">
+                  Back to shop
+                </Link>
+              }
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     );
   }
 

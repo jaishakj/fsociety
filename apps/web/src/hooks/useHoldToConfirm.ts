@@ -20,21 +20,31 @@ export function useHoldToConfirm({
   const [progress, setProgress] = useState(0);
   const [holding, setHolding] = useState(false);
   const frameRef = useRef(0);
+  const resetTimerRef = useRef<number | null>(null);
   const startRef = useRef(0);
   const holdingRef = useRef(false);
   const confirmRef = useRef(onConfirm);
   const reduceMotion = useReducedMotion();
   confirmRef.current = onConfirm;
 
+  const clearResetTimer = useCallback(() => {
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = null;
+    }
+  }, []);
+
   const cancel = useCallback(() => {
     window.cancelAnimationFrame(frameRef.current);
+    clearResetTimer();
     holdingRef.current = false;
     setHolding(false);
     setProgress(0);
-  }, []);
+  }, [clearResetTimer]);
 
   const start = useCallback(() => {
     if (disabled || holdingRef.current) return;
+    clearResetTimer();
     if (reduceMotion) {
       onConfirm();
       return;
@@ -54,16 +64,20 @@ export function useHoldToConfirm({
       holdingRef.current = false;
       setHolding(false);
       confirmRef.current();
-      window.setTimeout(() => setProgress(0), 320);
+      resetTimerRef.current = window.setTimeout(() => {
+        resetTimerRef.current = null;
+        setProgress(0);
+      }, 320);
     };
     frameRef.current = window.requestAnimationFrame(tick);
-  }, [disabled, duration, onConfirm, reduceMotion]);
+  }, [clearResetTimer, disabled, duration, onConfirm, reduceMotion]);
 
   useEffect(
     () => () => {
       window.cancelAnimationFrame(frameRef.current);
+      clearResetTimer();
     },
-    [],
+    [clearResetTimer],
   );
 
   return { progress, holding, start, cancel };

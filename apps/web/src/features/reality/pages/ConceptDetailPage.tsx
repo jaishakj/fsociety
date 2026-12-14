@@ -1,7 +1,11 @@
+import { AnimatePresence, motion } from "motion/react";
 import { useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 
+import { Skeleton, TextRowsSkeleton } from "@/components/feedback/Skeleton";
 import { FloatingSelectionToolbar } from "@/components/interactions/FloatingSelectionToolbar";
+import { StateMessage } from "@/components/ui/StateMessage";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { ConceptCard } from "../components/ConceptCard";
 import { ConceptSections } from "../components/ConceptSections";
 import { SourceList } from "../components/SourceList";
@@ -17,12 +21,51 @@ const EVIDENCE_LABEL: Record<string, string> = {
 
 export default function ConceptDetailPage() {
   const { slug } = useParams();
-  const { data: concept, isLoading } = useConcept(slug);
+  const { data: concept, isLoading, isError } = useConcept(slug);
   const { data: related } = useRelatedConcepts(slug);
   const contentRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
 
-  if (isLoading || !concept) {
-    return <p className="py-24 text-center text-[var(--color-steel)]">Loading&hellip;</p>;
+  if (isLoading || isError || !concept) {
+    return (
+      <AnimatePresence mode="wait" initial={false}>
+        {isLoading ? (
+          <motion.div
+            key="loading"
+            initial={false}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0.12 : 0.16 }}
+            className="pb-24"
+            aria-busy="true"
+          >
+            <div className="mt-6 rounded-[32px] border border-white/10 bg-[var(--color-panel)] px-6 py-16 md:px-16">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="mt-5 h-12 w-3/4 max-w-xl" />
+              <div className="mt-6 max-w-xl">
+                <TextRowsSkeleton rows={3} />
+              </div>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="error"
+            initial={reduceMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: reduceMotion ? 0.12 : 0.2 }}
+          >
+            <StateMessage
+              title="Concept not found"
+              description="This concept may have moved or is temporarily unavailable."
+              action={
+                <Link to="/reality" data-cursor className="text-[var(--color-signal)] underline">
+                  Back to Reality
+                </Link>
+              }
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    );
   }
 
   return (

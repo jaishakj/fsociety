@@ -1,8 +1,8 @@
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronDown } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 
 import { easings } from "@/animations/presets";
+import { ExpandCollapseIcon } from "@/components/shared/MorphIcons";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
 
@@ -42,7 +42,7 @@ export function ExpandingCard({
         aria-expanded={open}
         aria-controls={contentId}
         onClick={() => setOpen((current) => !current)}
-        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-white/[0.03]"
+        className="flex w-full items-center justify-between gap-4 rounded-t-3xl px-5 py-4 text-left transition-colors hover:bg-white/[0.03] focus-visible:outline-offset-[-2px]"
       >
         <span className="min-w-0">
           <span className="block font-display text-lg text-[var(--color-paper)]">{title}</span>
@@ -50,14 +50,9 @@ export function ExpandingCard({
             <span className="mt-1 block text-sm text-[var(--color-steel)]">{subtitle}</span>
           ) : null}
         </span>
-        <motion.span
-          aria-hidden="true"
-          animate={{ rotate: open ? 180 : 0 }}
-          transition={reduceMotion ? { duration: 0.01 } : { duration: 0.24, ease: easings.out }}
-          className="shrink-0 text-[var(--color-steel)]"
-        >
-          <ChevronDown size={18} />
-        </motion.span>
+        <span aria-hidden="true" className="shrink-0 text-[var(--color-steel)]">
+          <ExpandCollapseIcon expanded={open} size={18} />
+        </span>
       </button>
       <AnimatePresence initial={false}>
         {open ? (

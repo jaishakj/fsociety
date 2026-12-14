@@ -27,17 +27,20 @@ export function CartDrawer() {
   return (
     <AnimatePresence>
       {isOpen ? (
-        <>
-          <motion.div
-            className="fixed inset-0 z-[997] bg-black/60"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={reduceMotion ? { duration: 0.12 } : undefined}
-            onClick={close}
-          />
-          <motion.aside
-            ref={dialogRef}
+        <motion.div
+          key="cart-backdrop"
+          className="fixed inset-0 z-[997] bg-black/60"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={reduceMotion ? { duration: 0.12 } : undefined}
+          onClick={close}
+        />
+      ) : null}
+      {isOpen ? (
+        <motion.aside
+          key="cart-drawer"
+          ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="bag-title"
@@ -188,7 +191,6 @@ export function CartDrawer() {
               </div>
             ) : null}
           </motion.aside>
-        </>
       ) : null}
     </AnimatePresence>
   );

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 import { useHoldToConfirm } from "@/hooks/useHoldToConfirm";
 import { cn } from "@/lib/utils";
@@ -29,7 +29,7 @@ export function HoldToConfirmButton({
   holdLabel?: string;
 }) {
   const { progress, holding, start, cancel } = useHoldToConfirm({ duration, onConfirm, disabled });
-  const instructionsId = "hold-confirm-instructions";
+  const instructionsId = useId();
 
   return (
     <button

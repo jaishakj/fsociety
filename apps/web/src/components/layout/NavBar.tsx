@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Heart, Instagram, Search, ShoppingBag, UserRound } from "lucide-react";
-import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 
 import { useCartStore } from "@/stores/cartStore";
 import { useSearchStore } from "@/stores/searchStore";
@@ -26,13 +26,23 @@ export function NavBar() {
   const reduceMotion = useReducedMotion();
   const customerAuth = useCustomerAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const navigatingCloseRef = useRef(false);
+  const location = useLocation();
 
-  const dialogRef = useDialogFocusRestore<HTMLDivElement>(mobileOpen);
+  const dialogRef = useDialogFocusRestore<HTMLDivElement>(
+    mobileOpen,
+    () => !navigatingCloseRef.current,
+  );
+
+  useEffect(() => {
+    navigatingCloseRef.current = true;
+    setMobileOpen(false);
+  }, [location.pathname, location.search]);
 
   return (
     <>
-      <header className="sticky top-4 z-40 mx-auto flex max-w-6xl items-center justify-between rounded-full border border-white/10 bg-[var(--color-panel)]/80 px-4 py-3 backdrop-blur sm:px-6">
-        <Link to="/" data-cursor className="font-display text-lg tracking-tight text-[var(--color-paper)]">
+      <header className="sticky top-4 z-40 mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full border border-white/10 bg-[var(--color-panel)]/80 px-3 py-3 backdrop-blur sm:px-6">
+        <Link to="/" data-cursor className="shrink-0 whitespace-nowrap font-display text-base tracking-tight text-[var(--color-paper)] sm:text-lg">
           FSOCIETY
         </Link>
 
@@ -50,19 +60,19 @@ export function NavBar() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-1 text-[var(--color-paper)] md:gap-2">
-          <button data-cursor aria-label="Search" onClick={openSearch} className="flex min-h-12 min-w-12 items-center justify-center rounded-full hover:bg-white/5">
+        <div className="flex shrink-0 items-center gap-0.5 text-[var(--color-paper)] sm:gap-1 md:gap-2">
+          <button data-cursor aria-label="Search" onClick={openSearch} className="flex min-h-12 min-w-10 items-center justify-center rounded-full hover:bg-white/5 sm:min-w-12">
             <Search size={18} />
           </button>
           <Link
             to="/wishlist"
             data-cursor
             aria-label="Wishlist"
-            className="relative flex min-h-12 min-w-12 items-center justify-center rounded-full hover:bg-white/5 max-[359px]:hidden"
+            className="relative flex min-h-12 min-w-10 items-center justify-center rounded-full hover:bg-white/5 max-[359px]:hidden sm:min-w-12"
           >
             <Heart size={18} />
             {wishlistCount > 0 ? (
-              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--color-signal)] text-[9px] font-bold text-[var(--color-void)]">
+              <span className="absolute right-0.5 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--color-signal)] text-[9px] font-bold text-[var(--color-void)] sm:-right-1 sm:-top-1">
                 {wishlistCount}
               </span>
             ) : null}
@@ -71,11 +81,11 @@ export function NavBar() {
             data-cursor
             aria-label="Bag"
             onClick={toggleCart}
-            className="relative flex min-h-12 min-w-12 items-center justify-center rounded-full hover:bg-white/5"
+            className="relative flex min-h-12 min-w-10 items-center justify-center rounded-full hover:bg-white/5 sm:min-w-12"
           >
             <ShoppingBag size={18} />
             {cartCount > 0 ? (
-              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--color-signal)] text-[9px] font-bold text-[var(--color-void)]">
+              <span className="absolute right-0.5 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--color-signal)] text-[9px] font-bold text-[var(--color-void)] sm:-right-1 sm:-top-1">
                 {cartCount}
               </span>
             ) : null}
@@ -103,8 +113,11 @@ export function NavBar() {
             aria-label="Menu"
             aria-expanded={mobileOpen}
             aria-controls="mobile-navigation-dialog"
-            onClick={() => setMobileOpen(true)}
-            className="flex min-h-12 min-w-12 items-center justify-center rounded-full text-[var(--color-paper)] hover:bg-white/5 md:hidden"
+            onClick={() => {
+              navigatingCloseRef.current = false;
+              setMobileOpen((prev) => !prev);
+            }}
+            className="flex min-h-12 min-w-10 items-center justify-center rounded-full text-[var(--color-paper)] hover:bg-white/5 sm:min-w-12 md:hidden"
           >
             <MenuIcon open={mobileOpen} size={18} />
           </button>
@@ -113,58 +126,66 @@ export function NavBar() {
 
       <AnimatePresence>
         {mobileOpen ? (
-          <>
-            <motion.div
-              className="fixed inset-0 z-[997] bg-black/60 md:hidden"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={reduceMotion ? { duration: 0.12 } : undefined}
-              onClick={() => setMobileOpen(false)}
-            />
-            <motion.div
-              ref={dialogRef}
-              id="mobile-navigation-dialog"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Mobile navigation"
-              onKeyDown={(event) => handleDialogKeyDown(event, () => setMobileOpen(false))}
-              className="fixed inset-x-4 top-4 z-[998] rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6 md:hidden"
-              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
-              animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
-              transition={reduceMotion ? { duration: 0.12 } : { type: "spring", bounce: 0, duration: 0.3 }}
-            >
-              <div className="flex items-center justify-between">
-                <span className="font-display text-lg text-[var(--color-paper)]">FSOCIETY</span>
-                <button data-cursor aria-label="Close menu" onClick={() => setMobileOpen(false)} className="flex min-h-12 min-w-12 items-center justify-center rounded-full text-[var(--color-steel)] hover:bg-white/5">
-                  <MenuIcon open size={20} />
-                </button>
-              </div>
-              <nav className="mt-6 flex flex-col gap-4">
-                {NAV_LINKS.map((link) => (
-                  <NavLink
-                    key={link.to}
-                    to={link.to}
-                    end={link.to === "/"}
-                    data-cursor
-                    onClick={() => setMobileOpen(false)}
-                    className={({ isActive }) => `flex min-h-12 items-center font-display text-2xl transition-colors ${isActive ? "text-[var(--color-signal)]" : "text-[var(--color-paper)]"}`}
-                  >
-                    {link.label}
-                  </NavLink>
-                ))}
+          <motion.div
+            key="mobile-nav-backdrop"
+            className="fixed inset-0 z-[997] bg-black/60 md:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={reduceMotion ? { duration: 0.12 } : undefined}
+            onClick={() => setMobileOpen(false)}
+          />
+        ) : null}
+        {mobileOpen ? (
+          <motion.div
+            key="mobile-nav-dialog"
+            ref={dialogRef}
+            id="mobile-navigation-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+            onKeyDown={(event) => handleDialogKeyDown(event, () => setMobileOpen(false))}
+            className="fixed inset-x-4 top-4 z-[998] rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6 md:hidden"
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
+            animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
+            transition={reduceMotion ? { duration: 0.12 } : { type: "spring", bounce: 0, duration: 0.3 }}
+          >
+            <div className="flex items-center justify-between">
+              <span className="font-display text-lg text-[var(--color-paper)]">FSOCIETY</span>
+              <button data-cursor aria-label="Close menu" onClick={() => setMobileOpen(false)} className="flex min-h-12 min-w-12 items-center justify-center rounded-full text-[var(--color-steel)] hover:bg-white/5">
+                <MenuIcon open size={20} />
+              </button>
+            </div>
+            <nav className="mt-6 flex flex-col gap-4">
+              {NAV_LINKS.map((link) => (
                 <NavLink
-                  to={customerAuth.isSignedIn ? "/account" : "/sign-in"}
+                  key={link.to}
+                  to={link.to}
+                  end={link.to === "/"}
                   data-cursor
-                  onClick={() => setMobileOpen(false)}
+                  onClick={() => {
+                    navigatingCloseRef.current = true;
+                    setMobileOpen(false);
+                  }}
                   className={({ isActive }) => `flex min-h-12 items-center font-display text-2xl transition-colors ${isActive ? "text-[var(--color-signal)]" : "text-[var(--color-paper)]"}`}
                 >
-                  {customerAuth.isSignedIn ? "Account" : "Sign in"}
+                  {link.label}
                 </NavLink>
-              </nav>
-            </motion.div>
-          </>
+              ))}
+              <NavLink
+                to={customerAuth.isSignedIn ? "/account" : "/sign-in"}
+                data-cursor
+                onClick={() => {
+                  navigatingCloseRef.current = true;
+                  setMobileOpen(false);
+                }}
+                className={({ isActive }) => `flex min-h-12 items-center font-display text-2xl transition-colors ${isActive ? "text-[var(--color-signal)]" : "text-[var(--color-paper)]"}`}
+              >
+                {customerAuth.isSignedIn ? "Account" : "Sign in"}
+              </NavLink>
+            </nav>
+          </motion.div>
         ) : null}
       </AnimatePresence>
     </>

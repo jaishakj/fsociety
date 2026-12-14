@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -12,6 +13,7 @@ import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useCategories, useProducts } from "@/hooks/useProducts";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import type { Product } from "@/types/product";
 
 const EMPTY_PRODUCTS: Product[] = [];
@@ -21,6 +23,7 @@ export default function HomePage() {
   usePageMeta("FSOCIETY | Dresses built to stand out", "Discover the latest FSOCIETY styles and shop the current collection.", "/");
   const { data, isLoading, isError, refetch } = useProducts({ page: 1, page_size: 100, sort: "newest" });
   const { data: categories, isLoading: categoriesLoading, isError: categoriesError } = useCategories();
+  const reduceMotion = useReducedMotion();
   const products = data?.items ?? EMPTY_PRODUCTS;
   const sareeProducts = useMemo(
     () => products.filter((product) => isSareeCategory(product.category.name, product.category.slug)),
@@ -121,17 +124,50 @@ export default function HomePage() {
           <Link to="/shop" data-cursor className="shrink-0 text-sm text-[var(--color-steel)] transition-colors hover:text-[var(--color-paper)]">View all</Link>
         </div>
 
-        {isError ? (
-          <StateMessage title="Couldn't load new arrivals" action={<Button variant="outline" data-cursor onClick={() => refetch()}>Retry</Button>} />
-        ) : isLoading ? (
-          <ProductGridSkeleton count={4} className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4" />
-        ) : newArrivals.length === 0 ? (
-          <p className="text-[var(--color-steel)]">New pieces will appear here as they arrive.</p>
-        ) : (
-          <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-            {newArrivals.map((product) => <ProductCard key={product.id} product={product} />)}
-          </div>
-        )}
+        <AnimatePresence mode="wait" initial={false}>
+          {isError ? (
+            <motion.div
+              key="error"
+              initial={reduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0.12 : 0.2 }}
+            >
+              <StateMessage title="Couldn't load new arrivals" action={<Button variant="outline" data-cursor onClick={() => refetch()}>Retry</Button>} />
+            </motion.div>
+          ) : isLoading ? (
+            <motion.div
+              key="loading"
+              initial={false}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0.12 : 0.16 }}
+            >
+              <ProductGridSkeleton count={4} className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4" />
+            </motion.div>
+          ) : newArrivals.length === 0 ? (
+            <motion.p
+              key="empty"
+              initial={reduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0.12 : 0.2 }}
+              className="text-[var(--color-steel)]"
+            >
+              New pieces will appear here as they arrive.
+            </motion.p>
+          ) : (
+            <motion.div
+              key="content"
+              initial={reduceMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0.12 : 0.26 }}
+              className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4"
+            >
+              {newArrivals.map((product) => <ProductCard key={product.id} product={product} />)}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </section>
 
       <section className="relative z-10 mt-20 flex flex-col items-start justify-between gap-6 border-t border-white/10 pt-8 sm:flex-row sm:items-end">

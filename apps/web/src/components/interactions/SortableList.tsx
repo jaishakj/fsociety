@@ -1,6 +1,6 @@
 import { Reorder, useDragControls } from "motion/react";
 import { ChevronDown, ChevronUp, GripVertical } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { cn } from "@/lib/utils";
@@ -12,6 +12,9 @@ function SortableRow<T extends Identifiable>({
   itemLabel,
   renderItem,
   onMove,
+  onDragBegin,
+  onDragFinish,
+  isDragging,
   canMoveUp,
   canMoveDown,
 }: {
@@ -19,6 +22,9 @@ function SortableRow<T extends Identifiable>({
   itemLabel: (item: T) => string;
   renderItem: (item: T) => ReactNode;
   onMove: (direction: -1 | 1) => void;
+  onDragBegin: (itemId: string) => void;
+  onDragFinish: () => void;
+  isDragging: boolean;
   canMoveUp: boolean;
   canMoveDown: boolean;
 }) {
@@ -32,16 +38,24 @@ function SortableRow<T extends Identifiable>({
       value={item}
       dragListener={false}
       dragControls={controls}
+      onDragStart={() => onDragBegin(item.id)}
+      onDragEnd={onDragFinish}
       whileDrag={reduceMotion ? undefined : { scale: 1.015, zIndex: 2 }}
-      className="relative list-none rounded-2xl border border-white/10 bg-[var(--color-panel)] outline-none transition-colors focus-within:border-[var(--color-signal)]/50"
+      className={cn(
+        "relative list-none rounded-2xl border bg-[var(--color-panel)] outline-none transition-colors focus-within:border-[var(--color-signal)]/50",
+        isDragging
+          ? "border-[var(--color-signal)] shadow-[0_14px_34px_rgba(0,0,0,0.42)] ring-1 ring-[var(--color-signal)]/35"
+          : "border-white/10",
+      )}
     >
       <div className="flex items-center gap-3 p-3">
         <button
           type="button"
           data-cursor
-          aria-label={`Reorder ${label}. Use arrow up and arrow down keys to move.`}
+          aria-label={`Reorder ${label}. Drag handle or use arrow up and arrow down keys to move.`}
           onPointerDown={(event) => {
             if (event.pointerType === "mouse" && event.button !== 0) return;
+            onDragBegin(item.id);
             controls.start(event);
           }}
           onKeyDown={(event) => {
@@ -85,9 +99,9 @@ function SortableRow<T extends Identifiable>({
 }
 
 /**
- * Pointer-drag sortable list with layout-aware movement and keyboard
- * alternatives. The array identity is preserved: `onReorder` receives the same
- * item objects in their new order.
+ * Pointer-drag sortable list with layout-aware movement, active drop highlight,
+ * Escape-to-cancel restoration, and keyboard alternatives. The array identity
+ * is preserved: `onReorder` receives the same item objects in their new order.
  */
 export function SortableList<T extends Identifiable>({
   items,
@@ -105,6 +119,43 @@ export function SortableList<T extends Identifiable>({
   className?: string;
 }) {
   const reduceMotion = useReducedMotion();
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const dragSnapshotRef = useRef<T[] | null>(null);
+  const itemsRef = useRef(items);
+  const onReorderRef = useRef(onReorder);
+  itemsRef.current = items;
+  onReorderRef.current = onReorder;
+
+  useEffect(() => {
+    if (!draggingId) return;
+    const cancelDrag = () => {
+      if (dragSnapshotRef.current) {
+        onReorderRef.current(dragSnapshotRef.current);
+        setAnnouncement("Reorder cancelled.");
+      }
+      dragSnapshotRef.current = null;
+      setDraggingId(null);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        cancelDrag();
+      }
+    };
+    const onWindowPointerUp = () => {
+      dragSnapshotRef.current = null;
+      setDraggingId(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerup", onWindowPointerUp);
+    window.addEventListener("pointercancel", onWindowPointerUp);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerup", onWindowPointerUp);
+      window.removeEventListener("pointercancel", onWindowPointerUp);
+    };
+  }, [draggingId]);
 
   const move = (item: T, direction: -1 | 1) => {
     const index = items.findIndex((candidate) => candidate.id === item.id);
@@ -113,29 +164,44 @@ export function SortableList<T extends Identifiable>({
     const next = [...items];
     [next[index], next[target]] = [next[target], next[index]];
     onReorder(next);
+    setAnnouncement(`Moved ${itemLabel(item)} to position ${target + 1} of ${items.length}.`);
   };
 
   return (
-    <Reorder.Group
-      as="ul"
-      axis="y"
-      values={items}
-      onReorder={onReorder}
-      aria-label={label}
-      layoutScroll={!reduceMotion}
-      className={cn("space-y-2", className)}
-    >
-      {items.map((item, index) => (
-        <SortableRow
-          key={item.id}
-          item={item}
-          itemLabel={itemLabel}
-          renderItem={renderItem}
-          onMove={(direction) => move(item, direction)}
-          canMoveUp={index > 0}
-          canMoveDown={index < items.length - 1}
-        />
-      ))}
-    </Reorder.Group>
+    <div className={className}>
+      <Reorder.Group
+        as="ul"
+        axis="y"
+        values={items}
+        onReorder={onReorder}
+        aria-label={label}
+        layoutScroll={!reduceMotion}
+        className="space-y-2"
+      >
+        {items.map((item, index) => (
+          <SortableRow
+            key={item.id}
+            item={item}
+            itemLabel={itemLabel}
+            renderItem={renderItem}
+            isDragging={draggingId === item.id}
+            onDragBegin={(id) => {
+              if (!dragSnapshotRef.current) dragSnapshotRef.current = [...itemsRef.current];
+              setDraggingId(id);
+            }}
+            onDragFinish={() => {
+              dragSnapshotRef.current = null;
+              setDraggingId(null);
+            }}
+            onMove={(direction) => move(item, direction)}
+            canMoveUp={index > 0}
+            canMoveDown={index < items.length - 1}
+          />
+        ))}
+      </Reorder.Group>
+      <p className="sr-only" aria-live="polite">
+        {announcement}
+      </p>
+    </div>
   );
 }

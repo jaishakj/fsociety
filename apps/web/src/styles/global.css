@@ -224,13 +224,13 @@ body {
   width: 2.25rem;
   height: 2.25rem;
   place-items: center;
-  border: 1px solid rgb(255 255 255 / 14%);
+  border: 1px solid color-mix(in srgb, var(--color-paper) 14%, transparent);
   border-radius: 999px;
-  background: rgb(23 24 28 / 82%);
+  background: color-mix(in srgb, var(--color-panel) 84%, transparent);
   color: var(--color-steel);
-  opacity: 0.68;
+  opacity: 0.72;
   backdrop-filter: blur(8px);
-  transition: opacity 180ms ease, color 180ms ease, border-color 180ms ease;
+  transition: opacity 180ms ease, color 180ms ease, border-color 180ms ease, background-color 180ms ease;
 }
 
 .firefly-toggle:hover,

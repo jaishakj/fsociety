@@ -110,7 +110,8 @@ export function useSwipeActions({
       if (!gesture) return;
       gestureRef.current = null;
       if (gesture.moved) suppressClickUntilRef.current = performance.now() + 450;
-      const shouldOpen = offsetRef.current < -actionWidth * threshold;
+      const cutoff = openRef.current ? -actionWidth * 0.72 : -actionWidth * threshold;
+      const shouldOpen = offsetRef.current < cutoff;
       setOpen(shouldOpen);
       try {
         event.currentTarget.releasePointerCapture(gesture.pointerId);

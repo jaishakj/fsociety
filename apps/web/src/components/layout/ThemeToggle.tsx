@@ -18,7 +18,7 @@ export function ThemeToggle() {
       title={label}
       aria-pressed={theme === "light"}
       onClick={(event) => revealTheme(next, event)}
-      className="relative flex min-h-12 min-w-12 items-center justify-center overflow-hidden rounded-full text-[var(--color-paper)] transition-colors hover:bg-white/5"
+      className="relative flex min-h-12 min-w-10 items-center justify-center overflow-hidden rounded-full text-[var(--color-paper)] transition-colors hover:bg-white/5 sm:min-w-12"
     >
       <span className="relative grid h-[18px] w-[18px] place-items-center" aria-hidden="true">
         <AnimatePresence mode="wait" initial={false}>

@@ -32,8 +32,13 @@ export function handleDialogKeyDown(event: KeyboardEvent<HTMLElement>, onClose: 
   }
 }
 
-export function useDialogFocusRestore<T extends HTMLElement>(isOpen: boolean) {
+export function useDialogFocusRestore<T extends HTMLElement>(
+  isOpen: boolean,
+  shouldRestoreFocus: () => boolean = () => true,
+) {
   const dialogRef = useRef<T>(null);
+  const restoreFocusRef = useRef(shouldRestoreFocus);
+  restoreFocusRef.current = shouldRestoreFocus;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -42,7 +47,11 @@ export function useDialogFocusRestore<T extends HTMLElement>(isOpen: boolean) {
     dialogRef.current?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)?.focus();
 
     return () => {
-      if (previouslyFocused?.isConnected) previouslyFocused.focus();
+      if (!restoreFocusRef.current()) return;
+      // Defer focus restoration past the activating click/keystroke cycle.
+      window.setTimeout(() => {
+        if (previouslyFocused?.isConnected) previouslyFocused.focus();
+      }, 60);
     };
   }, [isOpen]);
 

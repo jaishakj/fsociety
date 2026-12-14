@@ -73,10 +73,10 @@ export function ProgressSteps({
               {step.label}
             </span>
             {!isLast ? (
-              <span className="relative mx-1 hidden h-px min-w-6 flex-1 overflow-hidden bg-white/10 sm:block" aria-hidden="true">
+              <span className="relative mx-1 block h-px min-w-4 flex-1 overflow-hidden bg-white/10" aria-hidden="true">
                 <motion.span
                   className="absolute inset-0 origin-left bg-[var(--color-signal)]"
-                  initial={false}
+                  initial={reduceMotion ? false : { scaleX: index === current - 1 && complete ? 0 : complete ? 1 : 0 }}
                   animate={{ scaleX: complete ? 1 : 0 }}
                   transition={reduceMotion ? { duration: 0.01 } : layoutTransition}
                 />

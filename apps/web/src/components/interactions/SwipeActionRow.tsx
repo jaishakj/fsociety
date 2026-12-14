@@ -34,7 +34,14 @@ export function SwipeActionRow({
   const { contentRef, openActions, closeActions, handlers } = useSwipeActions({ actionWidth });
 
   return (
-    <div className={cn("relative overflow-hidden rounded-3xl", className)}>
+    <div
+      className={cn("relative overflow-hidden rounded-3xl", className)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          closeActions();
+        }
+      }}
+    >
       <div
         role="group"
         aria-label={label}

@@ -42,6 +42,7 @@ function revealRadius(origin: Origin) {
 export function useThemeReveal() {
   const { theme, setTheme } = useTheme();
   const inFlightRef = useRef(false);
+  const activeTransitionRef = useRef<ViewTransitionLike | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const fallbackAnimationRef = useRef<Animation | null>(null);
 
@@ -52,7 +53,13 @@ export function useThemeReveal() {
     overlayRef.current = null;
   }, []);
 
-  useEffect(() => cleanupFallback, [cleanupFallback]);
+  useEffect(() => {
+    return () => {
+      activeTransitionRef.current?.skipTransition();
+      activeTransitionRef.current = null;
+      cleanupFallback();
+    };
+  }, [cleanupFallback]);
 
   const revealTheme = useCallback(
     (next: Theme, event?: { clientX?: number; clientY?: number; currentTarget?: EventTarget | null }) => {
@@ -66,13 +73,19 @@ export function useThemeReveal() {
       }
 
       if (prefersReducedMotion()) {
+        activeTransitionRef.current?.skipTransition();
+        cleanupFallback();
+        inFlightRef.current = false;
         setTheme(next);
         return;
       }
 
       // Rapid toggles should never queue behind a running animation.
       if (inFlightRef.current) {
+        activeTransitionRef.current?.skipTransition();
+        activeTransitionRef.current = null;
         cleanupFallback();
+        inFlightRef.current = false;
         setTheme(next);
         return;
       }
@@ -87,8 +100,10 @@ export function useThemeReveal() {
           transition = doc.startViewTransition(() => {
             flushSync(() => setTheme(next));
           });
+          activeTransitionRef.current = transition;
         } catch {
           inFlightRef.current = false;
+          activeTransitionRef.current = null;
           setTheme(next);
           return;
         }
@@ -110,9 +125,17 @@ export function useThemeReveal() {
           .catch(() => {
             // A transition cancelled by a rapid second click is fine; the
             // second click already applied its theme immediately.
+          });
+
+        transition.finished
+          .catch(() => {
+            // Cancelled view transition already fell back cleanly.
           })
           .finally(() => {
-            inFlightRef.current = false;
+            if (activeTransitionRef.current === transition) {
+              activeTransitionRef.current = null;
+              inFlightRef.current = false;
+            }
           });
         return;
       }

@@ -21,18 +21,21 @@ export function SizeChoiceDialog() {
   return (
     <AnimatePresence>
       {pending ? (
-        <>
-          <motion.div
-            className="fixed inset-0 z-[1100] bg-black/70 backdrop-blur-sm"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={reduceMotion ? { duration: 0.12 } : undefined}
-            onClick={close}
-            aria-hidden="true"
-          />
-          <motion.div
-            className="fixed inset-0 z-[1101] flex items-center justify-center p-4"
+        <motion.div
+          key="size-backdrop"
+          className="fixed inset-0 z-[1100] bg-black/70 backdrop-blur-sm"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={reduceMotion ? { duration: 0.12 } : undefined}
+          onClick={close}
+          aria-hidden="true"
+        />
+      ) : null}
+      {pending ? (
+        <motion.div
+          key="size-dialog-wrap"
+          className="fixed inset-0 z-[1101] flex items-center justify-center p-4"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -91,7 +94,6 @@ export function SizeChoiceDialog() {
             <p className="mt-4 text-xs text-[var(--color-steel)]">Your selection is saved with this bag item.</p>
             </motion.section>
           </motion.div>
-        </>
       ) : null}
     </AnimatePresence>
   );
