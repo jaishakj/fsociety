@@ -5,6 +5,7 @@ import { ScrollRestoration } from "@/animations/transitions/ScrollRestoration";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { ParticleBurstProvider } from "@/components/feedback/ParticleBurst";
 import { CustomCursor } from "@/components/cursor/CustomCursor";
+import { ConsentBanner } from "@/components/legal/ConsentBanner";
 import { Footer } from "@/components/layout/Footer";
 import { IntroShowreel } from "@/components/layout/IntroShowreel";
 import { SizeChoiceDialog } from "@/components/cart/SizeChoiceDialog";
@@ -17,6 +18,9 @@ export function Shell() {
   return (
     <ParticleBurstProvider>
       <div className="relative isolate min-h-screen bg-[var(--color-void)] px-4 pb-4 pt-4">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         <IntroShowreel />
         <FallingLeavesField />
         <FireflyField />
@@ -26,7 +30,7 @@ export function Shell() {
         <SearchModal />
         <NavBar />
         <ScrollRestoration />
-        <main className="relative z-[1] mx-auto max-w-6xl">
+        <main id="main-content" tabIndex={-1} className="relative z-[1] mx-auto max-w-6xl outline-none">
           <PageTransition>
             <Outlet />
           </PageTransition>
@@ -37,6 +41,7 @@ export function Shell() {
         <div className="relative z-[1]">
           <Footer />
         </div>
+        <ConsentBanner />
       </div>
     </ParticleBurstProvider>
   );

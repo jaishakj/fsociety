@@ -56,6 +56,7 @@ def list_products(
     status: ProductStatus | None = ProductStatus.PUBLISHED,
     min_price: float | None = None,
     max_price: float | None = None,
+    in_stock: bool | None = None,
     sort: str = "newest",
 ) -> tuple[list[Product], int]:
     stmt = select(Product).options(
@@ -79,6 +80,10 @@ def list_products(
         stmt = stmt.where(Product.price >= min_price)
     if max_price is not None:
         stmt = stmt.where(Product.price <= max_price)
+    if in_stock is True:
+        stmt = stmt.where(Product.stock > 0)
+    elif in_stock is False:
+        stmt = stmt.where(Product.stock <= 0)
 
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
 

@@ -1,15 +1,36 @@
+import { Ruler } from "lucide-react";
+
 import type { ProductSize } from "@/lib/productSizing";
 
 interface ProductSizePickerProps {
   sizes: readonly ProductSize[];
   value: ProductSize | null;
   onChange: (size: ProductSize) => void;
+  onOpenSizeChart?: () => void;
 }
 
-export function ProductSizePicker({ sizes, value, onChange }: ProductSizePickerProps) {
+export function ProductSizePicker({
+  sizes,
+  value,
+  onChange,
+  onOpenSizeChart,
+}: ProductSizePickerProps) {
   return (
     <div>
-      <p className="mb-3 text-sm text-[var(--color-steel)]">Choose a size</p>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-[var(--color-steel)]">Choose a size</p>
+        {onOpenSizeChart ? (
+          <button
+            type="button"
+            data-cursor
+            onClick={onOpenSizeChart}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 px-3 text-xs text-[var(--color-paper)] transition-colors hover:border-[var(--color-signal)] hover:text-[var(--color-signal)]"
+          >
+            <Ruler size={13} aria-hidden="true" />
+            <span>Size chart &amp; body anatomy</span>
+          </button>
+        ) : null}
+      </div>
       <div role="group" aria-label="Available sizes" className="flex flex-wrap gap-2">
         {sizes.map((size) => (
           <button

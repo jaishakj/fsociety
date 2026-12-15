@@ -1,46 +1,67 @@
+import { lazy, Suspense } from "react";
 import { createBrowserRouter } from "react-router-dom";
 
-import { Shell } from "@/components/layout/Shell";
-import ConceptDetailPage from "@/features/reality/pages/ConceptDetailPage";
-import ConceptsPage from "@/features/reality/pages/ConceptsPage";
-import RealityHomePage from "@/features/reality/pages/RealityHomePage";
-import TopicDetailPage from "@/features/reality/pages/TopicDetailPage";
-import TopicsPage from "@/features/reality/pages/TopicsPage";
-import CheckoutPage from "@/pages/store/CheckoutPage";
-import HomePage from "@/pages/store/HomePage";
-import WishlistPage from "@/pages/store/WishlistPage";
-import NotFoundPage from "@/pages/NotFoundPage";
-import ProductPage from "@/pages/store/ProductPage";
-import ShopPage from "@/pages/store/ShopPage";
-import PrivacyPolicyPage from "@/pages/legal/PrivacyPolicyPage";
-import TermsOfServicePage from "@/pages/legal/TermsOfServicePage";
 import { legalRoutes } from "@/app/legalRoutes";
-import SignUpPage from "@/pages/account/SignUpPage";
-import SignInPage from "@/pages/account/SignInPage";
-import AccountPage from "@/pages/account/AccountPage";
-import ShippingProfilePage from "@/pages/account/ShippingProfilePage";
+import { Shell } from "@/components/layout/Shell";
+import HomePage from "@/pages/store/HomePage";
+
+const ShopPage = lazy(() => import("@/pages/store/ShopPage"));
+const ProductPage = lazy(() => import("@/pages/store/ProductPage"));
+const CheckoutPage = lazy(() => import("@/pages/store/CheckoutPage"));
+const WishlistPage = lazy(() => import("@/pages/store/WishlistPage"));
+const SignUpPage = lazy(() => import("@/pages/account/SignUpPage"));
+const SignInPage = lazy(() => import("@/pages/account/SignInPage"));
+const AccountPage = lazy(() => import("@/pages/account/AccountPage"));
+const ShippingProfilePage = lazy(() => import("@/pages/account/ShippingProfilePage"));
+const SettingsPage = lazy(() => import("@/pages/account/SettingsPage"));
+const PrivacyPolicyPage = lazy(() => import("@/pages/legal/PrivacyPolicyPage"));
+const TermsOfServicePage = lazy(() => import("@/pages/legal/TermsOfServicePage"));
+const ShippingReturnsPage = lazy(() => import("@/pages/legal/ShippingReturnsPage"));
+const RealityHomePage = lazy(() => import("@/features/reality/pages/RealityHomePage"));
+const TopicsPage = lazy(() => import("@/features/reality/pages/TopicsPage"));
+const TopicDetailPage = lazy(() => import("@/features/reality/pages/TopicDetailPage"));
+const ConceptsPage = lazy(() => import("@/features/reality/pages/ConceptsPage"));
+const ConceptDetailPage = lazy(() => import("@/features/reality/pages/ConceptDetailPage"));
+const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"));
+
+function withSuspense(node: JSX.Element) {
+  return (
+    <Suspense
+      fallback={
+        <div className="py-24 text-center font-mono text-xs uppercase tracking-[0.18em] text-[var(--color-steel)]">
+          Loading…
+        </div>
+      }
+    >
+      {node}
+    </Suspense>
+  );
+}
 
 export const router = createBrowserRouter([
   {
     element: <Shell />,
     children: [
       { path: "/", element: <HomePage /> },
-      { path: "/shop", element: <ShopPage /> },
-      { path: "/product/:slug", element: <ProductPage /> },
-      { path: "/checkout", element: <CheckoutPage /> },
-      { path: "/sign-up/*", element: <SignUpPage /> },
-      { path: "/sign-in/*", element: <SignInPage /> },
-      { path: "/account", element: <AccountPage /> },
-      { path: "/account/setup", element: <ShippingProfilePage /> },
-      { path: "/wishlist", element: <WishlistPage /> },
-      { path: legalRoutes.privacy, element: <PrivacyPolicyPage /> },
-      { path: legalRoutes.terms, element: <TermsOfServicePage /> },
-      { path: "/reality", element: <RealityHomePage /> },
-      { path: "/reality/topics", element: <TopicsPage /> },
-      { path: "/reality/topics/:slug", element: <TopicDetailPage /> },
-      { path: "/reality/concepts", element: <ConceptsPage /> },
-      { path: "/reality/concepts/:slug", element: <ConceptDetailPage /> },
-      { path: "*", element: <NotFoundPage /> },
+      { path: "/shop", element: withSuspense(<ShopPage />) },
+      { path: "/product/:slug", element: withSuspense(<ProductPage />) },
+      { path: "/checkout", element: withSuspense(<CheckoutPage />) },
+      { path: "/sign-up/*", element: withSuspense(<SignUpPage />) },
+      { path: "/sign-in/*", element: withSuspense(<SignInPage />) },
+      { path: "/account", element: withSuspense(<AccountPage />) },
+      { path: "/account/setup", element: withSuspense(<ShippingProfilePage />) },
+      { path: "/settings", element: withSuspense(<SettingsPage />) },
+      { path: "/wishlist", element: withSuspense(<WishlistPage />) },
+      { path: legalRoutes.privacy, element: withSuspense(<PrivacyPolicyPage />) },
+      { path: legalRoutes.terms, element: withSuspense(<TermsOfServicePage />) },
+      { path: "/shipping", element: withSuspense(<ShippingReturnsPage />) },
+      { path: "/returns", element: withSuspense(<ShippingReturnsPage />) },
+      { path: "/reality", element: withSuspense(<RealityHomePage />) },
+      { path: "/reality/topics", element: withSuspense(<TopicsPage />) },
+      { path: "/reality/topics/:slug", element: withSuspense(<TopicDetailPage />) },
+      { path: "/reality/concepts", element: withSuspense(<ConceptsPage />) },
+      { path: "/reality/concepts/:slug", element: withSuspense(<ConceptDetailPage />) },
+      { path: "*", element: withSuspense(<NotFoundPage />) },
     ],
   },
 ]);

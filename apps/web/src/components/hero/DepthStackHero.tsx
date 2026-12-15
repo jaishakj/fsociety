@@ -114,6 +114,11 @@ export function DepthStackHero({
               <img
                 src={imageUrl}
                 alt={title}
+                width={640}
+                height={853}
+                fetchPriority="high"
+                loading="eager"
+                decoding="async"
                 className="h-full w-full object-contain object-bottom drop-shadow-[0_25px_40px_rgba(0,0,0,0.7)] select-none transition-transform duration-300 hover:scale-[1.02]"
                 draggable={false}
               />

@@ -482,6 +482,24 @@ a {
   background: color-mix(in srgb, var(--color-signal) 12%, transparent);
 }
 
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 1300;
+  padding: 0.65rem 1.1rem;
+  border-radius: 999px;
+  background: var(--color-signal);
+  color: var(--color-void);
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: top 160ms var(--ease-out-soft);
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .firefly-field,
   .firefly-toggle {
@@ -496,4 +514,18 @@ a {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+html[data-motion="reduce"] .firefly-field,
+html[data-motion="reduce"] .firefly-toggle {
+  display: none;
+}
+
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }

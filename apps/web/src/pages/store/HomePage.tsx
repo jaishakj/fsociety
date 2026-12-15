@@ -14,6 +14,10 @@ import { StateMessage } from "@/components/ui/StateMessage";
 import { useCategories, useProducts } from "@/hooks/useProducts";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { rankPersonalizedProducts } from "@/lib/recommendations";
+import { usePreferencesStore } from "@/stores/preferencesStore";
+import { useRecentlyViewedStore } from "@/stores/recentlyViewedStore";
+import { useWishlistStore } from "@/stores/wishlistStore";
 import type { Product } from "@/types/product";
 
 const EMPTY_PRODUCTS: Product[] = [];
@@ -25,6 +29,20 @@ export default function HomePage() {
   const { data: categories, isLoading: categoriesLoading, isError: categoriesError } = useCategories();
   const reduceMotion = useReducedMotion();
   const products = data?.items ?? EMPTY_PRODUCTS;
+  const recentProducts = useRecentlyViewedStore((state) => state.items);
+  const wishlistItems = useWishlistStore((state) => state.items);
+  const styleProfile = usePreferencesStore((state) => state.styleProfile);
+  const personalizationAllowed = usePreferencesStore((state) => state.consent.personalization || !state.consent.decided);
+
+  const personalizedPicks = useMemo(() => {
+    if (!personalizationAllowed) return [];
+    return rankPersonalizedProducts(
+      products,
+      { recentProducts, wishlistItems, styleProfile },
+      new Set(),
+      4,
+    );
+  }, [personalizationAllowed, products, recentProducts, styleProfile, wishlistItems]);
   const sareeProducts = useMemo(
     () => products.filter((product) => isSareeCategory(product.category.name, product.category.slug)),
     [products],
@@ -99,6 +117,10 @@ export default function HomePage() {
 
       {sareeCategory && sareesForVisit.length > 0 ? (
         <ProductSection eyebrow="The saree edit" title="Timeless drapes. Contemporary attitude." products={sareesForVisit} href={`/shop?category=${encodeURIComponent(sareeCategory.slug)}`} linkLabel="View the edit" />
+      ) : null}
+
+      {personalizedPicks.length > 0 ? (
+        <ProductSection eyebrow="Tailored to your taste" title="Picked for your style" products={personalizedPicks} href="/settings" linkLabel="Edit style profile" />
       ) : null}
 
       {dressesForVisit.length > 0 ? (

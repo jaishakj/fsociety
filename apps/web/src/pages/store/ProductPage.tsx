@@ -1,24 +1,33 @@
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState, type MouseEvent } from "react";
+import { MapPin, MessageCircle, RotateCcw, Ruler, ShieldCheck, Truck, ZoomIn } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type TouchEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { DepthStackHero } from "@/components/hero/DepthStackHero";
 import { ProductDetailSkeleton } from "@/components/feedback/Skeleton";
 import { Magnetic } from "@/components/interactions/Magnetic";
+import { ProductGalleryLightbox } from "@/components/product/ProductGalleryLightbox";
 import { ProductGrid } from "@/components/product/ProductGrid";
+import { ProductSizePicker } from "@/components/product/ProductSizePicker";
+import { SizeChartModal } from "@/components/product/SizeChartModal";
 import { HeartActionIcon, PlusMinusIcon } from "@/components/shared/MorphIcons";
 import { PageOverlay } from "@/components/shared/PageOverlay";
 import { AmbientGlow } from "@/components/ui/AmbientGlow";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { StateMessage } from "@/components/ui/StateMessage";
+import { storeMeta } from "@/config/storeMeta";
 import { useParticleBurst } from "@/components/feedback/ParticleBurst";
+import { usePageMeta } from "@/hooks/usePageMeta";
+import { useProduct, useProducts, useRelatedProducts } from "@/hooks/useProducts";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { useProduct, useRelatedProducts } from "@/hooks/useProducts";
+import { estimatePincodeDelivery, normalizePincode } from "@/lib/pincodeServiceability";
 import { productSizesForCategory, type ProductSize } from "@/lib/productSizing";
+import { pickCompleteTheLook } from "@/lib/recommendations";
+import { buildProductSizeProfile } from "@/lib/sizeChartData";
 import { useCartStore } from "@/stores/cartStore";
+import { useRecentlyViewedStore } from "@/stores/recentlyViewedStore";
 import { useWishlistStore } from "@/stores/wishlistStore";
-import { ProductSizePicker } from "@/components/product/ProductSizePicker";
 
 const LOW_STOCK_THRESHOLD = 5;
 
@@ -26,22 +35,63 @@ export default function ProductPage() {
   const { slug } = useParams();
   const { data: product, isLoading, isError } = useProduct(slug);
   const { data: related } = useRelatedProducts(product?.category.slug, product?.id);
+  const { data: catalogData } = useProducts({ page: 1, page_size: 40, sort: "newest" }, Boolean(product));
   const [added, setAdded] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [selectedSize, setSelectedSize] = useState<ProductSize | null>(null);
+  const [sizeChartOpen, setSizeChartOpen] = useState(false);
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const [pincode, setPincode] = useState("");
+  const swipeStartXRef = useRef<number | null>(null);
   const addItem = useCartStore((state) => state.addItem);
   const isWishlisted = useWishlistStore((state) => (product ? state.has(product.id) : false));
   const toggleWishlist = useWishlistStore((state) => state.toggle);
+  const recordView = useRecentlyViewedStore((state) => state.recordView);
   const { burst } = useParticleBurst();
   const reduceMotion = useReducedMotion();
+
+  const productJsonLd = useMemo(() => {
+    if (!product) return null;
+    return {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: product.name,
+      description: product.description ?? undefined,
+      image: product.images.map((img) => img.url),
+      category: product.category.name,
+      offers: {
+        "@type": "Offer",
+        priceCurrency: product.currency,
+        price: product.price,
+        availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      },
+    };
+  }, [product]);
+
+  usePageMeta(
+    product ? `${product.name} | FSOCIETY` : "Product | FSOCIETY",
+    product?.description?.slice(0, 155) || "Discover FSOCIETY apparel built to stand out.",
+    slug ? `/product/${slug}` : "/shop",
+    {
+      image: product?.images[0]?.url,
+      type: "product",
+      jsonLd: productJsonLd,
+    },
+  );
 
   useEffect(() => {
     setSelectedIndex(0);
     setQuantity(1);
     setSelectedSize(null);
     setAdded(false);
+    setSizeChartOpen(false);
+    setGalleryOpen(false);
   }, [slug]);
+
+  useEffect(() => {
+    if (product) recordView(product);
+  }, [product, recordView]);
 
   useEffect(() => {
     if (!added) return;
@@ -86,7 +136,31 @@ export default function ProductPage() {
   const activeImage = product.images[selectedIndex] ?? product.images[0];
   const outOfStock = product.stock <= 0;
   const lowStock = !outOfStock && product.stock <= LOW_STOCK_THRESHOLD;
-  const availableSizes = productSizesForCategory(product.category.slug, product.category.name);
+  const availableSizes = productSizesForCategory(
+    product.category.slug,
+    product.category.name,
+    product.name,
+  );
+  const sizeProfile = buildProductSizeProfile(product);
+  const pincodeEstimate = estimatePincodeDelivery(pincode, Number(product.price) * quantity);
+  const completeLook = pickCompleteTheLook(product, catalogData?.items ?? [], 3);
+
+  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    swipeStartXRef.current = event.touches[0]?.clientX ?? null;
+  };
+  const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
+    const startX = swipeStartXRef.current;
+    swipeStartXRef.current = null;
+    if (startX == null || product.images.length <= 1) return;
+    const endX = event.changedTouches[0]?.clientX ?? startX;
+    const delta = endX - startX;
+    if (Math.abs(delta) < 42) return;
+    setSelectedIndex((idx) =>
+      delta < 0
+        ? (idx + 1) % product.images.length
+        : (idx - 1 + product.images.length) % product.images.length,
+    );
+  };
 
   const handleAddToBag = (event?: MouseEvent<HTMLButtonElement>) => {
     const wasAdded = addItem(product, quantity, selectedSize);
@@ -128,13 +202,26 @@ export default function ProductPage() {
       </nav>
 
       <section aria-label={`${product.name} product details`} className="relative z-10 mt-3 md:hidden">
-        <div className="relative mx-auto aspect-[4/5] max-h-[68svh] overflow-hidden rounded-[28px] border border-white/10 bg-[var(--color-panel)]">
+        <div
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="relative mx-auto aspect-[4/5] max-h-[68svh] overflow-hidden rounded-[28px] border border-white/10 bg-[var(--color-panel)]"
+        >
           {activeImage ? (
-            <img
-              src={activeImage.url}
-              alt={activeImage.alt ?? product.name}
-              className="h-full w-full object-contain object-center"
-            />
+            <button
+              type="button"
+              onClick={() => setGalleryOpen(true)}
+              aria-label={`Zoom image of ${product.name}`}
+              className="block h-full w-full"
+            >
+              <img
+                src={activeImage.url}
+                alt={activeImage.alt ?? product.name}
+                width={640}
+                height={800}
+                className="h-full w-full object-contain object-center"
+              />
+            </button>
           ) : (
             <div className="flex h-full items-center justify-center px-6 text-center text-sm text-[var(--color-steel)]">
               Product image unavailable
@@ -197,9 +284,27 @@ export default function ProductPage() {
 
           {availableSizes.length > 0 ? (
             <div className="mt-6 border-t border-white/10 pt-5">
-              <ProductSizePicker sizes={availableSizes} value={selectedSize} onChange={setSelectedSize} />
+              <ProductSizePicker
+                sizes={availableSizes}
+                value={selectedSize}
+                onChange={setSelectedSize}
+                onOpenSizeChart={() => setSizeChartOpen(true)}
+              />
             </div>
-          ) : null}
+          ) : (
+            <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-5">
+              <span className="text-xs text-[var(--color-steel)]">{sizeProfile.fitType}</span>
+              <button
+                type="button"
+                data-cursor
+                onClick={() => setSizeChartOpen(true)}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 px-3 text-xs text-[var(--color-paper)]"
+              >
+                <Ruler size={13} aria-hidden="true" />
+                Size anatomy
+              </button>
+            </div>
+          )}
 
           {!outOfStock ? (
             <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
@@ -243,9 +348,30 @@ export default function ProductPage() {
 
       {availableSizes.length > 0 ? (
         <div className="relative z-10 mt-8 hidden rounded-2xl border border-white/10 bg-[var(--color-panel)] p-5 sm:p-6 md:block">
-          <ProductSizePicker sizes={availableSizes} value={selectedSize} onChange={setSelectedSize} />
+          <ProductSizePicker
+            sizes={availableSizes}
+            value={selectedSize}
+            onChange={setSelectedSize}
+            onOpenSizeChart={() => setSizeChartOpen(true)}
+          />
         </div>
-      ) : null}
+      ) : (
+        <div className="relative z-10 mt-8 hidden items-center justify-between rounded-2xl border border-white/10 bg-[var(--color-panel)] p-5 sm:p-6 md:flex">
+          <div>
+            <p className="text-sm text-[var(--color-paper)]">{sizeProfile.fitType}</p>
+            <p className="mt-1 text-xs text-[var(--color-steel)]">{sizeProfile.fabricStretch} · {sizeProfile.modelReference}</p>
+          </div>
+          <button
+            type="button"
+            data-cursor
+            onClick={() => setSizeChartOpen(true)}
+            className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/15 px-4 text-xs text-[var(--color-paper)] transition-colors hover:border-[var(--color-signal)] hover:text-[var(--color-signal)]"
+          >
+            <Ruler size={14} aria-hidden="true" />
+            <span>Size chart &amp; body anatomy</span>
+          </button>
+        </div>
+      )}
 
       <div className="relative z-10 mt-10 hidden flex-wrap items-center gap-4 md:flex">
         {!outOfStock ? (
@@ -292,7 +418,80 @@ export default function ProductPage() {
 
         <Chip>{product.category.name}</Chip>
         {lowStock ? <Chip>Only {product.stock} left</Chip> : null}
+        {product.images.length > 0 ? (
+          <button
+            type="button"
+            data-cursor
+            onClick={() => setGalleryOpen(true)}
+            className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/10 bg-[var(--color-panel)] px-4 text-xs text-[var(--color-steel)] transition-colors hover:border-white/25 hover:text-[var(--color-paper)]"
+          >
+            <ZoomIn size={14} aria-hidden="true" />
+            <span>Zoom gallery</span>
+          </button>
+        ) : null}
       </div>
+
+      {/* Fit summary, delivery pincode estimator & transparent trust strip */}
+      <section aria-label="Delivery and fit details" className="relative z-10 mt-8 grid gap-4 rounded-3xl border border-white/10 bg-[var(--color-panel)] p-5 md:grid-cols-[1.2fr_1fr]">
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--color-signal)]">
+            Delivery &amp; Serviceability
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <div className="relative flex min-h-11 flex-1 items-center rounded-xl border border-white/10 bg-[var(--color-void)] px-3 focus-within:border-[var(--color-signal)]">
+              <MapPin size={14} className="mr-2 shrink-0 text-[var(--color-steel)]" aria-hidden="true" />
+              <input
+                type="text"
+                inputMode="numeric"
+                maxLength={6}
+                aria-label="Check delivery pincode"
+                placeholder="Enter 6-digit pincode (e.g. 600001)"
+                value={pincode}
+                onChange={(e) => setPincode(normalizePincode(e.target.value))}
+                className="w-full bg-transparent font-mono text-xs text-[var(--color-paper)] outline-none placeholder:font-sans placeholder:text-[var(--color-steel)]"
+              />
+            </div>
+          </div>
+          {pincode.length === 6 && !pincodeEstimate ? (
+            <p className="mt-2 text-xs text-[var(--color-signal)]">Enter a valid 6-digit Indian pincode starting with 1–9.</p>
+          ) : pincodeEstimate ? (
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--color-paper)]">
+              <span>{pincodeEstimate.windowLabel}</span>
+              <span className="text-[var(--color-steel)]">{pincodeEstimate.cityHint}</span>
+              <span className="text-[var(--color-steel)]">
+                {pincodeEstimate.codAvailable ? "COD & Prepaid available" : "Prepaid courier only"}
+              </span>
+            </div>
+          ) : (
+            <p className="mt-2 text-xs text-[var(--color-steel)]">
+              Dispatches from Chennai · Free shipping on orders ₹1,999+.
+            </p>
+          )}
+        </div>
+
+        <div className="grid gap-2 border-t border-white/10 pt-4 text-xs text-[var(--color-steel)] md:border-l md:border-t-0 md:pl-5 md:pt-0">
+          <div className="flex items-center gap-2 text-[var(--color-paper)]">
+            <ShieldCheck size={15} className="shrink-0 text-[var(--color-signal)]" aria-hidden="true" />
+            <span>Encrypted checkout &amp; verified stock ({product.stock} available)</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Truck size={15} className="shrink-0 text-[var(--color-steel)]" aria-hidden="true" />
+            <span>{sizeProfile.fabricStretch} · {sizeProfile.fitType}</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-4 pt-1">
+            <Link to="/returns" data-cursor className="inline-flex items-center gap-1.5 text-[var(--color-paper)] underline underline-offset-4">
+              <RotateCcw size={13} aria-hidden="true" />
+              Shipping &amp; returns info
+            </Link>
+            {storeMeta.whatsappUrl ? (
+              <a href={storeMeta.whatsappUrl} target="_blank" rel="noreferrer" data-cursor className="inline-flex items-center gap-1.5 text-[var(--color-signal)] underline underline-offset-4">
+                <MessageCircle size={13} aria-hidden="true" />
+                Ask on WhatsApp
+              </a>
+            ) : null}
+          </div>
+        </div>
+      </section>
 
       {product.images.length > 1 ? (
         <div className="relative z-10 mt-10 hidden gap-4 overflow-x-auto md:flex">
@@ -308,7 +507,7 @@ export default function ProductPage() {
                 index === selectedIndex ? "border-[var(--color-signal)]" : "border-transparent"
               }`}
             >
-              <img src={image.url} alt={image.alt ?? product.name} className="h-40 w-32 object-cover" />
+              <img src={image.url} alt={image.alt ?? product.name} width={128} height={160} className="h-40 w-32 object-cover" />
             </button>
           ))}
         </div>
@@ -322,6 +521,16 @@ export default function ProductPage() {
         </div>
       </PageOverlay>
 
+      {completeLook.length > 0 ? (
+        <section className="relative z-10 mt-20">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-signal)]">Pair with</p>
+          <h2 className="mt-2 font-display text-2xl text-[var(--color-paper)]">Complete the look</h2>
+          <div className="mt-6">
+            <ProductGrid products={completeLook} />
+          </div>
+        </section>
+      ) : null}
+
       {related && related.length > 0 ? (
         <section className="relative z-10 mt-20">
           <h2 className="font-display text-2xl text-[var(--color-paper)]">You might also like</h2>
@@ -330,6 +539,23 @@ export default function ProductPage() {
           </div>
         </section>
       ) : null}
+
+      <SizeChartModal
+        open={sizeChartOpen}
+        onClose={() => setSizeChartOpen(false)}
+        product={product}
+        selectedSize={selectedSize}
+        onApplySize={(size) => setSelectedSize(size)}
+      />
+
+      <ProductGalleryLightbox
+        open={galleryOpen}
+        images={product.images}
+        productName={product.name}
+        selectedIndex={selectedIndex}
+        onSelectIndex={setSelectedIndex}
+        onClose={() => setGalleryOpen(false)}
+      />
     </motion.div>
   );
 }

@@ -15,6 +15,7 @@ export function SizeChoiceDialog() {
     ? productSizesForCategory(
         pending.kind === "add" ? pending.product.category.slug : pending.categorySlug,
         pending.kind === "add" ? pending.product.category.name : pending.categoryName,
+        pending.kind === "add" ? pending.product.name : pending.productName,
       )
     : [];
 

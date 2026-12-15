@@ -1,28 +1,66 @@
 import { useEffect } from "react";
 
-export function usePageMeta(title: string, description: string, path: string) {
+interface PageMetaOptions {
+  image?: string | null;
+  type?: "website" | "product" | "article";
+  jsonLd?: Record<string, unknown> | null;
+}
+
+export function usePageMeta(
+  title: string,
+  description: string,
+  path: string,
+  options: PageMetaOptions = {},
+) {
+  const { image, type = "website", jsonLd } = options;
+  const serializedJsonLd = jsonLd ? JSON.stringify(jsonLd) : "";
+
   useEffect(() => {
     document.title = title;
-    setMeta('name', 'description', description);
-    setMeta('property', 'og:title', title);
-    setMeta('property', 'og:description', description);
-    setMeta('property', 'og:type', 'website');
-    setMeta('property', 'og:url', `${window.location.origin}${path}`);
+    const url = `${window.location.origin}${path}`;
+    const ogImage = image
+      ? image.startsWith("http")
+        ? image
+        : `${window.location.origin}${image}`
+      : `${window.location.origin}/hero-model.png`;
+
+    setMeta("name", "description", description);
+    setMeta("property", "og:title", title);
+    setMeta("property", "og:description", description);
+    setMeta("property", "og:type", type === "product" ? "product" : type === "article" ? "article" : "website");
+    setMeta("property", "og:url", url);
+    setMeta("property", "og:image", ogImage);
+    setMeta("name", "twitter:card", "summary_large_image");
+    setMeta("name", "twitter:title", title);
+    setMeta("name", "twitter:description", description);
+    setMeta("name", "twitter:image", ogImage);
 
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {
-      canonical = document.createElement('link');
-      canonical.rel = 'canonical';
+      canonical = document.createElement("link");
+      canonical.rel = "canonical";
       document.head.append(canonical);
     }
-    canonical.href = `${window.location.origin}${path}`;
-  }, [description, path, title]);
+    canonical.href = url;
+
+    const scriptId = "fsociety-page-jsonld";
+    const existingScript = document.getElementById(scriptId);
+    if (serializedJsonLd) {
+      const script = existingScript ?? document.createElement("script");
+      script.id = scriptId;
+      script.setAttribute("type", "application/ld+json");
+      script.textContent = serializedJsonLd;
+      if (!existingScript) document.head.append(script);
+    } else if (existingScript) {
+      existingScript.remove();
+    }
+  }, [description, image, path, serializedJsonLd, title, type]);
 }
 
-function setMeta(attribute: 'name' | 'property', key: string, content: string) {
+function setMeta(attribute: "name" | "property", key: string, content: string) {
   let element = document.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
   if (!element) {
-    element = document.createElement('meta');
+    element = document.createElement("meta");
     element.setAttribute(attribute, key);
     document.head.append(element);
   }

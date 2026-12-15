@@ -64,9 +64,17 @@ export function ProductCard({ product }: { product: Product }) {
           <img
             src={image}
             alt={product.images[0]?.alt || product.name}
+            width={600}
+            height={800}
             loading="lazy"
+            decoding="async"
             className="product-card-image h-full w-full object-cover"
           />
+        ) : null}
+        {product.stock <= 0 ? (
+          <span className="absolute bottom-2 left-2 rounded-full border border-white/15 bg-[var(--color-void)]/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--color-steel)] backdrop-blur">
+            Out of stock
+          </span>
         ) : null}
         <ExpandingButton
           onClick={onWishlistClick}

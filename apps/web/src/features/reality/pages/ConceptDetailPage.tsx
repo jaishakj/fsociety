@@ -1,11 +1,15 @@
 import { AnimatePresence, motion } from "motion/react";
-import { useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { Skeleton, TextRowsSkeleton } from "@/components/feedback/Skeleton";
 import { FloatingSelectionToolbar } from "@/components/interactions/FloatingSelectionToolbar";
+import { ProductGrid } from "@/components/product/ProductGrid";
 import { StateMessage } from "@/components/ui/StateMessage";
+import { usePageMeta } from "@/hooks/usePageMeta";
+import { useProducts } from "@/hooks/useProducts";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useRealityProgressStore } from "@/stores/realityProgressStore";
 import { ConceptCard } from "../components/ConceptCard";
 import { ConceptSections } from "../components/ConceptSections";
 import { SourceList } from "../components/SourceList";
@@ -23,8 +27,45 @@ export default function ConceptDetailPage() {
   const { slug } = useParams();
   const { data: concept, isLoading, isError } = useConcept(slug);
   const { data: related } = useRelatedConcepts(slug);
+  const { data: storeProducts } = useProducts({ page: 1, page_size: 24, sort: "newest" }, Boolean(concept));
+  const recordConceptRead = useRealityProgressStore((state) => state.recordConceptRead);
   const contentRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
+
+  const articleJsonLd = useMemo(() => {
+    if (!concept) return null;
+    return {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: concept.title,
+      description: concept.summary,
+    };
+  }, [concept]);
+
+  usePageMeta(
+    concept ? `${concept.title} | Human Reality · FSOCIETY` : "Concept | FSOCIETY",
+    concept?.summary || "Source-backed concepts from Human Reality.",
+    slug ? `/reality/concepts/${slug}` : "/reality/concepts",
+    { type: "article", jsonLd: articleJsonLd },
+  );
+
+  useEffect(() => {
+    if (concept?.slug) recordConceptRead(concept.slug);
+  }, [concept?.slug, recordConceptRead]);
+
+  const wearThisIdea = useMemo(() => {
+    const items = storeProducts?.items ?? [];
+    if (!concept || items.length === 0) return [];
+    const tokens = `${concept.title} ${concept.summary} ${concept.tags.join(" ")}`.toLowerCase();
+    const inStock = items.filter((p) => p.stock > 0);
+    const prioritized = inStock.filter((p) => {
+      const hay = `${p.name} ${p.description ?? ""}`.toLowerCase();
+      return (tokens.includes("identity") && hay.includes("midnight")) ||
+        (tokens.includes("status") && hay.includes("silk")) ||
+        hay.includes("dress");
+    });
+    return (prioritized.length >= 3 ? prioritized : inStock).slice(0, 3);
+  }, [concept, storeProducts?.items]);
 
   if (isLoading || isError || !concept) {
     return (
@@ -117,6 +158,23 @@ export default function ConceptDetailPage() {
           <SourceList sources={concept.sources} />
         </aside>
       </div>
+
+      {wearThisIdea.length > 0 ? (
+        <section className="mt-16 border-t border-white/10 pt-12">
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-signal)]">
+                Reality × Storefront
+              </p>
+              <h2 className="mt-2 font-display text-2xl text-[var(--color-paper)]">Wear this idea</h2>
+            </div>
+            <Link to="/shop" data-cursor className="text-sm text-[var(--color-steel)] hover:text-[var(--color-paper)]">
+              Explore shop
+            </Link>
+          </div>
+          <ProductGrid products={wearThisIdea} />
+        </section>
+      ) : null}
 
       {related && related.length > 0 ? (
         <section className="mt-16">

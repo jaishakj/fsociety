@@ -46,6 +46,7 @@ export default function AccountPage() {
         </dl>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link to="/shop" className="inline-flex min-h-12 items-center rounded-full border border-white/15 px-5 text-sm text-[var(--color-paper)]">Continue shopping</Link>
+          <Link to="/settings" className="inline-flex min-h-12 items-center rounded-full border border-white/15 px-5 text-sm text-[var(--color-paper)]">Style, addresses &amp; preferences</Link>
           <Button variant="outline" onClick={() => void auth.signOut()}>Sign out</Button>
         </div>
       </div>

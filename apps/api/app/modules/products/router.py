@@ -1,3 +1,5 @@
+import re
+
 from fastapi import APIRouter, HTTPException, Query
 
 from app.api.deps import DbSession
@@ -6,6 +8,9 @@ from app.modules.products.models import ProductStatus
 from app.modules.products.schemas import CategoryOut, ProductListOut, ProductOut
 
 router = APIRouter()
+
+_PINCODE_RE = re.compile(r"^[1-9][0-9]{5}$")
+_METRO_PREFIXES = ("600", "601", "602", "603", "560", "500", "400", "110", "700", "411")
 
 
 @router.get("", response_model=ProductListOut)
@@ -17,6 +22,7 @@ def list_products(
     q: str | None = Query(None, min_length=2, max_length=100),
     min_price: float | None = None,
     max_price: float | None = None,
+    in_stock: bool | None = None,
     sort: str = Query("newest", pattern="^(newest|price_asc|price_desc)$"),
 ):
     items, total = repository.list_products(
@@ -28,6 +34,7 @@ def list_products(
         status=ProductStatus.PUBLISHED,
         min_price=min_price,
         max_price=max_price,
+        in_stock=in_stock,
         sort=sort,
     )
     return ProductListOut(items=items, total=total, page=page, page_size=page_size)
@@ -36,6 +43,25 @@ def list_products(
 @router.get("/categories", response_model=list[CategoryOut])
 def list_categories(db: DbSession):
     return repository.list_categories(db)
+
+
+@router.get("/serviceability/{pincode}")
+def check_pincode_serviceability(pincode: str):
+    cleaned = pincode.strip()
+    if not _PINCODE_RE.match(cleaned):
+        raise HTTPException(status_code=422, detail="Enter a valid 6-digit Indian pincode.")
+    is_local = cleaned.startswith(("600", "601", "602", "603"))
+    is_metro = cleaned.startswith(_METRO_PREFIXES)
+    return {
+        "pincode": cleaned,
+        "serviceable": True,
+        "cod_available": cleaned[0] in {"1", "2", "3", "4", "5", "6", "7", "8"},
+        "estimated_days_min": 1 if is_local else 2 if is_metro else 4,
+        "estimated_days_max": 2 if is_local else 4 if is_metro else 6,
+        "free_shipping_threshold_inr": 1999,
+        "standard_shipping_fee_inr": 149,
+        "cod_fee_inr": 49,
+    }
 
 
 @router.get("/{slug}", response_model=ProductOut)

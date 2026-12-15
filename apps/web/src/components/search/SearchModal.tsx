@@ -1,24 +1,39 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Search, X } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { ArrowUpRight, Clock, Search, Trash2, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
-import { useProducts } from "@/hooks/useProducts";
-import { useSearchStore } from "@/stores/searchStore";
 import { SearchResultsSkeleton } from "@/components/feedback/Skeleton";
 import { handleDialogKeyDown, useDialogFocusRestore } from "@/components/ui/dialogKeyboard";
+import { useCategories, useProducts } from "@/hooks/useProducts";
+import { intentToShopFilters, matchesProductAttributes, parseSearchIntent } from "@/lib/searchIntent";
+import { usePreferencesStore } from "@/stores/preferencesStore";
+import { useSearchStore } from "@/stores/searchStore";
+
+const QUICK_SUGGESTIONS = [
+  { label: "Mini & Maxi Dresses", query: "dress" },
+  { label: "Banarasi Sarees", query: "saree" },
+  { label: "Dresses under ₹2,000", query: "dress under 2000" },
+  { label: "Camisoles & Tops", query: "camisole" },
+];
 
 export function SearchModal() {
   const isOpen = useSearchStore((state) => state.isOpen);
   const close = useSearchStore((state) => state.close);
   const reduceMotion = useReducedMotion();
+  const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  const recentSearches = usePreferencesStore((state) => state.recentSearches);
+  const addRecentSearch = usePreferencesStore((state) => state.addRecentSearch);
+  const removeRecentSearch = usePreferencesStore((state) => state.removeRecentSearch);
+  const clearRecentSearches = usePreferencesStore((state) => state.clearRecentSearches);
+  const { data: categories } = useCategories();
 
   const dialogRef = useDialogFocusRestore<HTMLDivElement>(isOpen);
 
   useEffect(() => {
-    const timeout = setTimeout(() => setDebouncedQuery(query), 300);
+    const timeout = setTimeout(() => setDebouncedQuery(query), 260);
     return () => clearTimeout(timeout);
   }, [query]);
 
@@ -26,10 +41,47 @@ export function SearchModal() {
     if (!isOpen) setQuery("");
   }, [isOpen]);
 
-  const { data, isLoading } = useProducts(
-    debouncedQuery.length > 1 ? { q: debouncedQuery, page_size: 8 } : {},
+  const intent = useMemo(
+    () => parseSearchIntent(debouncedQuery, categories ?? []),
+    [categories, debouncedQuery],
   );
-  const results = debouncedQuery.length > 1 ? (data?.items ?? []) : [];
+  const hasStructuredIntent = intent.tags.length > 0 && (intent.maxPrice != null || intent.minPrice != null || Boolean(intent.categorySlug) || intent.colorTokens.length > 0);
+
+  const apiParams = useMemo(() => {
+    if (debouncedQuery.trim().length <= 1) return {};
+    if (hasStructuredIntent) {
+      return {
+        page_size: 40,
+        category: intent.categorySlug,
+        min_price: intent.minPrice,
+        max_price: intent.maxPrice,
+      };
+    }
+    return { q: debouncedQuery.trim(), page_size: 12 };
+  }, [debouncedQuery, hasStructuredIntent, intent.categorySlug, intent.maxPrice, intent.minPrice]);
+
+  const { data, isLoading } = useProducts(apiParams, isOpen && debouncedQuery.trim().length > 1);
+
+  const results = useMemo(() => {
+    if (debouncedQuery.trim().length <= 1) return [];
+    const raw = data?.items ?? [];
+    if (!hasStructuredIntent) return raw.slice(0, 8);
+    return raw.filter((item) => matchesProductAttributes(item, { intent })).slice(0, 8);
+  }, [data?.items, debouncedQuery, hasStructuredIntent, intent]);
+
+  const applyToShop = () => {
+    addRecentSearch(query);
+    const shopFilters = intentToShopFilters(intent);
+    const params = new URLSearchParams();
+    if (shopFilters.category) params.set("category", shopFilters.category);
+    if (shopFilters.q && !hasStructuredIntent) params.set("q", shopFilters.q);
+    else if (intent.colorTokens.length > 0) params.set("color", intent.tags.find((t) => ["Black", "Dark", "Red", "Green", "Blue", "Pink", "White"].includes(t))?.toLowerCase() ?? "");
+    if (shopFilters.min_price != null) params.set("min_price", String(shopFilters.min_price));
+    if (shopFilters.max_price != null) params.set("max_price", String(shopFilters.max_price));
+    if (intent.inStockOnly) params.set("in_stock", "1");
+    close();
+    navigate(`/shop?${params.toString()}`);
+  };
 
   return (
     <AnimatePresence>
@@ -48,105 +100,209 @@ export function SearchModal() {
         <motion.div
           key="search-dialog"
           ref={dialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Search products"
-            onKeyDown={(event) => handleDialogKeyDown(event, close)}
-            className="fixed inset-x-4 top-20 z-[998] mx-auto max-h-[calc(100dvh-6rem)] max-w-xl overflow-y-auto rounded-3xl border border-white/10 bg-[var(--color-panel)] p-4"
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
-            animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
-            transition={reduceMotion ? { duration: 0.12 } : { type: "spring", bounce: 0, duration: 0.3 }}
-          >
-            <div className="flex min-h-14 items-center gap-3 rounded-full border border-white/10 bg-[var(--color-void)] px-4 py-2 transition-colors focus-within:border-[var(--color-signal)] focus-within:ring-1 focus-within:ring-[var(--color-signal)]/50">
-              <Search size={18} className="text-[var(--color-steel)]" />
-              <input
-                type="search"
-                aria-label="Search products"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search products..."
-                className="flex-1 bg-transparent text-sm text-[var(--color-paper)] placeholder:text-[var(--color-steel)] focus:outline-none"
-              />
-              <button type="button" data-cursor onClick={close} aria-label="Close search" className="flex min-h-12 min-w-12 items-center justify-center rounded-full hover:bg-white/5">
-                <X size={18} className="text-[var(--color-steel)]" />
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search products"
+          onKeyDown={(event) => handleDialogKeyDown(event, close)}
+          className="fixed inset-x-4 top-20 z-[998] mx-auto max-h-[calc(100dvh-6rem)] max-w-xl overflow-y-auto rounded-3xl border border-white/10 bg-[var(--color-panel)] p-4"
+          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
+          animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
+          transition={reduceMotion ? { duration: 0.12 } : { type: "spring", bounce: 0, duration: 0.3 }}
+        >
+          <div className="flex min-h-14 items-center gap-3 rounded-full border border-white/10 bg-[var(--color-void)] px-4 py-2 transition-colors focus-within:border-[var(--color-signal)] focus-within:ring-1 focus-within:ring-[var(--color-signal)]/50">
+            <Search size={18} className="text-[var(--color-steel)]" />
+            <input
+              type="search"
+              aria-label="Search products"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && query.trim().length > 1) {
+                  e.preventDefault();
+                  applyToShop();
+                }
+              }}
+              placeholder="Search dresses, sarees, or try 'dark dress under 2000'..."
+              className="flex-1 bg-transparent text-sm text-[var(--color-paper)] placeholder:text-[var(--color-steel)] focus:outline-none"
+            />
+            <button
+              type="button"
+              data-cursor
+              onClick={close}
+              aria-label="Close search"
+              className="flex min-h-12 min-w-12 items-center justify-center rounded-full hover:bg-white/5"
+            >
+              <X size={18} className="text-[var(--color-steel)]" />
+            </button>
+          </div>
+
+          {intent.tags.length > 0 && debouncedQuery.trim().length > 1 ? (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[var(--color-void)] px-3 py-2 text-xs">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--color-steel)]">Understood:</span>
+                {intent.tags.map((tag) => (
+                  <span key={tag} className="rounded-full bg-[var(--color-signal)]/15 px-2.5 py-0.5 text-[11px] text-[var(--color-signal)]">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              <button
+                type="button"
+                data-cursor
+                onClick={applyToShop}
+                className="inline-flex items-center gap-1 font-medium text-[var(--color-paper)] underline underline-offset-4"
+              >
+                Open in Shop <ArrowUpRight size={13} aria-hidden="true" />
               </button>
             </div>
+          ) : null}
 
-            <div className="mt-4" aria-busy={isLoading}>
-              <AnimatePresence mode="wait" initial={false}>
-                {debouncedQuery.length <= 1 ? (
-                  <motion.p
-                    key="idle"
-                    initial={reduceMotion ? false : { opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: reduceMotion ? 0.1 : 0.15 }}
-                    className="py-6 text-center text-sm text-[var(--color-steel)]"
-                  >
-                    Type at least 2 characters to search.
-                  </motion.p>
-                ) : isLoading ? (
-                  <motion.div
-                    key="loading"
-                    role="status"
-                    initial={false}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: reduceMotion ? 0.1 : 0.14 }}
-                  >
-                    <span className="sr-only">Searching products…</span>
-                    <SearchResultsSkeleton count={4} />
-                  </motion.div>
-                ) : results.length === 0 ? (
-                  <motion.p
-                    key="empty"
-                    initial={reduceMotion ? false : { opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: reduceMotion ? 0.1 : 0.18 }}
-                    className="py-6 text-center text-sm text-[var(--color-steel)]"
-                  >
-                    No products match &ldquo;{debouncedQuery}&rdquo;.
-                  </motion.p>
-                ) : (
-                  <motion.ul
-                    key="results"
-                    initial={reduceMotion ? false : { opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: reduceMotion ? 0.1 : 0.2 }}
-                    aria-label="Search results"
-                    className="space-y-1"
-                  >
-                    {results.map((product) => (
-                      <li key={product.id}>
-                        <Link
-                          to={`/product/${product.slug}`}
+          <div className="mt-4" aria-busy={isLoading}>
+            <AnimatePresence mode="wait" initial={false}>
+              {debouncedQuery.trim().length <= 1 ? (
+                <motion.div
+                  key="idle"
+                  initial={reduceMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: reduceMotion ? 0.1 : 0.15 }}
+                  className="space-y-4 py-2"
+                >
+                  {recentSearches.length > 0 ? (
+                    <div>
+                      <div className="mb-2 flex items-center justify-between px-1">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--color-steel)]">
+                          Recent searches
+                        </span>
+                        <button
+                          type="button"
                           data-cursor
-                          onClick={close}
-                          className="flex min-h-16 items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-white/5"
+                          onClick={clearRecentSearches}
+                          className="inline-flex items-center gap-1 text-[11px] text-[var(--color-steel)] hover:text-[var(--color-signal)]"
                         >
-                          {product.images[0]?.url ? (
-                            <img
-                              src={product.images[0].url}
-                              alt={product.name}
-                              className="h-12 w-10 rounded-lg object-cover"
-                            />
-                          ) : (
-                            <div className="h-12 w-10 rounded-lg bg-black/40" />
-                          )}
-                          <span className="flex-1 text-sm text-[var(--color-paper)]">{product.name}</span>
-                          <span className="font-mono text-xs text-[var(--color-signal)]">
-                            {product.currency} {product.price}
+                          <Trash2 size={11} aria-hidden="true" /> Clear
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {recentSearches.map((item) => (
+                          <span key={item} className="inline-flex items-center rounded-full border border-white/10 bg-[var(--color-void)] pl-3 pr-1.5 py-1 text-xs text-[var(--color-paper)]">
+                            <button type="button" data-cursor onClick={() => setQuery(item)} className="inline-flex items-center gap-1.5">
+                              <Clock size={11} className="text-[var(--color-steel)]" aria-hidden="true" />
+                              {item}
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Remove ${item} from search history`}
+                              onClick={() => removeRecentSearch(item)}
+                              className="ml-1 rounded-full p-1 text-[var(--color-steel)] hover:text-[var(--color-signal)]"
+                            >
+                              <X size={11} />
+                            </button>
                           </span>
-                        </Link>
-                      </li>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  <div>
+                    <p className="mb-2 px-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--color-steel)]">
+                      Try searching
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {QUICK_SUGGESTIONS.map((s) => (
+                        <button
+                          key={s.query}
+                          type="button"
+                          data-cursor
+                          onClick={() => setQuery(s.query)}
+                          className="rounded-full border border-white/10 px-3 py-1.5 text-xs text-[var(--color-steel)] transition-colors hover:border-white/25 hover:text-[var(--color-paper)]"
+                        >
+                          {s.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </motion.div>
+              ) : isLoading ? (
+                <motion.div
+                  key="loading"
+                  role="status"
+                  initial={false}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: reduceMotion ? 0.1 : 0.14 }}
+                >
+                  <span className="sr-only">Searching products…</span>
+                  <SearchResultsSkeleton count={4} />
+                </motion.div>
+              ) : results.length === 0 ? (
+                <motion.div
+                  key="empty"
+                  initial={reduceMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: reduceMotion ? 0.1 : 0.18 }}
+                  className="py-5 text-center text-sm text-[var(--color-steel)]"
+                >
+                  <p>No products match &ldquo;{debouncedQuery}&rdquo;.</p>
+                  <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                    {QUICK_SUGGESTIONS.slice(0, 3).map((s) => (
+                      <button
+                        key={s.query}
+                        type="button"
+                        data-cursor
+                        onClick={() => setQuery(s.query)}
+                        className="rounded-full border border-white/10 px-3 py-1 text-xs text-[var(--color-paper)] hover:border-[var(--color-signal)]"
+                      >
+                        {s.label}
+                      </button>
                     ))}
-                  </motion.ul>
-                )}
-              </AnimatePresence>
-            </div>
-          </motion.div>
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.ul
+                  key="results"
+                  initial={reduceMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: reduceMotion ? 0.1 : 0.2 }}
+                  aria-label="Search results"
+                  className="space-y-1"
+                >
+                  {results.map((product) => (
+                    <li key={product.id}>
+                      <Link
+                        to={`/product/${product.slug}`}
+                        data-cursor
+                        onClick={() => {
+                          addRecentSearch(query);
+                          close();
+                        }}
+                        className="flex min-h-16 items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-white/5"
+                      >
+                        {product.images[0]?.url ? (
+                          <img
+                            src={product.images[0].url}
+                            alt={product.name}
+                            width={40}
+                            height={48}
+                            className="h-12 w-10 rounded-lg object-cover"
+                          />
+                        ) : (
+                          <div className="h-12 w-10 rounded-lg bg-black/40" />
+                        )}
+                        <span className="flex-1 text-sm text-[var(--color-paper)]">{product.name}</span>
+                        <span className="font-mono text-xs text-[var(--color-signal)]">
+                          {product.currency} {product.price}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </motion.ul>
+              )}
+            </AnimatePresence>
+          </div>
+        </motion.div>
       ) : null}
     </AnimatePresence>
   );

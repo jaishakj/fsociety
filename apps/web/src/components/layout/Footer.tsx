@@ -47,6 +47,11 @@ export function Footer() {
                 Reality
               </Link>
             </li>
+            <li>
+              <Link to="/settings" data-cursor className="hover:text-[var(--color-paper)]">
+                Preferences &amp; style
+              </Link>
+            </li>
           </ul>
         </div>
 
@@ -56,8 +61,11 @@ export function Footer() {
         </div>
 
         <div>
-          <span className="text-xs font-medium text-[var(--color-paper)]">Legal</span>
+          <span className="text-xs font-medium text-[var(--color-paper)]">Legal &amp; Care</span>
           <ul className="mt-4 space-y-2 text-xs">
+            <li>
+              <Link to="/shipping" data-cursor className="hover:text-[var(--color-paper)]">Shipping &amp; Returns</Link>
+            </li>
             <li>
               <Link to="/privacy-policy" data-cursor className="hover:text-[var(--color-paper)]">Privacy Policy</Link>
             </li>

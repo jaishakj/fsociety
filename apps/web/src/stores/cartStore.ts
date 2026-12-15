@@ -1,12 +1,17 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-import { productSizesForCategory, productUsesApparelSizes, type ProductSize } from "@/lib/productSizing";
+import {
+  productSizesForCategory,
+  productUsesApparelSizes,
+  type ProductSize,
+} from "@/lib/productSizing";
 import type { Category, Product } from "@/types/product";
 
 export interface CartItem {
   id: string;
   productId: string;
+  slug?: string;
   name: string;
   price: string;
   currency: string;
@@ -18,6 +23,7 @@ export interface CartItem {
 }
 
 type AddableProduct = Pick<Product, "id" | "name" | "price" | "currency" | "images"> & {
+  slug?: string;
   category: Pick<Category, "slug" | "name">;
 };
 
@@ -27,6 +33,7 @@ type PendingSizeSelection =
 
 interface CartState {
   items: CartItem[];
+  savedForLater: CartItem[];
   isOpen: boolean;
   pendingSizeSelection: PendingSizeSelection | null;
   addItem: (product: AddableProduct, quantity?: number, size?: ProductSize | null) => boolean;
@@ -35,6 +42,10 @@ interface CartState {
   closeSizePrompt: () => void;
   removeItem: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
+  saveForLater: (id: string) => void;
+  moveToBag: (id: string) => void;
+  removeSavedForLater: (id: string) => void;
+  clearCart: () => void;
   open: () => void;
   close: () => void;
   toggle: () => void;
@@ -46,11 +57,16 @@ export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
+      savedForLater: [],
       isOpen: false,
       pendingSizeSelection: null,
 
       addItem: (product, quantity = 1, requestedSize = null) => {
-        const availableSizes = productSizesForCategory(product.category.slug, product.category.name);
+        const availableSizes = productSizesForCategory(
+          product.category.slug,
+          product.category.name,
+          product.name,
+        );
         const size = requestedSize && availableSizes.includes(requestedSize) ? requestedSize : null;
 
         if (availableSizes.length > 0 && !size) {
@@ -79,6 +95,7 @@ export const useCartStore = create<CartState>()(
               {
                 id: lineId,
                 productId,
+                slug: product.slug,
                 name: product.name,
                 price: product.price,
                 currency: product.currency,
@@ -97,7 +114,7 @@ export const useCartStore = create<CartState>()(
 
       requestCartItemSize: (id) => {
         const item = get().items.find((cartItem) => cartItem.id === id);
-        if (!item || !productUsesApparelSizes(item.categorySlug, item.categoryName) || item.size) return;
+        if (!item || !productUsesApparelSizes(item.categorySlug, item.categoryName, item.name) || item.size) return;
         set({
           pendingSizeSelection: {
             kind: "update",
@@ -135,6 +152,7 @@ export const useCartStore = create<CartState>()(
                 {
                   id: lineId,
                   productId: product.id,
+                  slug: product.slug,
                   name: product.name,
                   price: product.price,
                   currency: product.currency,
@@ -187,6 +205,39 @@ export const useCartStore = create<CartState>()(
             .filter((item) => item.quantity > 0),
         })),
 
+      saveForLater: (id) =>
+        set((state) => {
+          const target = state.items.find((item) => item.id === id);
+          if (!target) return state;
+          const alreadySaved = state.savedForLater.some((item) => item.id === target.id);
+          return {
+            items: state.items.filter((item) => item.id !== id),
+            savedForLater: alreadySaved ? state.savedForLater : [target, ...state.savedForLater],
+          };
+        }),
+
+      moveToBag: (id) =>
+        set((state) => {
+          const target = state.savedForLater.find((item) => item.id === id);
+          if (!target) return state;
+          const existing = state.items.find((item) => item.id === target.id);
+          return {
+            savedForLater: state.savedForLater.filter((item) => item.id !== id),
+            items: existing
+              ? state.items.map((item) =>
+                  item.id === target.id ? { ...item, quantity: item.quantity + target.quantity } : item,
+                )
+              : [...state.items, target],
+          };
+        }),
+
+      removeSavedForLater: (id) =>
+        set((state) => ({
+          savedForLater: state.savedForLater.filter((item) => item.id !== id),
+        })),
+
+      clearCart: () => set({ items: [] }),
+
       open: () => set({ isOpen: true }),
       close: () => set({ isOpen: false }),
       toggle: () => set((state) => ({ isOpen: !state.isOpen })),
@@ -196,11 +247,15 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: "fsociety-cart",
-      partialize: (state) => ({ items: state.items }),
-      version: 1,
+      partialize: (state) => ({ items: state.items, savedForLater: state.savedForLater }),
+      version: 2,
       migrate: (persistedState) => {
-        const oldState = persistedState as { items?: Array<Partial<CartItem> & { id: string; name: string }> };
+        const oldState = (persistedState ?? {}) as {
+          items?: Array<Partial<CartItem> & { id: string; name: string }>;
+          savedForLater?: CartItem[];
+        };
         const items = Array.isArray(oldState.items) ? oldState.items : [];
+        const savedForLater = Array.isArray(oldState.savedForLater) ? oldState.savedForLater : [];
 
         return {
           items: items.map((item) => ({
@@ -210,6 +265,7 @@ export const useCartStore = create<CartState>()(
             categoryName: item.categoryName ?? "",
             size: item.size ?? null,
           })),
+          savedForLater,
         } as CartState;
       },
     },
