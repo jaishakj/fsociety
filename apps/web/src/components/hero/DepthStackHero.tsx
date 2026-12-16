@@ -93,7 +93,7 @@ export function DepthStackHero({
   return (
     <section
       ref={containerRef}
-      className={`relative mt-3 ${isMascotHero ? "" : "overflow-hidden "}rounded-[28px] border border-white/10 bg-[var(--color-panel)] px-5 py-7 sm:mt-6 sm:px-8 sm:py-10 md:rounded-[32px] md:px-14 md:py-20`}
+      className={`relative mt-3 ${isMascotHero ? "md:py-24 " : "overflow-hidden md:py-20 "}rounded-[28px] border border-white/10 bg-[var(--color-panel)] px-5 py-7 sm:mt-6 sm:px-8 sm:py-10 md:rounded-[32px] md:px-14`}
       style={{ perspective: "1000px" }}
     >
       <div
@@ -138,7 +138,7 @@ export function DepthStackHero({
           ref={imageRef}
           className={
             isMascotHero
-              ? "relative z-10 mx-auto mt-10 flex w-full max-w-[18rem] items-end justify-center sm:mt-12 sm:max-w-sm lg:absolute lg:bottom-0 lg:right-10 lg:-top-8 lg:mx-0 lg:mt-0 lg:w-auto xl:right-16"
+              ? "relative z-10 mx-auto mt-10 flex w-full max-w-[18rem] items-end justify-center sm:mt-12 sm:max-w-sm lg:absolute lg:bottom-3 lg:right-10 lg:top-8 lg:mx-0 lg:mt-0 lg:w-[265px] xl:right-16 xl:w-[290px]"
               : "relative z-10 mx-auto mt-5 flex w-full max-w-[18rem] items-end justify-center sm:mt-7 sm:max-w-sm lg:absolute lg:bottom-4 lg:right-10 lg:top-4 lg:mx-0 lg:mt-0 lg:w-auto lg:max-w-[340px] xl:right-14"
           }
           style={{ transformStyle: "preserve-3d" }}
