@@ -22,6 +22,9 @@ export interface Product {
   status: string;
   category: Category;
   images: ProductImage[];
+  fabric?: string | null;
+  care?: string | null;
+  model_fit?: string | null;
 }
 
 export interface ProductListResponse {

@@ -34,5 +34,16 @@ test("ranks matching categories, colors, and within-budget items higher", () => 
   assert.equal(ranked[0].id, "p2");
 
   const look = pickCompleteTheLook(catalog[0], catalog, 2);
-  assert.equal(look[0].category.slug, "saree");
+  assert.equal(look[0].id, "p2");
+
+  // Mini dress at ₹779 should pair with ₹499-₹699 tops/skirts rather than ₹2,799 sarees
+  const miniDress = makeProduct("d1", "Scarlet Mini Dress", "dress", "779", 10);
+  const richCatalog = [
+    miniDress,
+    makeProduct("s1", "Banarasi Silk Saree", "saree", "2799", 5),
+    makeProduct("t1", "Lavender Camisole", "tops", "599", 10),
+    makeProduct("sk1", "Midnight Lace Skirt", "skirts", "499", 10),
+  ];
+  const sensibleLook = pickCompleteTheLook(miniDress, richCatalog, 2);
+  assert.ok(sensibleLook.every((item) => item.category.slug !== "saree"));
 });

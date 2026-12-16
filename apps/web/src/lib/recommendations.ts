@@ -1,6 +1,7 @@
-import type { StyleProfile } from "@/stores/preferencesStore";
-import type { WishlistItem } from "@/stores/wishlistStore";
-import type { Product } from "@/types/product";
+import { resolveCategoryKind, type GarmentAnatomyKind } from "./productSizing.ts";
+import type { StyleProfile } from "../stores/preferencesStore.ts";
+import type { WishlistItem } from "../stores/wishlistStore.ts";
+import type { Product } from "../types/product.ts";
 
 export interface RecommendationSignals {
   recentProducts: Array<{ id: string; categorySlug: string; name: string; price: string }>;
@@ -87,18 +88,63 @@ export function rankPersonalizedProducts(
     .map((entry) => entry.product);
 }
 
+const COMPLEMENTARY_CATEGORY_AFFINITY: Record<GarmentAnatomyKind, GarmentAnatomyKind[]> = {
+  dress: ["footwear", "tops", "skirts", "tshirt", "dress"],
+  saree: ["tops", "saree", "footwear"],
+  tops: ["skirts", "footwear", "dress", "tshirt", "tops"],
+  tshirt: ["skirts", "footwear", "dress", "tops", "tshirt"],
+  skirts: ["tops", "tshirt", "footwear", "dress", "skirts"],
+  footwear: ["dress", "skirts", "tops", "tshirt"],
+  innerwear: ["dress", "tops", "skirts", "tshirt"],
+};
+
 export function pickCompleteTheLook(
   current: Product,
   catalog: Product[],
   limit = 3,
 ): Product[] {
   if (catalog.length === 0) return [];
-  const currentCat = current.category.slug;
-  // Prefer cross-category complementary styling pieces that are in stock.
-  const crossCategory = catalog.filter(
-    (item) => item.id !== current.id && item.category.slug !== currentCat && item.stock > 0,
+  const currentKind = resolveCategoryKind(
+    current.category.slug,
+    current.category.name,
+    current.name,
   );
-  if (crossCategory.length >= limit) return crossCategory.slice(0, limit);
-  const fallback = catalog.filter((item) => item.id !== current.id && item.stock > 0);
-  return [...crossCategory, ...fallback.filter((f) => !crossCategory.includes(f))].slice(0, limit);
+  const currentPrice = Number(current.price) || 0;
+  const preferredOrder = COMPLEMENTARY_CATEGORY_AFFINITY[currentKind] ?? ["dress", "tops", "skirts"];
+
+  const candidates = catalog.filter(
+    (item) =>
+      item.id !== current.id &&
+      item.stock > 0 &&
+      Number(item.price) >= 99,
+  );
+
+  return candidates
+    .map((item) => {
+      const kind = resolveCategoryKind(item.category.slug, item.category.name, item.name);
+      const itemPrice = Number(item.price) || 0;
+      const rankIndex = preferredOrder.indexOf(kind);
+
+      // Category affinity (0..40) — avoid pairing western mini dresses with expensive sarees
+      let score = rankIndex >= 0 ? Math.max(10, 40 - rankIndex * 8) : 0;
+      if (currentKind === "dress" && kind === "saree") {
+        score -= 25;
+      }
+
+      // Price band sensibility (0..30): prefer complements near or below the main item's price
+      if (currentPrice > 0 && itemPrice > 0) {
+        if (itemPrice <= currentPrice * 1.15) {
+          score += 30 - Math.min(15, Math.round((Math.abs(currentPrice - itemPrice) / currentPrice) * 15));
+        } else if (itemPrice <= currentPrice * 1.5) {
+          score += 10;
+        } else {
+          score -= 20;
+        }
+      }
+
+      return { item, score };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((entry) => entry.item);
 }

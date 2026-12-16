@@ -12,6 +12,7 @@ import { ProductSizePicker } from "@/components/product/ProductSizePicker";
 import { SizeChartModal } from "@/components/product/SizeChartModal";
 import { HeartActionIcon, PlusMinusIcon } from "@/components/shared/MorphIcons";
 import { PageOverlay } from "@/components/shared/PageOverlay";
+import { PaymentBadges } from "@/components/shared/PaymentBadges";
 import { AmbientGlow } from "@/components/ui/AmbientGlow";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -36,7 +37,7 @@ export default function ProductPage() {
   const { slug } = useParams();
   const { data: product, isLoading, isError } = useProduct(slug);
   const { data: related } = useRelatedProducts(product?.category.slug, product?.id);
-  const { data: catalogData } = useProducts({ page: 1, page_size: 40, sort: "newest" }, Boolean(product));
+  const { data: catalogData } = useProducts({ page: 1, page_size: 100, sort: "newest" }, Boolean(product));
   const [added, setAdded] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -335,6 +336,21 @@ export default function ProductPage() {
               </div>
             </div>
           ) : null}
+
+          <div className="mt-4 space-y-1.5 rounded-2xl border border-white/10 bg-[var(--color-panel)] p-3.5 text-xs text-[var(--color-steel)]">
+            <p className="text-[var(--color-paper)]">
+              {sizeProfile.fitType} · {sizeProfile.fabricStretch}
+            </p>
+            <p>{product.model_fit || sizeProfile.modelReference}</p>
+            {product.fabric ? <p>Fabric: {product.fabric}</p> : null}
+            {product.care ? <p>Care: {product.care}</p> : null}
+            <p>
+              Prepaid (UPI, Cards) &amp; COD (+₹49) ·{" "}
+              <Link to="/shipping" className="text-[var(--color-paper)] underline underline-offset-4">
+                Returns &amp; size exchanges
+              </Link>
+            </p>
+          </div>
         </div>
       </section>
 
@@ -432,6 +448,29 @@ export default function ProductPage() {
         ) : null}
       </div>
 
+      {/* Buy-box summary: fit, fabric/care (when present in data), returns & payment methods */}
+      <div className="relative z-10 mt-5 hidden flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[var(--color-panel)]/70 px-5 py-3.5 text-xs text-[var(--color-steel)] md:flex">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
+          <span>
+            <strong className="text-[var(--color-paper)]">Fit:</strong> {sizeProfile.fitType} ({product.model_fit || sizeProfile.modelReference})
+          </span>
+          {product.fabric ? (
+            <span>
+              <strong className="text-[var(--color-paper)]">Fabric:</strong> {product.fabric}
+            </span>
+          ) : null}
+          {product.care ? (
+            <span>
+              <strong className="text-[var(--color-paper)]">Care:</strong> {product.care}
+            </span>
+          ) : null}
+          <Link to="/shipping" data-cursor className="text-[var(--color-paper)] underline underline-offset-4 hover:text-[var(--color-signal)]">
+            Returns &amp; exchanges on unworn items
+          </Link>
+        </div>
+        <PaymentBadges compact />
+      </div>
+
       {/* Fit summary, delivery pincode estimator & transparent trust strip */}
       <section aria-label="Delivery and fit details" className="relative z-10 mt-8 grid gap-4 rounded-3xl border border-white/10 bg-[var(--color-panel)] p-5 md:grid-cols-[1.2fr_1fr]">
         <div>
@@ -485,7 +524,7 @@ export default function ProductPage() {
         <div className="grid gap-2 border-t border-white/10 pt-4 text-xs text-[var(--color-steel)] md:border-l md:border-t-0 md:pl-5 md:pt-0">
           <div className="flex items-center gap-2 text-[var(--color-paper)]">
             <ShieldCheck size={15} className="shrink-0 text-[var(--color-signal)]" aria-hidden="true" />
-            <span>Encrypted checkout &amp; verified stock ({product.stock} available)</span>
+            <span>{`Encrypted checkout & verified stock (${product.stock} available)`}</span>
           </div>
           <div className="flex items-center gap-2">
             <Truck size={15} className="shrink-0 text-[var(--color-steel)]" aria-hidden="true" />

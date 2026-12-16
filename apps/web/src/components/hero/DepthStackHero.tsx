@@ -91,12 +91,13 @@ export function DepthStackHero({
   return (
     <section
       ref={containerRef}
-      className="relative mt-3 rounded-[28px] border border-white/10 bg-[var(--color-panel)] px-5 py-7 sm:mt-6 sm:px-8 sm:py-10 md:rounded-[32px] md:px-16 md:py-24"
+      className="relative mt-3 overflow-hidden rounded-[28px] border border-white/10 bg-[var(--color-panel)] px-5 py-7 sm:mt-6 sm:px-8 sm:py-10 md:rounded-[32px] md:px-14 md:py-20"
       style={{ perspective: "1000px" }}
     >
       <div
         ref={textRef}
-        className="font-display pointer-events-none absolute inset-x-0 top-1/2 hidden -translate-y-1/2 select-none text-center text-[9vw] leading-none text-white/5 lg:block"
+        aria-hidden="true"
+        className="font-display pointer-events-none absolute inset-x-8 bottom-3 hidden select-none truncate text-left text-[4.5vw] leading-none text-white/[0.025] lg:block"
       >
         {title}
       </div>
@@ -133,7 +134,7 @@ export function DepthStackHero({
       {imageUrl ? (
         <div
           ref={imageRef}
-          className="relative z-10 mx-auto mt-5 w-full max-w-[18rem] sm:mt-7 sm:max-w-sm lg:absolute lg:right-10 lg:-top-8 lg:bottom-0 lg:mx-0 lg:mt-0 lg:w-auto xl:right-16 flex items-end justify-center"
+          className="relative z-10 mx-auto mt-5 flex w-full max-w-[18rem] items-end justify-center sm:mt-7 sm:max-w-sm lg:absolute lg:bottom-4 lg:right-10 lg:top-4 lg:mx-0 lg:mt-0 lg:w-auto lg:max-w-[340px] xl:right-14"
           style={{ transformStyle: "preserve-3d" }}
         >
           {imageUrl === "/hero-model.png" ? (
@@ -141,7 +142,7 @@ export function DepthStackHero({
           ) : imageUrl === "/reality-hero.jpg" ? (
             <InteractiveRealityMascot title={title} />
           ) : (
-            <div className="relative aspect-[3/4] w-full overflow-visible md:h-full md:w-auto flex items-end justify-center">
+            <div className="relative flex aspect-[3/4] max-h-full w-full items-center justify-center overflow-hidden rounded-2xl md:h-full md:w-auto">
               <img
                 src={imageUrl}
                 alt={imageAlt ?? title}
@@ -150,7 +151,7 @@ export function DepthStackHero({
                 fetchPriority="high"
                 loading="eager"
                 decoding="async"
-                className="h-full w-full object-contain object-bottom drop-shadow-[0_25px_40px_rgba(0,0,0,0.7)] select-none transition-transform duration-300 hover:scale-[1.02]"
+                className="max-h-full w-full select-none object-contain object-center drop-shadow-[0_20px_32px_rgba(0,0,0,0.6)] transition-transform duration-300 hover:scale-[1.02]"
                 draggable={false}
               />
             </div>
