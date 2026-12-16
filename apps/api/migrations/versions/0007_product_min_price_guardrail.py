@@ -22,11 +22,16 @@ def upgrade() -> None:
             "WHERE price < 99.00 AND status = 'published'"
         )
     )
-    op.create_check_constraint(
-        "ck_products_published_min_price",
-        "products",
-        "status <> 'published' OR price >= 99.00",
-    )
+    conn = op.get_bind()
+    existing_checks = {
+        c.get("name") for c in sa.inspect(conn).get_check_constraints("products")
+    }
+    if "ck_products_published_min_price" not in existing_checks:
+        op.create_check_constraint(
+            "ck_products_published_min_price",
+            "products",
+            "status <> 'published' OR price >= 99.00",
+        )
 
 
 def downgrade() -> None:

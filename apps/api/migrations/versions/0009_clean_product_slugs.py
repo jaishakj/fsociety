@@ -22,21 +22,31 @@ def _slugify(value: str) -> str:
 
 
 def upgrade() -> None:
-    op.create_table(
-        "product_slug_aliases",
-        sa.Column("id", sa.Uuid(), primary_key=True),
-        sa.Column("old_slug", sa.String(length=255), nullable=False, unique=True),
-        sa.Column(
-            "product_id",
-            sa.Uuid(),
-            sa.ForeignKey("products.id", ondelete="CASCADE"),
-            nullable=False,
-        ),
-    )
-    op.create_index("ix_product_slug_aliases_old_slug", "product_slug_aliases", ["old_slug"], unique=True)
-    op.create_index("ix_product_slug_aliases_product_id", "product_slug_aliases", ["product_id"])
-
     conn = op.get_bind()
+    tables = set(sa.inspect(conn).get_table_names())
+    if "product_slug_aliases" not in tables:
+        op.create_table(
+            "product_slug_aliases",
+            sa.Column("id", sa.Uuid(), primary_key=True),
+            sa.Column("old_slug", sa.String(length=255), nullable=False, unique=True),
+            sa.Column(
+                "product_id",
+                sa.Uuid(),
+                sa.ForeignKey("products.id", ondelete="CASCADE"),
+                nullable=False,
+            ),
+        )
+        op.create_index(
+            "ix_product_slug_aliases_old_slug", "product_slug_aliases", ["old_slug"], unique=True
+        )
+        op.create_index(
+            "ix_product_slug_aliases_product_id", "product_slug_aliases", ["product_id"]
+        )
+
+    existing_aliases = {
+        row[0]
+        for row in conn.execute(sa.text("SELECT old_slug FROM product_slug_aliases")).fetchall()
+    }
     rows = conn.execute(
         sa.text("SELECT id, name, slug FROM products ORDER BY created_at ASC, id ASC")
     ).fetchall()
@@ -52,13 +62,15 @@ def upgrade() -> None:
         used_slugs.add(candidate)
 
         if old_slug != candidate:
-            conn.execute(
-                sa.text(
-                    "INSERT INTO product_slug_aliases (id, old_slug, product_id) "
-                    "VALUES (:id, :old_slug, :product_id)"
-                ),
-                {"id": uuid.uuid4(), "old_slug": old_slug, "product_id": product_id},
-            )
+            if old_slug not in existing_aliases:
+                conn.execute(
+                    sa.text(
+                        "INSERT INTO product_slug_aliases (id, old_slug, product_id) "
+                        "VALUES (:id, :old_slug, :product_id)"
+                    ),
+                    {"id": uuid.uuid4(), "old_slug": old_slug, "product_id": product_id},
+                )
+                existing_aliases.add(old_slug)
             conn.execute(
                 sa.text("UPDATE products SET slug = :new_slug WHERE id = :id"),
                 {"new_slug": candidate, "id": product_id},
