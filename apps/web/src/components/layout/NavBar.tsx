@@ -15,9 +15,26 @@ import { storeMeta } from "@/config/storeMeta";
 const NAV_LINKS = [
   { to: "/", label: "Home" },
   { to: "/shop", label: "Shop" },
+  { to: "/shop?category=dress", label: "Dresses" },
+  { to: "/shop?category=saree", label: "Sarees" },
+  { to: "/shop?category=tops", label: "Tops" },
+  { to: "/shop?category=skirts", label: "Skirts" },
+  { to: "/shop?category=t-shirts", label: "T-Shirts" },
   { to: "/reality", label: "Reality" },
   { to: "/wishlist", label: "Wishlist" },
 ];
+
+function isNavLinkActive(linkTo: string, pathname: string, search: string): boolean {
+  const [linkPath, linkQuery] = linkTo.split("?");
+  if (linkQuery) {
+    return pathname === linkPath && search === `?${linkQuery}`;
+  }
+  if (linkPath === "/shop") {
+    return pathname === "/shop" && !new URLSearchParams(search).get("category");
+  }
+  if (linkPath === "/") return pathname === "/";
+  return pathname.startsWith(linkPath);
+}
 
 export function NavBar() {
   const cartCount = useCartStore((state) => state.totalCount());
@@ -47,18 +64,20 @@ export function NavBar() {
           FSOCIETY
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden gap-6 text-sm text-[var(--color-steel)] md:flex">
-          {NAV_LINKS.filter((link) => link.label !== "Wishlist").map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.to === "/"}
-              data-cursor
-              className={({ isActive }) => `rounded-full px-1 py-2 transition-colors hover:text-[var(--color-paper)] ${isActive ? "text-[var(--color-signal)]" : ""}`}
-            >
-              {link.label}
-            </NavLink>
-          ))}
+        <nav aria-label="Primary navigation" className="hidden gap-4 text-sm text-[var(--color-steel)] lg:flex lg:gap-5">
+          {NAV_LINKS.filter((link) => link.label !== "Wishlist").map((link) => {
+            const active = isNavLinkActive(link.to, location.pathname, location.search);
+            return (
+              <Link
+                key={link.to}
+                to={link.to}
+                data-cursor
+                className={`whitespace-nowrap rounded-full px-1 py-2 transition-colors hover:text-[var(--color-paper)] ${active ? "text-[var(--color-signal)]" : ""}`}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex shrink-0 items-center gap-0.5 text-[var(--color-paper)] sm:gap-1 md:gap-2">
@@ -120,7 +139,7 @@ export function NavBar() {
               navigatingCloseRef.current = false;
               setMobileOpen((prev) => !prev);
             }}
-            className="flex min-h-12 min-w-10 items-center justify-center rounded-full text-[var(--color-paper)] hover:bg-white/5 sm:min-w-12 md:hidden"
+            className="flex min-h-12 min-w-10 items-center justify-center rounded-full text-[var(--color-paper)] hover:bg-white/5 sm:min-w-12 lg:hidden"
           >
             <MenuIcon open={mobileOpen} size={18} />
           </button>
@@ -131,7 +150,7 @@ export function NavBar() {
         {mobileOpen ? (
           <motion.div
             key="mobile-nav-backdrop"
-            className="fixed inset-0 z-[997] bg-black/60 md:hidden"
+            className="fixed inset-0 z-[997] bg-black/60 lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -148,7 +167,7 @@ export function NavBar() {
             aria-modal="true"
             aria-label="Mobile navigation"
             onKeyDown={(event) => handleDialogKeyDown(event, () => setMobileOpen(false))}
-            className="fixed inset-x-4 top-4 z-[998] rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6 md:hidden"
+            className="fixed inset-x-4 top-4 z-[998] rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6 lg:hidden"
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
             animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
@@ -160,22 +179,24 @@ export function NavBar() {
                 <MenuIcon open size={20} />
               </button>
             </div>
-            <nav className="mt-6 flex flex-col gap-4">
-              {NAV_LINKS.map((link) => (
-                <NavLink
-                  key={link.to}
-                  to={link.to}
-                  end={link.to === "/"}
-                  data-cursor
-                  onClick={() => {
-                    navigatingCloseRef.current = true;
-                    setMobileOpen(false);
-                  }}
-                  className={({ isActive }) => `flex min-h-12 items-center font-display text-2xl transition-colors ${isActive ? "text-[var(--color-signal)]" : "text-[var(--color-paper)]"}`}
-                >
-                  {link.label}
-                </NavLink>
-              ))}
+            <nav className="mt-6 flex flex-col gap-2">
+              {NAV_LINKS.map((link) => {
+                const active = isNavLinkActive(link.to, location.pathname, location.search);
+                return (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    data-cursor
+                    onClick={() => {
+                      navigatingCloseRef.current = true;
+                      setMobileOpen(false);
+                    }}
+                    className={`flex min-h-11 items-center font-display text-xl transition-colors ${active ? "text-[var(--color-signal)]" : "text-[var(--color-paper)]"}`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
               <NavLink
                 to={customerAuth.isSignedIn ? "/account" : "/sign-in"}
                 data-cursor

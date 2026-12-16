@@ -1,5 +1,9 @@
+import { ArrowUpRight } from "lucide-react";
+import { Link } from "react-router-dom";
+
 import { InteractiveHeroMascot } from "@/components/mascot/InteractiveHeroMascot";
 import { InteractiveRealityMascot } from "@/components/mascot/InteractiveRealityMascot";
+import { Button } from "@/components/ui/Button";
 import gsap from "gsap";
 import { useEffect, useRef } from "react";
 
@@ -8,7 +12,10 @@ interface DepthStackHeroProps {
   title: string;
   subtitle: string;
   imageUrl: string;
+  imageAlt?: string;
   specs?: { label: string; value: string }[];
+  cta?: { label: string; to: string };
+  secondaryCta?: { label: string; to: string };
 }
 
 export function DepthStackHero({
@@ -16,7 +23,10 @@ export function DepthStackHero({
   title,
   subtitle,
   imageUrl,
+  imageAlt,
   specs = [],
+  cta,
+  secondaryCta,
 }: DepthStackHeroProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLDivElement>(null);
@@ -91,11 +101,32 @@ export function DepthStackHero({
         {title}
       </div>
 
-      <div className="relative z-10 flex flex-col items-center gap-5 sm:gap-7 lg:flex-row lg:items-end lg:justify-between">
+      <div className="relative z-10 flex flex-col items-start gap-5 sm:gap-7 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-md">
           <h1 className="font-display text-4xl text-[var(--color-paper)] sm:text-5xl md:text-6xl">{title}</h1>
           {eyebrow ? <p className="mt-2 text-xs text-[var(--color-steel)] sm:text-sm">{eyebrow}</p> : null}
           <p className="mt-3 max-w-prose text-sm leading-relaxed text-[var(--color-steel)] sm:text-base md:mt-4">{subtitle}</p>
+          {(cta || secondaryCta) ? (
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              {cta ? (
+                <Link to={cta.to} data-cursor>
+                  <Button variant="primary" className="gap-2">
+                    <span>{cta.label}</span>
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </Button>
+                </Link>
+              ) : null}
+              {secondaryCta ? (
+                <Link
+                  to={secondaryCta.to}
+                  data-cursor
+                  className="inline-flex min-h-12 items-center rounded-full border border-white/15 px-5 text-xs font-medium text-[var(--color-paper)] transition-colors hover:bg-white/5"
+                >
+                  {secondaryCta.label}
+                </Link>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </div>
 
@@ -113,7 +144,7 @@ export function DepthStackHero({
             <div className="relative aspect-[3/4] w-full overflow-visible md:h-full md:w-auto flex items-end justify-center">
               <img
                 src={imageUrl}
-                alt={title}
+                alt={imageAlt ?? title}
                 width={640}
                 height={853}
                 fetchPriority="high"
