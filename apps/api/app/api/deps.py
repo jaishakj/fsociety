@@ -65,6 +65,24 @@ def get_current_user(
 CurrentUser = Annotated[User, Depends(get_current_user)]
 
 
+def get_optional_current_user(
+    db: DbSession,
+    credentials: Annotated[
+        HTTPAuthorizationCredentials | None,
+        Depends(oauth2_scheme),
+    ] = None,
+) -> User | None:
+    if not credentials:
+        return None
+    try:
+        return get_current_user(db=db, credentials=credentials)
+    except HTTPException:
+        return None
+
+
+OptionalCurrentUser = Annotated[User | None, Depends(get_optional_current_user)]
+
+
 def require_admin(current_user: CurrentUser) -> User:
     roles = {assignment.role for assignment in current_user.roles}
     if UserRole.ADMIN not in roles:

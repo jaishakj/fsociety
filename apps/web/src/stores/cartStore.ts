@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+import { PROMO_MIN_SUBTOTAL_INR, validatePromoLocally } from "@/lib/pricing";
 import {
   productSizesForCategory,
   productUsesApparelSizes,
@@ -34,6 +35,8 @@ type PendingSizeSelection =
 interface CartState {
   items: CartItem[];
   savedForLater: CartItem[];
+  promoCode: string | null;
+  promoRemovedNotice: string | null;
   isOpen: boolean;
   pendingSizeSelection: PendingSizeSelection | null;
   addItem: (product: AddableProduct, quantity?: number, size?: ProductSize | null) => boolean;
@@ -45,6 +48,8 @@ interface CartState {
   saveForLater: (id: string) => void;
   moveToBag: (id: string) => void;
   removeSavedForLater: (id: string) => void;
+  setPromoCode: (code: string | null) => void;
+  clearPromoNotice: () => void;
   clearCart: () => void;
   open: () => void;
   close: () => void;
@@ -53,11 +58,32 @@ interface CartState {
   totalPrice: () => number;
 }
 
+function subtotalOf(items: CartItem[]): number {
+  return items.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
+}
+
+function reconcilePromo(items: CartItem[], currentPromo: string | null) {
+  if (!currentPromo) return { promoCode: null, promoRemovedNotice: null };
+  const subtotal = subtotalOf(items);
+  if (subtotal >= PROMO_MIN_SUBTOTAL_INR) {
+    return { promoCode: currentPromo, promoRemovedNotice: null };
+  }
+  return {
+    promoCode: null,
+    promoRemovedNotice:
+      items.length > 0
+        ? `${currentPromo} was removed because your subtotal dropped below ₹${PROMO_MIN_SUBTOTAL_INR}.`
+        : null,
+  };
+}
+
 export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
       savedForLater: [],
+      promoCode: null,
+      promoRemovedNotice: null,
       isOpen: false,
       pendingSizeSelection: null,
 
@@ -196,23 +222,30 @@ export const useCartStore = create<CartState>()(
 
       closeSizePrompt: () => set({ pendingSizeSelection: null }),
 
-      removeItem: (id) => set((state) => ({ items: state.items.filter((item) => item.id !== id) })),
+      removeItem: (id) =>
+        set((state) => {
+          const items = state.items.filter((item) => item.id !== id);
+          return { items, ...reconcilePromo(items, state.promoCode) };
+        }),
 
       updateQuantity: (id, quantity) =>
-        set((state) => ({
-          items: state.items
+        set((state) => {
+          const items = state.items
             .map((item) => (item.id === id ? { ...item, quantity } : item))
-            .filter((item) => item.quantity > 0),
-        })),
+            .filter((item) => item.quantity > 0);
+          return { items, ...reconcilePromo(items, state.promoCode) };
+        }),
 
       saveForLater: (id) =>
         set((state) => {
           const target = state.items.find((item) => item.id === id);
           if (!target) return state;
           const alreadySaved = state.savedForLater.some((item) => item.id === target.id);
+          const items = state.items.filter((item) => item.id !== id);
           return {
-            items: state.items.filter((item) => item.id !== id),
+            items,
             savedForLater: alreadySaved ? state.savedForLater : [target, ...state.savedForLater],
+            ...reconcilePromo(items, state.promoCode),
           };
         }),
 
@@ -236,7 +269,17 @@ export const useCartStore = create<CartState>()(
           savedForLater: state.savedForLater.filter((item) => item.id !== id),
         })),
 
-      clearCart: () => set({ items: [] }),
+      setPromoCode: (code) =>
+        set((state) => {
+          if (!code) return { promoCode: null, promoRemovedNotice: null };
+          const check = validatePromoLocally(code, subtotalOf(state.items));
+          if (!check.valid) return { promoCode: null };
+          return { promoCode: check.code, promoRemovedNotice: null };
+        }),
+
+      clearPromoNotice: () => set({ promoRemovedNotice: null }),
+
+      clearCart: () => set({ items: [], promoCode: null, promoRemovedNotice: null }),
 
       open: () => set({ isOpen: true }),
       close: () => set({ isOpen: false }),
@@ -247,7 +290,11 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: "fsociety-cart",
-      partialize: (state) => ({ items: state.items, savedForLater: state.savedForLater }),
+      partialize: (state) => ({
+        items: state.items,
+        savedForLater: state.savedForLater,
+        promoCode: state.promoCode,
+      }),
       version: 2,
       migrate: (persistedState) => {
         const oldState = (persistedState ?? {}) as {

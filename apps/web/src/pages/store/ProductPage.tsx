@@ -447,7 +447,19 @@ export default function ProductPage() {
                 aria-label="Check delivery pincode"
                 placeholder="Enter 6-digit pincode (e.g. 600001)"
                 value={pincode}
-                onChange={(e) => setPincode(normalizePincode(e.target.value))}
+                onChange={(e) => {
+                  const normalized = normalizePincode(e.target.value);
+                  setPincode(normalized);
+                  try {
+                    if (normalized) {
+                      window.sessionStorage.setItem("fsociety.checked-pincode", normalized);
+                    } else {
+                      window.sessionStorage.removeItem("fsociety.checked-pincode");
+                    }
+                  } catch {
+                    // Storage unavailable.
+                  }
+                }}
                 className="w-full bg-transparent font-mono text-xs text-[var(--color-paper)] outline-none placeholder:font-sans placeholder:text-[var(--color-steel)]"
               />
             </div>

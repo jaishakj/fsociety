@@ -1,22 +1,25 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Bookmark, ShoppingBag, Truck, X } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Bookmark, ShoppingBag, Tag, Truck, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 
 import { layoutTransition } from "@/animations/presets";
 import { AnimatedNumber } from "@/components/feedback/AnimatedNumber";
 import { PlusMinusIcon } from "@/components/shared/MorphIcons";
 import { Button } from "@/components/ui/Button";
 import { handleDialogKeyDown, useDialogFocusRestore } from "@/components/ui/dialogKeyboard";
-import {
-  calculateShippingFee,
-  FREE_SHIPPING_THRESHOLD_INR,
-} from "@/lib/pincodeServiceability";
+import { validatePromoApi } from "@/lib/ordersApi";
+import { computeCheckoutTotals, formatINR, validatePromoLocally } from "@/lib/pricing";
 import { productUsesApparelSizes } from "@/lib/productSizing";
 import { useCartStore } from "@/stores/cartStore";
 
 export function CartDrawer() {
   const items = useCartStore((state) => state.items);
   const savedForLater = useCartStore((state) => state.savedForLater);
+  const promoCode = useCartStore((state) => state.promoCode);
+  const promoRemovedNotice = useCartStore((state) => state.promoRemovedNotice);
+  const setPromoCode = useCartStore((state) => state.setPromoCode);
+  const clearPromoNotice = useCartStore((state) => state.clearPromoNotice);
   const isOpen = useCartStore((state) => state.isOpen);
   const close = useCartStore((state) => state.close);
   const reduceMotion = useReducedMotion();
@@ -27,15 +30,59 @@ export function CartDrawer() {
   const removeSavedForLater = useCartStore((state) => state.removeSavedForLater);
   const requestCartItemSize = useCartStore((state) => state.requestCartItemSize);
   const totalPrice = useCartStore((state) => state.totalPrice());
-  const hasMissingSizes = items.some((item) =>
-    productUsesApparelSizes(item.categorySlug, item.categoryName, item.name) && !item.size,
+  const location = useLocation();
+
+  const [promoInput, setPromoInput] = useState("");
+  const [promoFeedback, setPromoFeedback] = useState<string | null>(null);
+  const [promoApplying, setPromoApplying] = useState(false);
+
+  // Close drawer whenever route changes (ensures it never lingers over /checkout).
+  useEffect(() => {
+    close();
+  }, [location.pathname, close]);
+
+  const hasMissingSizes = items.some(
+    (item) => productUsesApparelSizes(item.categorySlug, item.categoryName, item.name) && !item.size,
   );
 
-  const shippingFee = calculateShippingFee(totalPrice);
-  const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD_INR - totalPrice);
-  const freeShippingProgress = Math.min(1, totalPrice / FREE_SHIPPING_THRESHOLD_INR);
+  const totals = computeCheckoutTotals({
+    subtotal: totalPrice,
+    paymentMethod: "prepaid",
+    promoCode,
+  });
 
   const dialogRef = useDialogFocusRestore<HTMLElement>(isOpen);
+
+  const handleApplyPromo = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const candidate = promoInput.trim();
+    if (!candidate) return;
+    clearPromoNotice();
+    setPromoApplying(true);
+    try {
+      const serverResult = await validatePromoApi(candidate, totalPrice, "prepaid");
+      if (serverResult.valid && serverResult.code) {
+        setPromoCode(serverResult.code);
+        setPromoFeedback(serverResult.message);
+        setPromoInput("");
+      } else {
+        setPromoCode(null);
+        setPromoFeedback(serverResult.message);
+      }
+    } catch {
+      const localCheck = validatePromoLocally(candidate, totalPrice);
+      if (localCheck.valid && localCheck.code) {
+        setPromoCode(localCheck.code);
+        setPromoFeedback(localCheck.message);
+        setPromoInput("");
+      } else {
+        setPromoCode(null);
+        setPromoFeedback(localCheck.message);
+      }
+    } finally {
+      setPromoApplying(false);
+    }
+  };
 
   return (
     <AnimatePresence>
@@ -62,10 +109,12 @@ export function CartDrawer() {
           initial={reduceMotion ? { opacity: 0 } : { x: "100%" }}
           animate={reduceMotion ? { opacity: 1 } : { x: 0 }}
           exit={reduceMotion ? { opacity: 0 } : { x: "100%" }}
-          transition={reduceMotion ? { duration: 0.12 } : { type: "spring", bounce: 0, duration: 0.35 }}
+          transition={reduceMotion ? { duration: 0.12 } : { type: "spring", bounce: 0, duration: 0.25 }}
         >
           <div className="flex items-center justify-between">
-            <h2 id="bag-title" className="font-display text-xl text-[var(--color-paper)]">Your bag</h2>
+            <h2 id="bag-title" className="font-display text-xl text-[var(--color-paper)]">
+              Your bag
+            </h2>
             <button
               data-cursor
               onClick={close}
@@ -81,12 +130,12 @@ export function CartDrawer() {
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="inline-flex items-center gap-1.5 text-[var(--color-paper)]">
                   <Truck size={13} className="text-[var(--color-signal)]" aria-hidden="true" />
-                  {remainingForFreeShipping <= 0 ? (
+                  {totals.remainingForFreeShipping <= 0 ? (
                     "Free shipping unlocked"
                   ) : (
                     <>
                       Add{" "}
-                      <AnimatedNumber value={remainingForFreeShipping} decimals={0} prefix="INR " />{" "}
+                      <AnimatedNumber value={totals.remainingForFreeShipping} decimals={0} prefix="₹" />{" "}
                       more for free shipping
                     </>
                   )}
@@ -96,7 +145,7 @@ export function CartDrawer() {
                 <motion.div
                   className="h-full origin-left rounded-full bg-[var(--color-signal)]"
                   initial={false}
-                  animate={{ scaleX: freeShippingProgress }}
+                  animate={{ scaleX: totals.freeShippingProgress }}
                   transition={reduceMotion ? { duration: 0.01 } : layoutTransition}
                 />
               </div>
@@ -118,7 +167,12 @@ export function CartDrawer() {
                     <ShoppingBag size={22} aria-hidden="true" />
                   </span>
                   <p className="text-sm text-[var(--color-steel)]">Your bag is empty.</p>
-                  <Link to="/shop" onClick={close} data-cursor className="text-sm text-[var(--color-signal)] underline underline-offset-4">
+                  <Link
+                    to="/shop"
+                    onClick={close}
+                    data-cursor
+                    className="text-sm text-[var(--color-signal)] underline underline-offset-4"
+                  >
                     Find something to wear
                   </Link>
                 </motion.div>
@@ -137,14 +191,20 @@ export function CartDrawer() {
                     className="flex gap-4"
                   >
                     {item.image ? (
-                      <img src={item.image} alt={item.name} width={64} height={80} className="h-20 w-16 rounded-lg object-cover" />
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        width={64}
+                        height={80}
+                        className="h-20 w-16 rounded-lg object-cover"
+                      />
                     ) : (
                       <div className="h-20 w-16 rounded-lg bg-black/40" />
                     )}
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm text-[var(--color-paper)]">{item.name}</p>
                       <p className="font-mono mt-1 text-xs text-[var(--color-signal)]">
-                        {item.currency} {item.price}
+                        {formatINR(item.price)}
                       </p>
                       {productUsesApparelSizes(item.categorySlug, item.categoryName, item.name) ? (
                         item.size ? (
@@ -173,7 +233,9 @@ export function CartDrawer() {
                           key={item.quantity}
                           initial={reduceMotion ? false : { opacity: 0, y: -6, scale: 0.9 }}
                           animate={{ opacity: 1, y: 0, scale: 1 }}
-                          transition={reduceMotion ? { duration: 0.01 } : { type: "spring", stiffness: 520, damping: 30 }}
+                          transition={
+                            reduceMotion ? { duration: 0.01 } : { type: "spring", stiffness: 520, damping: 30 }
+                          }
                           className="font-mono w-5 text-center text-xs text-[var(--color-paper)]"
                         >
                           {item.quantity}
@@ -219,16 +281,25 @@ export function CartDrawer() {
                 </p>
                 <ul className="mt-3 space-y-3">
                   {savedForLater.map((saved) => (
-                    <li key={saved.id} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[var(--color-void)] p-2.5">
+                    <li
+                      key={saved.id}
+                      className="flex items-center gap-3 rounded-2xl border border-white/10 bg-[var(--color-void)] p-2.5"
+                    >
                       {saved.image ? (
-                        <img src={saved.image} alt={saved.name} width={44} height={56} className="h-14 w-11 rounded-lg object-cover" />
+                        <img
+                          src={saved.image}
+                          alt={saved.name}
+                          width={44}
+                          height={56}
+                          className="h-14 w-11 rounded-lg object-cover"
+                        />
                       ) : (
                         <div className="h-14 w-11 rounded-lg bg-black/40" />
                       )}
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-xs text-[var(--color-paper)]">{saved.name}</p>
                         <p className="font-mono text-[11px] text-[var(--color-steel)]">
-                          {saved.currency} {saved.price} {saved.size ? `· ${saved.size}` : ""}
+                          {formatINR(saved.price)} {saved.size ? `· ${saved.size}` : ""}
                         </p>
                         <button
                           type="button"
@@ -257,17 +328,71 @@ export function CartDrawer() {
 
           {items.length > 0 ? (
             <div className="mt-6 space-y-2 border-t border-white/10 pt-4">
+              {totals.appliedPromoCode ? (
+                <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[var(--color-void)] px-3 py-2 text-xs">
+                  <span className="inline-flex items-center gap-1.5 text-[var(--color-paper)]">
+                    <Tag size={12} className="text-[var(--color-signal)]" aria-hidden="true" />
+                    Code <strong className="font-mono">{totals.appliedPromoCode}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    data-cursor
+                    onClick={() => {
+                      setPromoCode(null);
+                      setPromoFeedback(null);
+                    }}
+                    className="text-[11px] text-[var(--color-steel)] underline hover:text-[var(--color-paper)]"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleApplyPromo} className="flex gap-2 pb-1">
+                  <input
+                    type="text"
+                    aria-label="Promo code"
+                    value={promoInput}
+                    onChange={(e) => {
+                      setPromoInput(e.target.value);
+                      setPromoFeedback(null);
+                    }}
+                    placeholder="Promo code"
+                    className="min-h-10 flex-1 rounded-xl border border-white/10 bg-[var(--color-void)] px-3 text-xs uppercase text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
+                  />
+                  <Button
+                    type="submit"
+                    variant="outline"
+                    disabled={promoApplying || !promoInput.trim()}
+                    className="!min-h-10 !px-3 !py-1.5 text-xs"
+                  >
+                    {promoApplying ? "Checking…" : "Apply"}
+                  </Button>
+                </form>
+              )}
+
+              {promoRemovedNotice ? (
+                <p className="text-[11px] text-[var(--color-signal)]">{promoRemovedNotice}</p>
+              ) : promoFeedback ? (
+                <p className="text-[11px] text-[var(--color-steel)]">{promoFeedback}</p>
+              ) : null}
+
               <div className="flex items-center justify-between text-xs text-[var(--color-steel)]">
                 <span>Subtotal</span>
-                <AnimatedNumber value={totalPrice} decimals={2} prefix="INR " />
+                <AnimatedNumber value={totals.subtotal} decimals={0} prefix="₹" />
               </div>
+              {totals.discount > 0 ? (
+                <div className="flex items-center justify-between text-xs text-[var(--color-signal)]">
+                  <span>Promo ({totals.appliedPromoCode})</span>
+                  <span>−{formatINR(totals.discount)}</span>
+                </div>
+              ) : null}
               <div className="flex items-center justify-between text-xs text-[var(--color-steel)]">
                 <span>Shipping</span>
-                <span>{shippingFee === 0 ? "Free" : `INR ${shippingFee.toFixed(2)}`}</span>
+                <span>{totals.shippingFee === 0 ? "Free" : formatINR(totals.shippingFee)}</span>
               </div>
               <div className="flex items-center justify-between border-t border-white/10 pt-2 text-sm text-[var(--color-paper)]">
                 <span>Estimated total</span>
-                <AnimatedNumber value={totalPrice + shippingFee} decimals={2} prefix="INR " />
+                <AnimatedNumber value={totals.grandTotal} decimals={0} prefix="₹" />
               </div>
               <Link
                 to="/checkout"
@@ -275,8 +400,9 @@ export function CartDrawer() {
                 onClick={(event) => {
                   if (hasMissingSizes) {
                     event.preventDefault();
-                    const firstMissing = items.find((item) =>
-                      productUsesApparelSizes(item.categorySlug, item.categoryName, item.name) && !item.size,
+                    const firstMissing = items.find(
+                      (item) =>
+                        productUsesApparelSizes(item.categorySlug, item.categoryName, item.name) && !item.size,
                     );
                     if (firstMissing) requestCartItemSize(firstMissing.id);
                     return;
@@ -288,6 +414,14 @@ export function CartDrawer() {
                 <Button variant="primary" className="w-full">
                   Checkout
                 </Button>
+              </Link>
+              <Link
+                to="/shop"
+                onClick={close}
+                data-cursor
+                className="block pt-1 text-center text-xs text-[var(--color-steel)] underline underline-offset-4 hover:text-[var(--color-paper)]"
+              >
+                Continue shopping
               </Link>
             </div>
           ) : null}

@@ -23,6 +23,11 @@ class Settings(BaseSettings):
 
     customer_data_owner_email: str | None = None
 
+    payment_mode: str = "test"
+    razorpay_key_id: str | None = None
+    razorpay_key_secret: str | None = None
+    razorpay_webhook_secret: str | None = None
+
     upload_dir: str = str(Path(gettempdir()) / "fsociety" / "uploads")
     max_upload_size_mb: int = 4
     blob_store_id: str | None = None

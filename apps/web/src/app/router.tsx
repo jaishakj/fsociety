@@ -8,6 +8,7 @@ import HomePage from "@/pages/store/HomePage";
 const ShopPage = lazy(() => import("@/pages/store/ShopPage"));
 const ProductPage = lazy(() => import("@/pages/store/ProductPage"));
 const CheckoutPage = lazy(() => import("@/pages/store/CheckoutPage"));
+const OrderConfirmationPage = lazy(() => import("@/pages/store/OrderConfirmationPage"));
 const WishlistPage = lazy(() => import("@/pages/store/WishlistPage"));
 const SignUpPage = lazy(() => import("@/pages/account/SignUpPage"));
 const SignInPage = lazy(() => import("@/pages/account/SignInPage"));
@@ -46,6 +47,7 @@ export const router = createBrowserRouter([
       { path: "/shop", element: withSuspense(<ShopPage />) },
       { path: "/product/:slug", element: withSuspense(<ProductPage />) },
       { path: "/checkout", element: withSuspense(<CheckoutPage />) },
+      { path: "/order-confirmation/:orderNumber", element: withSuspense(<OrderConfirmationPage />) },
       { path: "/sign-up/*", element: withSuspense(<SignUpPage />) },
       { path: "/sign-in/*", element: withSuspense(<SignInPage />) },
       { path: "/account", element: withSuspense(<AccountPage />) },

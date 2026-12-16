@@ -16,7 +16,7 @@ export function AnimatedNumber({
 }) {
   const display = useAnimatedCounter(value, { decimals });
   const format = (number: number) =>
-    new Intl.NumberFormat(undefined, {
+    new Intl.NumberFormat("en-IN", {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
     }).format(number);

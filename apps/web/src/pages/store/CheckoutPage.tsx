@@ -1,6 +1,16 @@
-import { Check, Lock, MapPin, ShieldCheck, Truck, Wallet } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import {
+  AlertCircle,
+  Check,
+  Lock,
+  MapPin,
+  RefreshCw,
+  ShieldCheck,
+  Tag,
+  Truck,
+  Wallet,
+} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 import { useCustomerAuth } from "@/auth/customerAuth";
 import { getShippingProfile, type ShippingProfile } from "@/auth/shippingProfile";
@@ -8,19 +18,40 @@ import { AnimatedNumber } from "@/components/feedback/AnimatedNumber";
 import { Button } from "@/components/ui/Button";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import {
-  calculateShippingFee,
+  cacheConfirmedOrder,
+  createOrderApi,
+  failPaymentApi,
+  loadRazorpayCheckoutScript,
+  retryPaymentApi,
+  simulateTestPaymentApi,
+  validatePromoApi,
+  verifyPaymentApi,
+  type OrderOut,
+  type RazorpayCheckoutPayload,
+} from "@/lib/ordersApi";
+import {
   COD_VERIFICATION_FEE_INR,
   estimatePincodeDelivery,
   FREE_SHIPPING_THRESHOLD_INR,
+  isValidIndianPincode,
   normalizePincode,
 } from "@/lib/pincodeServiceability";
+import { computeCheckoutTotals, formatINR, validatePromoLocally } from "@/lib/pricing";
 import { productUsesApparelSizes } from "@/lib/productSizing";
 import { useAddressBookStore } from "@/stores/addressBookStore";
 import { useCartStore } from "@/stores/cartStore";
 
 type PaymentMethod = "prepaid" | "cod";
 
-const EMPTY_GUEST_SHIPPING: ShippingProfile & { email: string } = {
+interface CheckoutFormState extends ShippingProfile {
+  email: string;
+  recipient_name: string;
+}
+
+type FieldErrors = Partial<Record<keyof CheckoutFormState, string>>;
+
+const EMPTY_GUEST_SHIPPING: CheckoutFormState = {
+  recipient_name: "",
   email: "",
   phone_number: "",
   address_line_1: "",
@@ -31,23 +62,126 @@ const EMPTY_GUEST_SHIPPING: ShippingProfile & { email: string } = {
   country: "India",
 };
 
-export default function CheckoutPage() {
-  usePageMeta("Checkout | FSOCIETY", "Review your bag, shipping total, and delivery details.", "/checkout");
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+function normalizeIndianMobileDigits(raw: string): string {
+  let digits = raw.replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+  else if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+  return digits;
+}
+
+function validateCheckoutForm(form: CheckoutFormState): FieldErrors {
+  const errors: FieldErrors = {};
+  if (form.recipient_name.trim().length < 2) {
+    errors.recipient_name = "Enter the recipient's full name.";
+  }
+  if (!EMAIL_RE.test(form.email.trim())) {
+    errors.email = "Enter a valid email address for order updates.";
+  }
+  const mobile = normalizeIndianMobileDigits(form.phone_number);
+  if (!/^[6-9]\d{9}$/.test(mobile)) {
+    errors.phone_number = "Enter a valid 10-digit Indian mobile number.";
+  }
+  if (!isValidIndianPincode(form.postal_code.trim())) {
+    errors.postal_code = "Enter a valid 6-digit Indian PIN code.";
+  }
+  if (form.address_line_1.trim().length < 5) {
+    errors.address_line_1 = "Enter house/flat number, building, and street.";
+  }
+  if (form.city.trim().length < 2) {
+    errors.city = "Enter your city or town.";
+  }
+  if (form.state_or_region.trim().length < 2) {
+    errors.state_or_region = "Enter your state or region.";
+  }
+  return errors;
+}
+
+function makeIdempotencyKey(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return `chk_${crypto.randomUUID()}`;
+  }
+  return `chk_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => {
+      open: () => void;
+      on: (event: string, handler: (resp: unknown) => void) => void;
+    };
+  }
+}
+
+export default function CheckoutPage() {
+  usePageMeta(
+    "Checkout | FSOCIETY",
+    "Complete your order with UPI/Card prepaid or Cash on Delivery.",
+    "/checkout",
+  );
+
+  const navigate = useNavigate();
   const items = useCartStore((state) => state.items);
   const totalPrice = useCartStore((state) => state.totalPrice());
+  const promoCode = useCartStore((state) => state.promoCode);
+  const promoRemovedNotice = useCartStore((state) => state.promoRemovedNotice);
+  const setPromoCode = useCartStore((state) => state.setPromoCode);
+  const clearPromoNotice = useCartStore((state) => state.clearPromoNotice);
+  const clearCart = useCartStore((state) => state.clearCart);
+  const closeCartDrawer = useCartStore((state) => state.close);
   const requestCartItemSize = useCartStore((state) => state.requestCartItemSize);
   const customerAuth = useCustomerAuth();
   const savedAddresses = useAddressBookStore((state) => state.addresses);
 
-  const [shipping, setShipping] = useState(EMPTY_GUEST_SHIPPING);
+  const [shipping, setShipping] = useState<CheckoutFormState>(() => {
+    let checkedPin = "";
+    try {
+      checkedPin = window.sessionStorage.getItem("fsociety.checked-pincode") ?? "";
+    } catch {
+      checkedPin = "";
+    }
+    return {
+      ...EMPTY_GUEST_SHIPPING,
+      postal_code: normalizePincode(checkedPin),
+    };
+  });
   const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("prepaid");
   const [promoInput, setPromoInput] = useState("");
   const [promoNotice, setPromoNotice] = useState("");
+  const [promoApplying, setPromoApplying] = useState(false);
 
-  const itemMissingSize = items.find((item) =>
-    productUsesApparelSizes(item.categorySlug, item.categoryName, item.name) && !item.size,
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [pendingGatewayOrder, setPendingGatewayOrder] = useState<{
+    order: OrderOut;
+    razorpay: RazorpayCheckoutPayload;
+  } | null>(null);
+  const [simulatingPayment, setSimulatingPayment] = useState(false);
+
+  const idempotencyKeyRef = useRef<string>(makeIdempotencyKey());
+
+  const cartSignature = useMemo(
+    () =>
+      `${items.map((i) => `${i.productId}:${i.size ?? ""}:${i.quantity}`).join("|")}::${paymentMethod}::${promoCode ?? ""}`,
+    [items, paymentMethod, promoCode],
+  );
+
+  useEffect(() => {
+    idempotencyKeyRef.current = makeIdempotencyKey();
+    setPendingGatewayOrder(null);
+  }, [cartSignature]);
+
+  // Ensure bag drawer is closed upon landing on /checkout.
+  useEffect(() => {
+    closeCartDrawer();
+  }, [closeCartDrawer]);
+
+  const itemMissingSize = items.find(
+    (item) => productUsesApparelSizes(item.categorySlug, item.categoryName, item.name) && !item.size,
   );
 
   useEffect(() => {
@@ -55,7 +189,7 @@ export default function CheckoutPage() {
   }, [itemMissingSize, requestCartItemSize]);
 
   // Pre-fill signed-in customer shipping details automatically when available,
-  // while never blocking guest shoppers from proceeding directly.
+  // while never overwriting edits the shopper has already typed.
   useEffect(() => {
     let active = true;
     const defaultLocal = savedAddresses.find((a) => a.isDefault) ?? savedAddresses[0];
@@ -67,26 +201,38 @@ export default function CheckoutPage() {
         ...defaultLocal,
         address_line_2: defaultLocal.address_line_2 ?? "",
       }));
+    } else if (customerAuth.email) {
+      setShipping((curr) => ({
+        ...curr,
+        email: curr.email || customerAuth.email || "",
+      }));
     }
 
     if (!customerAuth.isLoaded || !customerAuth.isSignedIn) {
-      return () => { active = false; };
+      return () => {
+        active = false;
+      };
     }
-    customerAuth.getToken().then(async (token) => {
-      if (!token) return;
-      const profile = await getShippingProfile(token);
-      if (active && !defaultLocal) {
-        setShipping((curr) => ({
-          ...curr,
-          email: customerAuth.email ?? curr.email,
-          ...profile,
-          address_line_2: profile.address_line_2 ?? "",
-        }));
-      }
-    }).catch(() => {
-      // Signed-in users without a saved profile yet can still enter details inline.
-    });
-    return () => { active = false; };
+    customerAuth
+      .getToken()
+      .then(async (token) => {
+        if (!token) return;
+        const profile = await getShippingProfile(token);
+        if (active && !defaultLocal) {
+          setShipping((curr) => ({
+            ...curr,
+            email: customerAuth.email ?? curr.email,
+            ...profile,
+            address_line_2: profile.address_line_2 ?? "",
+          }));
+        }
+      })
+      .catch(() => {
+        // Signed-in users without a saved profile yet can still enter details inline.
+      });
+    return () => {
+      active = false;
+    };
   }, [customerAuth, savedAddresses]);
 
   if (items.length === 0) {
@@ -104,7 +250,9 @@ export default function CheckoutPage() {
     return (
       <div className="py-24 text-center">
         <p className="font-display text-2xl text-[var(--color-paper)]">Choose your sizes first</p>
-        <p className="mt-3 text-sm text-[var(--color-steel)]">Select a size for each clothing item to continue.</p>
+        <p className="mt-3 text-sm text-[var(--color-steel)]">
+          Select a size for each clothing item to continue.
+        </p>
         <Link to="/shop" data-cursor className="mt-5 inline-block text-[var(--color-signal)] underline">
           Continue shopping
         </Link>
@@ -112,16 +260,232 @@ export default function CheckoutPage() {
     );
   }
 
-  const shippingFee = calculateShippingFee(totalPrice);
   const pincodeCheck = estimatePincodeDelivery(shipping.postal_code, totalPrice);
   const codAllowed = pincodeCheck ? pincodeCheck.codAvailable : true;
   const activePaymentMethod: PaymentMethod = codAllowed ? paymentMethod : "prepaid";
-  const codFee = activePaymentMethod === "cod" ? COD_VERIFICATION_FEE_INR : 0;
-  const grandTotal = totalPrice + shippingFee + codFee;
+  const totals = computeCheckoutTotals({
+    subtotal: totalPrice,
+    paymentMethod: activePaymentMethod,
+    promoCode,
+    codAvailable: codAllowed,
+  });
 
-  const updateField = (key: keyof typeof EMPTY_GUEST_SHIPPING, value: string) => {
+  const updateField = (key: keyof CheckoutFormState, value: string) => {
     setSelectedAddressId(null);
     setShipping((curr) => ({ ...curr, [key]: value }));
+    if (fieldErrors[key]) {
+      setFieldErrors((prev) => ({ ...prev, [key]: undefined }));
+    }
+    if (submitError) setSubmitError(null);
+  };
+
+  const finishConfirmedOrder = (confirmedOrder: OrderOut) => {
+    cacheConfirmedOrder(confirmedOrder);
+    clearCart();
+    navigate(
+      `/order-confirmation/${encodeURIComponent(confirmedOrder.order_number)}?email=${encodeURIComponent(confirmedOrder.customer_email)}`,
+      { replace: true },
+    );
+  };
+
+  const openRazorpayGateway = async (order: OrderOut, razorpay: RazorpayCheckoutPayload) => {
+    if (razorpay.gateway_mode === "test_simulated") {
+      setPendingGatewayOrder({ order, razorpay });
+      return;
+    }
+
+    const loaded = await loadRazorpayCheckoutScript();
+    if (!loaded || !window.Razorpay || !razorpay.key_id) {
+      setSubmitError("Could not load Razorpay checkout. Your bag is saved — please try again.");
+      return;
+    }
+
+    const rzp = new window.Razorpay({
+      key: razorpay.key_id,
+      amount: razorpay.amount_paise,
+      currency: razorpay.currency,
+      name: "FSOCIETY",
+      description: `Order ${order.order_number}`,
+      order_id: razorpay.razorpay_order_id,
+      prefill: {
+        name: order.recipient_name,
+        email: order.customer_email,
+        contact: order.phone_number,
+      },
+      theme: { color: "#ff2e43" },
+      handler: async (response: {
+        razorpay_order_id: string;
+        razorpay_payment_id: string;
+        razorpay_signature: string;
+      }) => {
+        try {
+          setIsSubmitting(true);
+          const verifiedOrder = await verifyPaymentApi(order.id, response);
+          finishConfirmedOrder(verifiedOrder);
+        } catch {
+          setSubmitError(
+            "Payment verification failed. If money was debited, contact support with your Order ID.",
+          );
+          setIsSubmitting(false);
+        }
+      },
+      modal: {
+        ondismiss: async () => {
+          try {
+            await failPaymentApi(order.id, "Checkout modal closed before payment completion.");
+          } catch {
+            // Non-blocking.
+          }
+          setSubmitError("Payment was cancelled. Your bag is intact — retry whenever you are ready.");
+          setIsSubmitting(false);
+        },
+      },
+    });
+
+    rzp.on("payment.failed", async () => {
+      try {
+        await failPaymentApi(order.id, "Payment failed at gateway.");
+      } catch {
+        // Non-blocking.
+      }
+      setSubmitError("Payment failed. Your bag has not been cleared — please try again or choose COD.");
+      setIsSubmitting(false);
+    });
+
+    rzp.open();
+  };
+
+  const handleApplyPromo = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const candidate = promoInput.trim();
+    if (!candidate) return;
+    clearPromoNotice();
+    setPromoApplying(true);
+    try {
+      const serverResult = await validatePromoApi(candidate, totalPrice, activePaymentMethod);
+      if (serverResult.valid && serverResult.code) {
+        setPromoCode(serverResult.code);
+        setPromoNotice(serverResult.message);
+        setPromoInput("");
+      } else {
+        setPromoCode(null);
+        setPromoNotice(serverResult.message);
+      }
+    } catch {
+      const localCheck = validatePromoLocally(candidate, totalPrice);
+      if (localCheck.valid && localCheck.code) {
+        setPromoCode(localCheck.code);
+        setPromoNotice(localCheck.message);
+        setPromoInput("");
+      } else {
+        setPromoCode(null);
+        setPromoNotice(localCheck.message);
+      }
+    } finally {
+      setPromoApplying(false);
+    }
+  };
+
+  const handlePlaceOrder = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (isSubmitting) return;
+
+    const errors = validateCheckoutForm(shipping);
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      setSubmitError("Please fix the highlighted delivery details before placing your order.");
+      return;
+    }
+
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    try {
+      const token = customerAuth.isSignedIn ? await customerAuth.getToken() : null;
+      const response = await createOrderApi(
+        {
+          items: items.map((item) => ({
+            product_id: item.productId,
+            quantity: item.quantity,
+            size: item.size ?? null,
+          })),
+          customer_email: shipping.email.trim(),
+          recipient_name: shipping.recipient_name.trim(),
+          phone_number: shipping.phone_number.trim(),
+          address_line_1: shipping.address_line_1.trim(),
+          address_line_2: shipping.address_line_2?.trim() || null,
+          city: shipping.city.trim(),
+          state_or_region: shipping.state_or_region.trim(),
+          postal_code: shipping.postal_code.trim(),
+          country: shipping.country.trim() || "India",
+          payment_method: activePaymentMethod,
+          promo_code: totals.appliedPromoCode,
+          idempotency_key: idempotencyKeyRef.current,
+        },
+        token,
+      );
+
+      if (activePaymentMethod === "cod") {
+        finishConfirmedOrder(response.order);
+        return;
+      }
+
+      if (!response.razorpay) {
+        setSubmitError("Could not initialize payment session. Please try again.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      if (response.order.payment_status === "failed") {
+        const retried = await retryPaymentApi(response.order.id);
+        if (retried.razorpay) {
+          await openRazorpayGateway(retried.order, retried.razorpay);
+          return;
+        }
+      }
+
+      await openRazorpayGateway(response.order, response.razorpay);
+    } catch (err: unknown) {
+      const apiDetail =
+        (err as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
+      const message =
+        typeof apiDetail === "string"
+          ? apiDetail
+          : "Could not place order right now. Your bag and form details are preserved.";
+      setSubmitError(message);
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleTestModeAction = async (outcome: "success" | "fail" | "cancel") => {
+    if (!pendingGatewayOrder || simulatingPayment) return;
+    setSimulatingPayment(true);
+    try {
+      if (outcome === "success") {
+        const paidOrder = await simulateTestPaymentApi(pendingGatewayOrder.order.id);
+        finishConfirmedOrder(paidOrder);
+        return;
+      }
+      const reason =
+        outcome === "fail"
+          ? "Test payment marked failed."
+          : "Test payment cancelled by shopper.";
+      await failPaymentApi(pendingGatewayOrder.order.id, reason);
+      setPendingGatewayOrder(null);
+      setIsSubmitting(false);
+      setSubmitError(
+        outcome === "fail"
+          ? "Payment failed in test mode. Your bag is intact — retry or switch to COD."
+          : "Payment cancelled. Your bag is intact — you can retry anytime.",
+      );
+      idempotencyKeyRef.current = makeIdempotencyKey();
+    } catch {
+      setPendingGatewayOrder(null);
+      setIsSubmitting(false);
+      setSubmitError("Payment could not be completed. Your bag remains saved.");
+    } finally {
+      setSimulatingPayment(false);
+    }
   };
 
   return (
@@ -149,14 +513,16 @@ export default function CheckoutPage() {
         ) : null}
       </div>
 
-      <div className="relative z-10 mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1.25fr_1fr]">
+      <form onSubmit={handlePlaceOrder} noValidate className="relative z-10 mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1.25fr_1fr]">
         <div className="space-y-6">
           {/* Saved Address Book Picker */}
           {savedAddresses.length > 0 ? (
             <section className="rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6">
               <div className="flex items-center justify-between gap-4">
                 <h2 className="font-display text-lg text-[var(--color-paper)]">Saved addresses</h2>
-                <Link to="/settings" className="text-xs text-[var(--color-signal)] underline">Manage</Link>
+                <Link to="/settings" className="text-xs text-[var(--color-signal)] underline">
+                  Manage
+                </Link>
               </div>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {savedAddresses.map((addr) => {
@@ -173,6 +539,7 @@ export default function CheckoutPage() {
                           ...addr,
                           address_line_2: addr.address_line_2 ?? "",
                         }));
+                        setFieldErrors({});
                       }}
                       className={`rounded-2xl border p-3.5 text-left text-xs transition-colors ${
                         selected
@@ -198,30 +565,56 @@ export default function CheckoutPage() {
           <section className="rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6">
             <h2 className="font-display text-lg text-[var(--color-paper)]">Delivery address</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <label className="grid gap-1.5 text-xs text-[var(--color-steel)] sm:col-span-2">
+                Recipient full name *
+                <input
+                  type="text"
+                  autoComplete="name"
+                  value={shipping.recipient_name}
+                  onChange={(e) => updateField("recipient_name", e.target.value)}
+                  placeholder="Full name for delivery"
+                  aria-invalid={Boolean(fieldErrors.recipient_name)}
+                  className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
+                />
+                {fieldErrors.recipient_name ? (
+                  <span className="text-[11px] text-[var(--color-signal)]">{fieldErrors.recipient_name}</span>
+                ) : null}
+              </label>
+
               <label className="grid gap-1.5 text-xs text-[var(--color-steel)]">
-                Contact email
+                Contact email *
                 <input
                   type="email"
                   autoComplete="email"
                   value={shipping.email}
                   onChange={(e) => updateField("email", e.target.value)}
                   placeholder="you@example.com"
+                  aria-invalid={Boolean(fieldErrors.email)}
                   className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
                 />
+                {fieldErrors.email ? (
+                  <span className="text-[11px] text-[var(--color-signal)]">{fieldErrors.email}</span>
+                ) : null}
               </label>
+
               <label className="grid gap-1.5 text-xs text-[var(--color-steel)]">
-                Mobile number
+                Mobile number *
                 <input
                   type="tel"
                   autoComplete="tel"
                   value={shipping.phone_number}
                   onChange={(e) => updateField("phone_number", e.target.value)}
                   placeholder="+91 98..."
+                  aria-invalid={Boolean(fieldErrors.phone_number)}
                   className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
                 />
+                {fieldErrors.phone_number ? (
+                  <span className="text-[11px] text-[var(--color-signal)]">{fieldErrors.phone_number}</span>
+                ) : null}
               </label>
+
               <label className="grid gap-1.5 text-xs text-[var(--color-steel)]">
-                PIN code (6 digits)
+                PIN code (6 digits) *
                 <input
                   type="text"
                   inputMode="numeric"
@@ -230,42 +623,74 @@ export default function CheckoutPage() {
                   value={shipping.postal_code}
                   onChange={(e) => updateField("postal_code", normalizePincode(e.target.value))}
                   placeholder="600001"
+                  aria-invalid={Boolean(fieldErrors.postal_code)}
                   className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 font-mono text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
                 />
+                {fieldErrors.postal_code ? (
+                  <span className="text-[11px] text-[var(--color-signal)]">{fieldErrors.postal_code}</span>
+                ) : null}
               </label>
+
               <label className="grid gap-1.5 text-xs text-[var(--color-steel)]">
-                City / town
+                City / town *
                 <input
                   type="text"
                   autoComplete="address-level2"
                   value={shipping.city}
                   onChange={(e) => updateField("city", e.target.value)}
                   placeholder={pincodeCheck?.cityHint ?? "Chennai"}
+                  aria-invalid={Boolean(fieldErrors.city)}
                   className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
                 />
+                {fieldErrors.city ? (
+                  <span className="text-[11px] text-[var(--color-signal)]">{fieldErrors.city}</span>
+                ) : null}
               </label>
+
               <label className="grid gap-1.5 text-xs text-[var(--color-steel)] sm:col-span-2">
-                Street address
+                Street address *
                 <input
                   type="text"
                   autoComplete="address-line1"
                   value={shipping.address_line_1}
                   onChange={(e) => updateField("address_line_1", e.target.value)}
                   placeholder="House/Flat no., Building, Street"
+                  aria-invalid={Boolean(fieldErrors.address_line_1)}
+                  className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
+                />
+                {fieldErrors.address_line_1 ? (
+                  <span className="text-[11px] text-[var(--color-signal)]">{fieldErrors.address_line_1}</span>
+                ) : null}
+              </label>
+
+              <label className="grid gap-1.5 text-xs text-[var(--color-steel)] sm:col-span-2">
+                Landmark / Apartment details (optional)
+                <input
+                  type="text"
+                  autoComplete="address-line2"
+                  value={shipping.address_line_2 ?? ""}
+                  onChange={(e) => updateField("address_line_2", e.target.value)}
+                  placeholder="Near landmark, floor, gate code"
                   className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
                 />
               </label>
+
               <label className="grid gap-1.5 text-xs text-[var(--color-steel)]">
-                State / Region
+                State / Region *
                 <input
                   type="text"
                   autoComplete="address-level1"
                   value={shipping.state_or_region}
                   onChange={(e) => updateField("state_or_region", e.target.value)}
                   placeholder="Tamil Nadu"
+                  aria-invalid={Boolean(fieldErrors.state_or_region)}
                   className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
                 />
+                {fieldErrors.state_or_region ? (
+                  <span className="text-[11px] text-[var(--color-signal)]">{fieldErrors.state_or_region}</span>
+                ) : null}
               </label>
+
               <label className="grid gap-1.5 text-xs text-[var(--color-steel)]">
                 Country
                 <input
@@ -307,7 +732,9 @@ export default function CheckoutPage() {
               >
                 <ShieldCheck size={18} className="mt-0.5 shrink-0 text-[var(--color-signal)]" />
                 <div>
-                  <span className="block text-sm font-medium text-[var(--color-paper)]">UPI / Card (Prepaid)</span>
+                  <span className="block text-sm font-medium text-[var(--color-paper)]">
+                    UPI / Card / NetBanking (Prepaid)
+                  </span>
                   <span className="mt-1 block text-xs text-[var(--color-steel)]">
                     Priority dispatch · Zero COD fee
                   </span>
@@ -328,7 +755,9 @@ export default function CheckoutPage() {
               >
                 <Wallet size={18} className="mt-0.5 shrink-0 text-[var(--color-steel)]" />
                 <div>
-                  <span className="block text-sm font-medium text-[var(--color-paper)]">Cash on Delivery</span>
+                  <span className="block text-sm font-medium text-[var(--color-paper)]">
+                    Cash on Delivery
+                  </span>
                   <span className="mt-1 block text-xs text-[var(--color-steel)]">
                     {codAllowed
                       ? `+₹${COD_VERIFICATION_FEE_INR} COD handling fee (OTP verify at door)`
@@ -340,7 +769,7 @@ export default function CheckoutPage() {
           </section>
         </div>
 
-        {/* Right: Transparent Order Summary & Gateway Status */}
+        {/* Right: Order Summary & Place Order */}
         <div className="space-y-6">
           <section className="rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6">
             <h2 className="font-display text-lg text-[var(--color-paper)]">Order summary</h2>
@@ -348,100 +777,222 @@ export default function CheckoutPage() {
               {items.map((item) => (
                 <li key={item.id} className="flex items-center gap-4">
                   {item.image ? (
-                    <img src={item.image} alt={item.name} width={56} height={64} className="h-16 w-14 rounded-lg object-cover" />
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      width={56}
+                      height={64}
+                      className="h-16 w-14 rounded-lg object-cover"
+                    />
                   ) : (
                     <div className="h-16 w-14 rounded-lg bg-black/40" />
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm text-[var(--color-paper)]">{item.name}</p>
                     <p className="text-xs text-[var(--color-steel)]">
-                      Qty {item.quantity}{item.size ? ` · Size ${item.size}` : ""}
+                      Qty {item.quantity}
+                      {item.size ? ` · Size ${item.size}` : ""}
                     </p>
                   </div>
                   <span className="font-mono text-sm text-[var(--color-paper)]">
-                    {item.currency} {(Number(item.price) * item.quantity).toFixed(2)}
+                    {formatINR(Number(item.price) * item.quantity)}
                   </span>
                 </li>
               ))}
             </ul>
 
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (!promoInput.trim()) return;
-                setPromoNotice("No promotional coupon is active for this store session.");
-              }}
-              className="mt-6 flex gap-2 border-t border-white/10 pt-5"
-            >
-              <input
-                type="text"
-                aria-label="Promo code"
-                value={promoInput}
-                onChange={(e) => {
-                  setPromoInput(e.target.value);
-                  setPromoNotice("");
-                }}
-                placeholder="Promo code"
-                className="min-h-11 flex-1 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-xs uppercase text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
-              />
-              <Button type="submit" variant="outline" className="!min-h-11 !px-4 !py-2 text-xs">
-                Apply
-              </Button>
-            </form>
-            {promoNotice ? <p className="mt-2 text-xs text-[var(--color-steel)]">{promoNotice}</p> : null}
+            <div className="mt-6 border-t border-white/10 pt-5">
+              {totals.appliedPromoCode ? (
+                <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 py-2.5 text-xs">
+                  <span className="inline-flex items-center gap-1.5 text-[var(--color-paper)]">
+                    <Tag size={13} className="text-[var(--color-signal)]" aria-hidden="true" />
+                    Promo <strong className="font-mono">{totals.appliedPromoCode}</strong> applied
+                  </span>
+                  <button
+                    type="button"
+                    data-cursor
+                    onClick={() => {
+                      setPromoCode(null);
+                      setPromoNotice("");
+                    }}
+                    className="text-xs text-[var(--color-steel)] underline hover:text-[var(--color-paper)]"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    aria-label="Promo code"
+                    value={promoInput}
+                    onChange={(e) => {
+                      setPromoInput(e.target.value);
+                      setPromoNotice("");
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        void handleApplyPromo(e);
+                      }
+                    }}
+                    placeholder="Promo code"
+                    className="min-h-11 flex-1 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-xs uppercase text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={promoApplying || !promoInput.trim()}
+                    onClick={handleApplyPromo}
+                    className="!min-h-11 !px-4 !py-2 text-xs"
+                  >
+                    {promoApplying ? "Checking…" : "Apply"}
+                  </Button>
+                </div>
+              )}
+              {promoRemovedNotice ? (
+                <p className="mt-2 text-xs text-[var(--color-signal)]">{promoRemovedNotice}</p>
+              ) : promoNotice ? (
+                <p className="mt-2 text-xs text-[var(--color-steel)]">{promoNotice}</p>
+              ) : null}
+            </div>
 
             <div className="mt-6 space-y-2 border-t border-white/10 pt-4 text-xs">
               <div className="flex items-center justify-between text-[var(--color-steel)]">
                 <span>Subtotal</span>
-                <AnimatedNumber value={totalPrice} decimals={2} prefix={`${items[0].currency} `} />
+                <AnimatedNumber value={totals.subtotal} decimals={0} prefix="₹" />
               </div>
+              {totals.discount > 0 ? (
+                <div className="flex items-center justify-between text-[var(--color-signal)]">
+                  <span>Promo ({totals.appliedPromoCode})</span>
+                  <span>−{formatINR(totals.discount)}</span>
+                </div>
+              ) : null}
               <div className="flex items-center justify-between text-[var(--color-steel)]">
                 <span className="inline-flex items-center gap-1.5">
                   <Truck size={12} aria-hidden="true" /> Shipping
                 </span>
                 <span>
-                  {shippingFee === 0
-                    ? `Free (orders ₹${FREE_SHIPPING_THRESHOLD_INR}+)`
-                    : `${items[0].currency} ${shippingFee.toFixed(2)}`}
+                  {totals.shippingFee === 0
+                    ? `Free (orders ₹${FREE_SHIPPING_THRESHOLD_INR.toLocaleString("en-IN")}+)`
+                    : formatINR(totals.shippingFee)}
                 </span>
               </div>
-              {codFee > 0 ? (
+              {totals.codFee > 0 ? (
                 <div className="flex items-center justify-between text-[var(--color-steel)]">
                   <span>COD verification &amp; handling</span>
-                  <span>{items[0].currency} {codFee.toFixed(2)}</span>
+                  <span>{formatINR(totals.codFee)}</span>
                 </div>
               ) : null}
               <div className="flex items-center justify-between border-t border-white/10 pt-3 text-base font-medium">
                 <span className="text-[var(--color-paper)]">Order total</span>
                 <span className="font-mono text-lg text-[var(--color-signal)]">
-                  <AnimatedNumber value={grandTotal} decimals={2} prefix={`${items[0].currency} `} />
+                  <AnimatedNumber value={totals.grandTotal} decimals={0} prefix="₹" />
                 </span>
               </div>
             </div>
-          </section>
 
-          <section aria-labelledby="checkout-payment-heading" className="rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6 text-center">
-            <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-white/5 text-[var(--color-signal)]">
-              <Lock size={18} aria-hidden="true" />
-            </span>
-            <h2 id="checkout-payment-heading" className="mt-3 font-display text-lg text-[var(--color-paper)]">
-              Live payment gateway pending
-            </h2>
-            <p className="mt-2 text-xs leading-6 text-[var(--color-steel)]">
-              Online UPI/card webhooks and server-side order recording are not yet connected on this deployment.
-              No order has been placed and no payment has been collected. Your bag remains saved.
-            </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-3">
-              <Link to="/shop" data-cursor className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/15 px-5 text-xs text-[var(--color-paper)] transition-colors hover:bg-white/5">
-                Continue shopping
-              </Link>
-              <Link to="/shipping" data-cursor className="inline-flex min-h-11 items-center justify-center rounded-full px-4 text-xs text-[var(--color-steel)] underline underline-offset-4 hover:text-[var(--color-paper)]">
-                Shipping &amp; COD policy
-              </Link>
+            {submitError ? (
+              <div
+                role="alert"
+                className="mt-5 flex items-start gap-2.5 rounded-2xl border border-[var(--color-signal)]/40 bg-[var(--color-signal)]/10 p-3.5 text-xs text-[var(--color-paper)]"
+              >
+                <AlertCircle size={16} className="mt-0.5 shrink-0 text-[var(--color-signal)]" aria-hidden="true" />
+                <div className="flex-1">
+                  <p>{submitError}</p>
+                </div>
+              </div>
+            ) : null}
+
+            <div className="mt-6 space-y-3">
+              <Button
+                type="submit"
+                variant="primary"
+                disabled={isSubmitting}
+                className="w-full"
+              >
+                {isSubmitting ? (
+                  <span className="inline-flex items-center gap-2">
+                    <RefreshCw size={15} className="animate-spin" aria-hidden="true" />
+                    Processing…
+                  </span>
+                ) : activePaymentMethod === "cod" ? (
+                  `Place COD order · ${formatINR(totals.grandTotal)}`
+                ) : (
+                  `Place order & pay · ${formatINR(totals.grandTotal)}`
+                )}
+              </Button>
+
+              <p className="flex items-center justify-center gap-1.5 text-[11px] text-[var(--color-steel)]">
+                <Lock size={12} aria-hidden="true" />
+                Secure checkout · Razorpay &amp; Cash on Delivery
+              </p>
+
+              <div className="flex flex-wrap justify-center gap-4 pt-1 text-xs">
+                <Link to="/shop" data-cursor className="text-[var(--color-steel)] underline underline-offset-4 hover:text-[var(--color-paper)]">
+                  Continue shopping
+                </Link>
+                <Link to="/shipping" data-cursor className="text-[var(--color-steel)] underline underline-offset-4 hover:text-[var(--color-paper)]">
+                  Shipping &amp; COD policy
+                </Link>
+              </div>
             </div>
           </section>
         </div>
-      </div>
+      </form>
+
+      {/* Razorpay Test Mode Simulator Modal (used only when live Razorpay keys are absent) */}
+      {pendingGatewayOrder ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="test-gateway-title"
+          className="fixed inset-0 z-[1000] grid place-items-center bg-black/75 p-4 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-md rounded-3xl border border-white/15 bg-[var(--color-panel)] p-6 shadow-2xl">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-signal)]">
+              Razorpay Test Mode
+            </p>
+            <h2 id="test-gateway-title" className="mt-2 font-display text-2xl text-[var(--color-paper)]">
+              Complete test payment
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-[var(--color-steel)]">
+              Order <strong className="font-mono text-[var(--color-paper)]">{pendingGatewayOrder.order.order_number}</strong> for{" "}
+              <strong className="font-mono text-[var(--color-paper)]">{formatINR(pendingGatewayOrder.order.total_inr)}</strong> is awaiting payment verification.
+              Live Razorpay keys are not set in this environment, so you can test every outcome below.
+            </p>
+
+            <div className="mt-6 space-y-2.5">
+              <Button
+                type="button"
+                variant="primary"
+                disabled={simulatingPayment}
+                onClick={() => void handleTestModeAction("success")}
+                className="w-full"
+              >
+                {simulatingPayment ? "Verifying…" : "Simulate Payment Success"}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={simulatingPayment}
+                onClick={() => void handleTestModeAction("fail")}
+                className="w-full"
+              >
+                Simulate Payment Failure
+              </Button>
+              <button
+                type="button"
+                disabled={simulatingPayment}
+                onClick={() => void handleTestModeAction("cancel")}
+                className="mt-1 block w-full py-2 text-center text-xs text-[var(--color-steel)] underline hover:text-[var(--color-paper)]"
+              >
+                Cancel and return to checkout
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
