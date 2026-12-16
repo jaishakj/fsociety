@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException, Query
 
 from app.api.deps import DbSession
 from app.modules.products import repository
+from app.modules.products.constants import MIN_PRODUCT_PRICE_INR
 from app.modules.products.models import ProductStatus
 from app.modules.products.schemas import CategoryOut, ProductListOut, ProductOut
 
@@ -67,6 +68,10 @@ def check_pincode_serviceability(pincode: str):
 @router.get("/{slug}", response_model=ProductOut)
 def get_product(slug: str, db: DbSession):
     product = repository.get_product_by_slug(db, slug)
-    if not product or product.status != ProductStatus.PUBLISHED:
+    if (
+        not product
+        or product.status != ProductStatus.PUBLISHED
+        or product.price < MIN_PRODUCT_PRICE_INR
+    ):
         raise HTTPException(status_code=404, detail="Product not found")
     return product

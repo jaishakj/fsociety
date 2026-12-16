@@ -6,6 +6,7 @@ from decimal import Decimal, InvalidOperation
 from sqlalchemy.orm import Session
 
 from app.modules.products import repository, service
+from app.modules.products.constants import MIN_PRODUCT_PRICE_INR
 from app.modules.products.models import Product, ProductImage, ProductStatus
 from app.modules.products.schemas import ImportResult, ImportRowError
 
@@ -53,8 +54,8 @@ def import_products(db: Session, filename: str, content: bytes) -> ImportResult:
                 price = Decimal(str(row["price"]))
             except InvalidOperation as exc:
                 raise ValueError("invalid price") from exc
-            if price <= 0:
-                raise ValueError("price must be greater than 0")
+            if price < MIN_PRODUCT_PRICE_INR:
+                raise ValueError(f"price must be at least {MIN_PRODUCT_PRICE_INR}")
 
             category_slug = str(row["category_slug"]).strip()
             category = repository.get_category_by_slug(db, category_slug)

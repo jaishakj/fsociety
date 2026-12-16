@@ -3,6 +3,7 @@ from uuid import UUID
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.modules.products.constants import MIN_PRODUCT_PRICE_INR
 from app.modules.products.models import Category, Product, ProductStatus
 
 
@@ -65,6 +66,8 @@ def list_products(
 
     if status is not None:
         stmt = stmt.where(Product.status == status)
+        if status == ProductStatus.PUBLISHED:
+            stmt = stmt.where(Product.price >= MIN_PRODUCT_PRICE_INR)
     if category_slug:
         stmt = stmt.join(Category).where(Category.slug == category_slug)
     if search:

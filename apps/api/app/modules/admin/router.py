@@ -168,7 +168,10 @@ def create_product(
             detail="Slug already in use",
         )
 
-    return service.create_product(db, data)
+    try:
+        return service.create_product(db, data)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @router.put("/products/{product_id}", response_model=ProductOut)
@@ -186,7 +189,10 @@ def update_product(
             detail="Product not found",
         )
 
-    return service.update_product(db, product, data)
+    try:
+        return service.update_product(db, product, data)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @router.delete("/products/{product_id}", response_model=ProductOut)

@@ -1,7 +1,10 @@
 from decimal import Decimal
+from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+from app.modules.products.constants import MIN_PRODUCT_PRICE_INR
 
 
 class ProductImageOut(BaseModel):
@@ -27,14 +30,14 @@ class CategoryCreate(BaseModel):
 
 
 class CategoryUpdate(BaseModel):
-    name: str = Field(min_length=2, max_length=100, strip_whitespace=True)
+    name: Annotated[str, StringConstraints(min_length=2, max_length=100, strip_whitespace=True)]
 
 
 class ProductCreate(BaseModel):
     name: str = Field(min_length=2, max_length=255)
     slug: str | None = None
     description: str | None = None
-    price: Decimal = Field(gt=0)
+    price: Decimal = Field(ge=MIN_PRODUCT_PRICE_INR)
     currency: str = "INR"
     category_id: UUID
     stock: int = Field(default=0, ge=0)
@@ -45,7 +48,7 @@ class ProductCreate(BaseModel):
 class ProductUpdate(BaseModel):
     name: str | None = None
     description: str | None = None
-    price: Decimal | None = Field(default=None, gt=0)
+    price: Decimal | None = Field(default=None, ge=MIN_PRODUCT_PRICE_INR)
     category_id: UUID | None = None
     stock: int | None = Field(default=None, ge=0)
     status: str | None = None

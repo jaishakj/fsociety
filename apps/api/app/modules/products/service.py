@@ -3,6 +3,7 @@ import re
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.modules.products.constants import MIN_PRODUCT_PRICE_INR
 from app.modules.products.models import Category, Product, ProductImage, ProductStatus
 from app.modules.products.schemas import (
     CategoryCreate,
@@ -48,6 +49,9 @@ def delete_category(db: Session, category: Category) -> bool:
 
 
 def create_product(db: Session, data: ProductCreate) -> Product:
+    if data.price < MIN_PRODUCT_PRICE_INR:
+        raise ValueError(f"Price must be at least INR {MIN_PRODUCT_PRICE_INR}")
+
     product = Product(
         name=data.name,
         slug=data.slug or slugify(data.name),
@@ -71,6 +75,13 @@ def update_product(db: Session, product: Product, data: ProductUpdate) -> Produc
     updates = data.model_dump(exclude_unset=True)
     if updates.get("status") is not None:
         updates["status"] = ProductStatus(updates["status"])
+
+    effective_price = updates.get("price", product.price)
+    effective_status = updates.get("status", product.status)
+    if effective_price < MIN_PRODUCT_PRICE_INR:
+        raise ValueError(f"Price must be at least INR {MIN_PRODUCT_PRICE_INR}")
+    if effective_status == ProductStatus.PUBLISHED and effective_price < MIN_PRODUCT_PRICE_INR:
+        raise ValueError(f"Cannot publish a product priced below INR {MIN_PRODUCT_PRICE_INR}")
 
     for field, value in updates.items():
         setattr(product, field, value)
