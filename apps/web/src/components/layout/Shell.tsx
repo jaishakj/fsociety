@@ -6,6 +6,7 @@ import { CartDrawer } from "@/components/cart/CartDrawer";
 import { ParticleBurstProvider } from "@/components/feedback/ParticleBurst";
 import { CustomCursor } from "@/components/cursor/CustomCursor";
 import { ConsentBanner } from "@/components/legal/ConsentBanner";
+import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Footer } from "@/components/layout/Footer";
 import { IntroShowreel } from "@/components/layout/IntroShowreel";
 import { SizeChoiceDialog } from "@/components/cart/SizeChoiceDialog";
@@ -28,6 +29,7 @@ export function Shell() {
         <CartDrawer />
         <SizeChoiceDialog />
         <SearchModal />
+        <AnnouncementBar />
         <NavBar />
         <ScrollRestoration />
         <main id="main-content" tabIndex={-1} className="relative z-[1] mx-auto max-w-6xl outline-none">
