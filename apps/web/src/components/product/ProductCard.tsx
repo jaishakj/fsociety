@@ -8,6 +8,7 @@ import { useParticleBurst } from "@/components/feedback/ParticleBurst";
 import { ExpandingButton } from "@/components/shared/ExpandingButton";
 import { HeartActionIcon } from "@/components/shared/MorphIcons";
 import { useMouseSpotlight } from "@/hooks/useMouseSpotlight";
+import { formatINR } from "@/lib/pricing";
 import { useWishlistStore } from "@/stores/wishlistStore";
 import type { Product } from "@/types/product";
 
@@ -87,7 +88,7 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="mt-3 flex min-w-0 flex-col items-start gap-2 sm:mt-4 sm:flex-row sm:items-center sm:justify-between">
         <h3 className="line-clamp-2 min-w-0 text-sm text-[var(--color-paper)]">{product.name}</h3>
         <span className="font-mono max-w-full rounded-full bg-black/30 px-2 py-1 text-xs text-[var(--color-signal)]">
-          {product.currency} {product.price}
+          {formatINR(product.price)}
         </span>
       </div>
       <MouseSpotlight className="rounded-3xl" />

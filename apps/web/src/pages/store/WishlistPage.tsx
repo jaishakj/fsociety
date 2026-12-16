@@ -14,6 +14,7 @@ import { StateMessage } from "@/components/ui/StateMessage";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useProducts } from "@/hooks/useProducts";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { formatINR } from "@/lib/pricing";
 import { buildProductSizeProfile } from "@/lib/sizeChartData";
 import { useCartStore } from "@/stores/cartStore";
 import { useWishlistStore, type WishlistItem } from "@/stores/wishlistStore";
@@ -254,7 +255,7 @@ export default function WishlistPage() {
                   const live = liveById.get(item.id);
                   return (
                     <td key={item.id} className="px-3 py-2.5 font-mono text-[var(--color-signal)]">
-                      {item.currency} {live?.price ?? item.price}
+                      {formatINR(live?.price ?? item.price)}
                     </td>
                   );
                 })}
@@ -347,7 +348,7 @@ export default function WishlistPage() {
                         <div className="mt-4 flex items-center justify-between gap-3">
                           <h3 className="min-w-0 text-sm text-[var(--color-paper)]">{item.name}</h3>
                           <span className="font-mono shrink-0 rounded-full bg-black/30 px-2 py-1 text-xs text-[var(--color-signal)]">
-                            {item.currency} {live?.price ?? item.price}
+                            {formatINR(live?.price ?? item.price)}
                           </span>
                         </div>
                       </Link>

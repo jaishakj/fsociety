@@ -12,6 +12,7 @@ import { StateMessage } from "@/components/ui/StateMessage";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useCategories, useProducts } from "@/hooks/useProducts";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { formatINR } from "@/lib/pricing";
 import { matchesProductAttributes } from "@/lib/searchIntent";
 import { useRecentlyViewedStore } from "@/stores/recentlyViewedStore";
 import type { ProductFilters } from "@/types/product";
@@ -215,7 +216,7 @@ export default function ShopPage() {
                 </div>
                 <p className="mt-2 line-clamp-1 text-xs text-[var(--color-paper)]">{item.name}</p>
                 <p className="font-mono mt-0.5 text-[11px] text-[var(--color-signal)]">
-                  {item.currency} {item.price}
+                  {formatINR(item.price)}
                 </p>
               </Link>
             ))}

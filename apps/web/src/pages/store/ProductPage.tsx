@@ -22,6 +22,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { useProduct, useProducts, useRelatedProducts } from "@/hooks/useProducts";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { estimatePincodeDelivery, normalizePincode } from "@/lib/pincodeServiceability";
+import { formatINR } from "@/lib/pricing";
 import { productSizesForCategory, type ProductSize } from "@/lib/productSizing";
 import { pickCompleteTheLook } from "@/lib/recommendations";
 import { buildProductSizeProfile } from "@/lib/sizeChartData";
@@ -274,7 +275,7 @@ export default function ProductPage() {
             {product.name}
           </h1>
           <p className="mt-2 font-mono text-lg text-[var(--color-paper)]">
-            {product.currency} {product.price}
+            {formatINR(product.price)}
           </p>
           {product.description ? (
             <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-[var(--color-steel)]">
@@ -342,7 +343,7 @@ export default function ProductPage() {
           title={product.name}
           subtitle={product.description ?? ""}
           imageUrl={activeImage?.url ?? ""}
-          specs={[{ label: "Price", value: `${product.currency} ${product.price}` }]}
+          specs={[{ label: "Price", value: formatINR(product.price) }]}
         />
       </div>
 

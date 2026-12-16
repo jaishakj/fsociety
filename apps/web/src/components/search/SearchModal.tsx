@@ -6,6 +6,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { SearchResultsSkeleton } from "@/components/feedback/Skeleton";
 import { handleDialogKeyDown, useDialogFocusRestore } from "@/components/ui/dialogKeyboard";
 import { useCategories, useProducts } from "@/hooks/useProducts";
+import { formatINR } from "@/lib/pricing";
 import { intentToShopFilters, matchesProductAttributes, parseSearchIntent } from "@/lib/searchIntent";
 import { usePreferencesStore } from "@/stores/preferencesStore";
 import { useSearchStore } from "@/stores/searchStore";
@@ -293,7 +294,7 @@ export function SearchModal() {
                         )}
                         <span className="flex-1 text-sm text-[var(--color-paper)]">{product.name}</span>
                         <span className="font-mono text-xs text-[var(--color-signal)]">
-                          {product.currency} {product.price}
+                          {formatINR(product.price)}
                         </span>
                       </Link>
                     </li>
