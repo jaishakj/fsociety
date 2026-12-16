@@ -5,7 +5,7 @@ import { TypeGardenEngine } from "@/components/layout/typeGardenEngine";
 const INTRO_SEEN_KEY = "fsociety-garden-intro-seen";
 const INTRO_TEXT = "Fsociety";
 const INTRO_DURATION_MS = 2850;
-const FADE_OUT_MS = 350;
+const FADE_OUT_MS = 180;
 const SENTINEL = String.fromCharCode(0x200b);
 
 function shouldShowShowreel() {
@@ -14,7 +14,7 @@ function shouldShowShowreel() {
   }
 
   try {
-    return window.sessionStorage.getItem(INTRO_SEEN_KEY) !== "1";
+    return window.localStorage.getItem(INTRO_SEEN_KEY) !== "1";
   } catch {
     return false;
   }
@@ -46,12 +46,13 @@ export function IntroShowreel() {
     closingRef.current = true;
     setClosing(true);
 
-    const finish = () => setVisible(false);
-    const root = rootRef.current;
-    if (root && root.getAnimations().length === 0) {
-      window.setTimeout(finish, FADE_OUT_MS);
-      return;
+    try {
+      window.localStorage.setItem(INTRO_SEEN_KEY, "1");
+    } catch {
+      // Storage unavailable.
     }
+
+    const finish = () => setVisible(false);
     window.setTimeout(finish, FADE_OUT_MS);
   }, []);
 
@@ -74,7 +75,7 @@ export function IntroShowreel() {
     if (!visible || !canvasRef.current || !rootRef.current) return;
 
     try {
-      window.sessionStorage.setItem(INTRO_SEEN_KEY, "1");
+      window.localStorage.setItem(INTRO_SEEN_KEY, "1");
     } catch {
       // The intro still plays when storage is unavailable; it simply won't persist the dismissal.
     }
