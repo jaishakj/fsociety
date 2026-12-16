@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import { useCustomerAuth } from "@/auth/customerAuth";
+import { Mascot } from "@/components/mascot/Mascot";
 import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -89,25 +90,34 @@ export default function OrderConfirmationPage() {
 
       <div className="relative z-10 rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6 sm:p-10">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-6">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--color-signal)]/40 bg-[var(--color-signal)]/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-signal)]">
-              <CheckCircle2 size={14} aria-hidden="true" />
-              {isCod ? "COD order confirmed" : "Payment verified · Order confirmed"}
-            </span>
-            <h1 className="mt-4 font-display text-3xl text-[var(--color-paper)] sm:text-4xl">
-              Thank you, {order.recipient_name}
-            </h1>
-            <p className="mt-2 text-sm text-[var(--color-steel)]">
-              Order ID:{" "}
-              <span className="font-mono font-medium text-[var(--color-paper)]">
-                {order.order_number}
+          <div className="flex items-start gap-4">
+            <Mascot
+              directions="/mascot-directions.webp"
+              reactions="/mascot-reactions.webp"
+              size={64}
+              label="FSOCIETY celebration mascot"
+              className="hidden sm:block"
+            />
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--color-signal)]/40 bg-[var(--color-signal)]/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-signal)]">
+                <CheckCircle2 size={14} aria-hidden="true" />
+                {isCod ? "COD order confirmed" : "Payment verified · Order confirmed"}
               </span>
-              {order.gateway_mode === "test_simulated" ? (
-                <span className="ml-2 rounded border border-white/15 px-2 py-0.5 font-mono text-[10px] uppercase text-[var(--color-steel)]">
-                  Gateway test mode
+              <h1 className="mt-4 font-display text-3xl text-[var(--color-paper)] sm:text-4xl">
+                Thank you, {order.recipient_name}
+              </h1>
+              <p className="mt-2 text-sm text-[var(--color-steel)]">
+                Order ID:{" "}
+                <span className="font-mono font-medium text-[var(--color-paper)]">
+                  {order.order_number}
                 </span>
-              ) : null}
-            </p>
+                {order.gateway_mode === "test_simulated" ? (
+                  <span className="ml-2 rounded border border-white/15 px-2 py-0.5 font-mono text-[10px] uppercase text-[var(--color-steel)]">
+                    Gateway test mode
+                  </span>
+                ) : null}
+              </p>
+            </div>
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-[var(--color-void)] px-4 py-3 text-right">

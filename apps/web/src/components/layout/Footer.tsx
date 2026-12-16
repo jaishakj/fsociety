@@ -1,6 +1,7 @@
 import { Instagram, Mail, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { Mascot } from "@/components/mascot/Mascot";
 import { PaymentBadges } from "@/components/shared/PaymentBadges";
 import { storeMeta } from "@/config/storeMeta";
 
@@ -9,8 +10,18 @@ export function Footer() {
     <footer className="mx-auto mt-24 max-w-6xl border-t border-white/10 px-6 py-12 text-sm text-[var(--color-steel)]">
       <div className="grid grid-cols-2 gap-8 md:grid-cols-5">
         <div className="col-span-2 md:col-span-1">
-          <span className="font-display text-lg text-[var(--color-paper)]">FSOCIETY</span>
-          <p className="mt-3 text-xs">Dresses built for the person who refuses to blend in.</p>
+          <div className="flex items-center gap-3">
+            <Mascot
+              directions="/mascot-directions.webp"
+              reactions="/mascot-reactions.webp"
+              size={52}
+              label="FSOCIETY footer mascot"
+            />
+            <div>
+              <span className="font-display text-lg text-[var(--color-paper)]">FSOCIETY</span>
+              <p className="mt-1 text-xs">Dresses built for the person who refuses to blend in.</p>
+            </div>
+          </div>
           <a
             href={storeMeta.instagramUrl}
             target="_blank"

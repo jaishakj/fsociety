@@ -1,9 +1,10 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Bookmark, ShoppingBag, Tag, Truck, X } from "lucide-react";
+import { Bookmark, Tag, Truck, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import { layoutTransition } from "@/animations/presets";
+import { Mascot } from "@/components/mascot/Mascot";
 import { AnimatedNumber } from "@/components/feedback/AnimatedNumber";
 import { PlusMinusIcon } from "@/components/shared/MorphIcons";
 import { Button } from "@/components/ui/Button";
@@ -161,11 +162,14 @@ export function CartDrawer() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
                   transition={reduceMotion ? { duration: 0.12 } : { duration: 0.3, delay: 0.16 }}
-                  className="flex flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-white/10 px-6 py-12 text-center"
+                  className="flex flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-white/10 px-6 py-10 text-center"
                 >
-                  <span className="grid h-14 w-14 place-items-center rounded-full bg-white/5 text-[var(--color-steel)]">
-                    <ShoppingBag size={22} aria-hidden="true" />
-                  </span>
+                  <Mascot
+                    directions="/mascot-directions.webp"
+                    reactions="/mascot-reactions.webp"
+                    size={88}
+                    label="FSOCIETY bag mascot"
+                  />
                   <p className="text-sm text-[var(--color-steel)]">Your bag is empty.</p>
                   <Link
                     to="/shop"

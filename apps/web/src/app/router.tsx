@@ -3,6 +3,7 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 
 import { legalRoutes } from "@/app/legalRoutes";
 import { Shell } from "@/components/layout/Shell";
+import { Mascot } from "@/components/mascot/Mascot";
 import HomePage from "@/pages/store/HomePage";
 import ProductPage from "@/pages/store/ProductPage";
 import ShopPage from "@/pages/store/ShopPage";
@@ -31,8 +32,14 @@ function withSuspense(node: JSX.Element) {
   return (
     <Suspense
       fallback={
-        <div className="py-24 text-center font-mono text-xs uppercase tracking-[0.18em] text-[var(--color-steel)]">
-          Loading…
+        <div className="flex flex-col items-center justify-center gap-3 py-24 text-center font-mono text-xs uppercase tracking-[0.18em] text-[var(--color-steel)]">
+          <Mascot
+            directions="/mascot-directions.webp"
+            reactions="/mascot-reactions.webp"
+            size={64}
+            label="FSOCIETY loading mascot"
+          />
+          <span>Loading…</span>
         </div>
       }
     >
