@@ -10,6 +10,7 @@ import { handleDialogKeyDown, useDialogFocusRestore } from "@/components/ui/dial
 import { useCustomerAuth } from "@/auth/customerAuth";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { MenuIcon } from "@/components/shared/MorphIcons";
+import { storeMeta } from "@/config/storeMeta";
 
 const NAV_LINKS = [
   { to: "/", label: "Home" },
@@ -101,9 +102,11 @@ export function NavBar() {
           </Link>
           <ThemeToggle />
           <a
-            href="https://instagram.com"
+            href={storeMeta.instagramUrl}
+            target="_blank"
+            rel="noreferrer"
             data-cursor
-            aria-label="Instagram"
+            aria-label={`Instagram ${storeMeta.instagramHandle}`}
             className="hidden min-h-12 min-w-12 items-center justify-center rounded-full hover:bg-white/5 md:inline-flex"
           >
             <Instagram size={18} />

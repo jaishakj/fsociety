@@ -1,6 +1,7 @@
 import { Instagram, Mail, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { PaymentBadges } from "@/components/shared/PaymentBadges";
 import { storeMeta } from "@/config/storeMeta";
 
 export function Footer() {
@@ -127,8 +128,9 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="mt-10 border-t border-white/10 pt-6 text-xs">
-        &copy; {new Date().getFullYear()} FSOCIETY. All rights reserved.
+      <div className="mt-10 flex flex-col gap-4 border-t border-white/10 pt-6 text-xs sm:flex-row sm:items-center sm:justify-between">
+        <span>&copy; {new Date().getFullYear()} FSOCIETY. All rights reserved.</span>
+        <PaymentBadges compact />
       </div>
     </footer>
   );

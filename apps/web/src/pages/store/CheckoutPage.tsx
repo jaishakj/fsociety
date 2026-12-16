@@ -1,7 +1,6 @@
 import {
   AlertCircle,
   Check,
-  Lock,
   MapPin,
   RefreshCw,
   ShieldCheck,
@@ -15,6 +14,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useCustomerAuth } from "@/auth/customerAuth";
 import { getShippingProfile, type ShippingProfile } from "@/auth/shippingProfile";
 import { AnimatedNumber } from "@/components/feedback/AnimatedNumber";
+import { PaymentBadges } from "@/components/shared/PaymentBadges";
 import { Button } from "@/components/ui/Button";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import {
@@ -923,10 +923,9 @@ export default function CheckoutPage() {
                 )}
               </Button>
 
-              <p className="flex items-center justify-center gap-1.5 text-[11px] text-[var(--color-steel)]">
-                <Lock size={12} aria-hidden="true" />
-                Secure checkout · Razorpay &amp; Cash on Delivery
-              </p>
+              <div className="flex justify-center pt-1">
+                <PaymentBadges compact />
+              </div>
 
               <div className="flex flex-wrap justify-center gap-4 pt-1 text-xs">
                 <Link to="/shop" data-cursor className="text-[var(--color-steel)] underline underline-offset-4 hover:text-[var(--color-paper)]">
