@@ -80,7 +80,7 @@ export default function SignUpPage() {
         </div>
         {error ? <p role="alert" className="text-sm text-[var(--color-signal)]">{error}</p> : null}
         <Button type="submit" disabled={saving || !auth.isLoaded || !passwordReady} className="w-full">{saving ? "Creating account…" : "Create account"}</Button>
-        <p className="text-xs leading-5 text-[var(--color-steel)]">Your password is stored as a one-way Argon2 hash. Your shipping details are stored separately in the store database.</p>
+        <p className="text-xs leading-5 text-[var(--color-steel)]">Your password is encrypted and never stored in readable form.</p>
       </form>
       <p className="mt-6 text-sm text-[var(--color-steel)]">Already a member? <Link className="text-[var(--color-paper)] underline underline-offset-4" to="/sign-in">Sign in</Link></p>
     </section>

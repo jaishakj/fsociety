@@ -1,22 +1,121 @@
 import { storeMeta } from "@/config/storeMeta";
-import { LegalLayout, LegalParagraph } from "@/pages/legal/LegalLayout";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { LegalLayout, LegalParagraph } from "@/pages/legal/LegalLayout";
 
 const sections = [
-  { title: "Introduction", content: <LegalParagraph>This notice explains how the FSOCIETY website handles information when you browse or shop. Operator details are controlled via site configuration and must be completed in deployment before commercial transactions launch.</LegalParagraph> },
-  { title: "Information we collect", content: <><LegalParagraph>Information can include details you submit, product and checkout selections, and technical request data processed when your browser connects to this site or its product API. The exact server log and retention practices depend on the hosting and service providers and must be confirmed by the operator.</LegalParagraph><LegalParagraph>If you create an account, the store API processes your email address and an Argon2 password hash. It stores the mobile number and shipping address you submit in its configured PostgreSQL database. Customer records are associated with a store account and are only returned to that signed-in customer or the explicitly configured store owner. The operator must confirm the database provider, region, backups, and retention settings.</LegalParagraph><LegalParagraph>Guest checkout inputs remain in the active browser checkout session and are not saved as completed orders until live order persistence and payment gateways are activated.</LegalParagraph></> },
-  { title: "Information customers provide", content: <LegalParagraph>Details you enter into a store feature or send to the operator may be processed to respond to you or support that feature. Do not submit sensitive personal information through general website fields.</LegalParagraph> },
-  { title: "Account and authentication information", content: <LegalParagraph>Customer registration and sign-in are handled by the store API. Passwords are stored as one-way Argon2 hashes, not as readable passwords. Shipping phone and address are stored separately from the password hash in the configured PostgreSQL database. The operator should confirm provider and retention settings before publication.</LegalParagraph> },
-  { title: "Orders and transactions", content: <LegalParagraph>Checkout displays subtotal, shipping, and applicable COD handling totals upfront. Until live order recording and payment webhooks are enabled, placing an order is disabled and no payment is processed.</LegalParagraph> },
-  { title: "Device, browser and usage information", content: <LegalParagraph>When your browser requests pages, images, fonts, or API data, the website host, API host, and external font providers may receive technical request information such as an IP address, browser details, and requested resource. Confirm each provider's logging, location, and retention practices.</LegalParagraph> },
-  { title: "Cookies and local storage", content: <LegalParagraph>Essential storefront state is stored in browser local storage (<code className="font-mono text-[var(--color-paper)]">fsociety-cart</code>, <code className="font-mono text-[var(--color-paper)]">fsociety-wishlist</code>, <code className="font-mono text-[var(--color-paper)]">fsociety-preferences</code>, <code className="font-mono text-[var(--color-paper)]">fsociety-address-book</code>). Optional personalization history (<code className="font-mono text-[var(--color-paper)]">fsociety-recent-views</code>) and reading streaks are controlled from Preferences and can be exported or cleared at any time.</LegalParagraph> },
-  { title: "How information is used", content: <LegalParagraph>Information is used to display the storefront and product catalogue, preserve your cart and wishlist locally, authenticate customer accounts, save and retrieve shipping details for checkout, respond to requests, and maintain site operation. Any additional purpose must be disclosed when the related feature is implemented.</LegalParagraph> },
-  { title: "Payments and third-party providers", content: <LegalParagraph>Online payment gateways are not yet connected on this deployment. No payment credentials are collected or stored by FSOCIETY.</LegalParagraph> },
-  { title: "Retention and your choices", content: <LegalParagraph>You can export all browser-stored preferences, lists, and addresses as JSON or wipe them at any time in <strong className="text-[var(--color-paper)]">/settings</strong>. Server-side customer account deletions can be requested via the privacy contact below.</LegalParagraph> },
-  { title: "Grievance Officer & Contact", content: <LegalParagraph>Operator: <strong className="text-[var(--color-paper)]">{storeMeta.legalName}</strong>. Privacy contact: <strong className="text-[var(--color-paper)]">{storeMeta.privacyEmail}</strong>. Grievance Officer: <strong className="text-[var(--color-paper)]">{storeMeta.grievanceOfficer}</strong> (<strong className="text-[var(--color-paper)]">{storeMeta.grievanceEmail}</strong>). Business address: <strong className="text-[var(--color-paper)]">{storeMeta.businessAddress}</strong>.</LegalParagraph> },
+  {
+    title: "Introduction",
+    content: (
+      <LegalParagraph>
+        This Privacy Policy explains how {storeMeta.legalName} (&ldquo;FSOCIETY&rdquo;, &ldquo;we&rdquo;, &ldquo;us&rdquo;) collects, uses, and protects your personal information when you browse our storefront, create an account, or place an order.
+      </LegalParagraph>
+    ),
+  },
+  {
+    title: "Information we collect",
+    content: (
+      <>
+        <LegalParagraph>
+          When you shop or contact us, we collect the information you provide directly: your name, email address, mobile number, delivery address, PIN code, and order details.
+        </LegalParagraph>
+        <LegalParagraph>
+          If you create an account, we store your email address, an encrypted password, and any saved shipping addresses you add so you can check out faster on future visits.
+        </LegalParagraph>
+        <LegalParagraph>
+          You can also browse and complete orders as a guest without creating an account.
+        </LegalParagraph>
+      </>
+    ),
+  },
+  {
+    title: "Information you provide",
+    content: (
+      <LegalParagraph>
+        Details you enter during checkout, account registration, or customer support inquiries are used strictly to process your orders, arrange courier delivery, and assist you with questions, exchanges, or returns. Please do not submit sensitive personal information in general text fields.
+      </LegalParagraph>
+    ),
+  },
+  {
+    title: "Account security",
+    content: (
+      <LegalParagraph>
+        Account passwords are protected using one-way cryptographic hashing and are never stored or accessible in readable form. Your delivery contact details are stored securely and are accessible only to your signed-in account and authorized store personnel fulfilling your order.
+      </LegalParagraph>
+    ),
+  },
+  {
+    title: "Orders and payments",
+    content: (
+      <LegalParagraph>
+        Checkout displays item subtotals, any applied promo discounts, shipping charges, and Cash on Delivery (COD) handling fees upfront before you place an order. Online prepaid payments (UPI, cards, and net banking) are processed securely through our payment gateway partner; we do not store your card numbers, CVV, or UPI PINs on our servers.
+      </LegalParagraph>
+    ),
+  },
+  {
+    title: "Device and technical data",
+    content: (
+      <LegalParagraph>
+        When your browser loads pages, images, or storefront data, our hosting and infrastructure providers automatically process standard technical request data such as your IP address, browser type, and requested URLs to keep the website reliable and secure.
+      </LegalParagraph>
+    ),
+  },
+  {
+    title: "Browser storage & preferences",
+    content: (
+      <LegalParagraph>
+        We use essential browser storage to remember the items in your shopping bag, your wishlist, saved delivery addresses, and site preferences across visits. Optional browsing history features (such as recently viewed styles) can be disabled, exported, or cleared at any time from your{" "}
+        <strong className="text-[var(--color-paper)]">Preferences &amp; Style</strong> settings.
+      </LegalParagraph>
+    ),
+  },
+  {
+    title: "How we use your information",
+    content: (
+      <LegalParagraph>
+        We use your information to display our catalogue, maintain your bag and wishlist, process and deliver orders, verify COD or online payments, communicate order updates, prevent fraud, and respond to customer support or grievance requests.
+      </LegalParagraph>
+    ),
+  },
+  {
+    title: "Your rights and data controls",
+    content: (
+      <LegalParagraph>
+        You can export or wipe all browser-saved preferences, lists, and addresses at any time in{" "}
+        <strong className="text-[var(--color-paper)]">/settings</strong>. To request access to, correction of, or deletion of your account or order records, write to us at{" "}
+        <a href={`mailto:${storeMeta.privacyEmail}`} className="text-[var(--color-paper)] underline underline-offset-4">
+          {storeMeta.privacyEmail}
+        </a>
+        .
+      </LegalParagraph>
+    ),
+  },
+  {
+    title: "Grievance Officer & Contact",
+    content: (
+      <LegalParagraph>
+        Store operator: <strong className="text-[var(--color-paper)]">{storeMeta.legalName}</strong> · Privacy contact:{" "}
+        <a href={`mailto:${storeMeta.privacyEmail}`} className="text-[var(--color-paper)] underline underline-offset-4">
+          {storeMeta.privacyEmail}
+        </a>{" "}
+        · Phone / WhatsApp:{" "}
+        <a href={storeMeta.phoneHref} className="text-[var(--color-paper)] underline underline-offset-4">
+          {storeMeta.phoneDisplay}
+        </a>{" "}
+        · Grievance Officer: <strong className="text-[var(--color-paper)]">{storeMeta.grievanceOfficer}</strong> (
+        <a href={`mailto:${storeMeta.grievanceEmail}`} className="text-[var(--color-paper)] underline underline-offset-4">
+          {storeMeta.grievanceEmail}
+        </a>
+        ) · Address: <strong className="text-[var(--color-paper)]">{storeMeta.businessAddress}</strong>.
+      </LegalParagraph>
+    ),
+  },
 ];
 
 export default function PrivacyPolicyPage() {
-  usePageMeta("Privacy Policy | FSOCIETY", "Read how FSOCIETY handles storefront, cart, wishlist, and payment handoff information.", "/privacy-policy");
-  return <LegalLayout title="Privacy Policy" updated="9 November 2026" sections={sections} />;
+  usePageMeta(
+    "Privacy Policy | FSOCIETY",
+    "Read how FSOCIETY handles your account, bag, delivery details, and payment information.",
+    "/privacy-policy",
+  );
+  return <LegalLayout title="Privacy Policy" updated="16 December 2026" sections={sections} />;
 }
