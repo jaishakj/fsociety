@@ -26,6 +26,14 @@ class OrderItemInput(BaseModel):
     quantity: int = Field(ge=1, le=20)
     size: str | None = Field(default=None, max_length=24)
 
+    @field_validator("size")
+    @classmethod
+    def strip_size(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        return cleaned or None
+
 
 class PromoValidateRequest(BaseModel):
     code: str = Field(min_length=1, max_length=32)
@@ -66,7 +74,7 @@ class OrderCreateRequest(BaseModel):
             raise ValueError("Field cannot be blank.")
         return cleaned
 
-    @field_validator("address_line_2")
+    @field_validator("address_line_2", "promo_code", "idempotency_key")
     @classmethod
     def strip_optional_text(cls, value: str | None) -> str | None:
         if value is None:

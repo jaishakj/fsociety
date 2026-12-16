@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import json
+import logging
 import uuid
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -9,6 +10,7 @@ from uuid import UUID
 import httpx
 from fastapi import HTTPException, status
 from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import settings
@@ -27,6 +29,7 @@ from app.modules.products.constants import MIN_PRODUCT_PRICE_INR
 from app.modules.products.models import Product, ProductStatus
 
 RAZORPAY_ORDERS_URL = "https://api.razorpay.com/v1/orders"
+logger = logging.getLogger(__name__)
 
 
 def _generate_order_number() -> str:
@@ -272,14 +275,44 @@ def create_order(
         items=order_items,
     )
 
-    db.add(order)
-    db.flush()
+    try:
+        db.add(order)
+        db.flush()
 
-    if payload.payment_method == "cod":
-        _deduct_stock_atomically(db, order)
+        if payload.payment_method == "cod":
+            _deduct_stock_atomically(db, order)
 
-    db.commit()
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        if payload.idempotency_key:
+            existing = db.scalar(
+                select(Order)
+                .options(selectinload(Order.items))
+                .where(Order.idempotency_key == payload.idempotency_key)
+            )
+            if existing:
+                logger.info(
+                    "Idempotent order replay (race recovered) order=%s key=%s",
+                    existing.order_number,
+                    payload.idempotency_key,
+                )
+                return existing, (
+                    _build_razorpay_payload(existing)
+                    if existing.payment_status == "pending"
+                    else None
+                )
+        raise
+
     db.refresh(order)
+    logger.info(
+        "Order created order=%s method=%s status=%s total=%s key=%s",
+        order.order_number,
+        order.payment_method,
+        order.order_status,
+        order.total_inr,
+        order.idempotency_key,
+    )
     return order, _build_razorpay_payload(order)
 
 

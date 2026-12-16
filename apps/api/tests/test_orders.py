@@ -297,3 +297,173 @@ def test_razorpay_webhook_verifies_signature_and_marks_paid(test_db, monkeypatch
 
     db.refresh(p1)
     assert p1.stock == 4
+
+
+def test_exact_repro_cod_checkout_with_size_and_seiichi69(test_db) -> None:
+    db, p1, _, _ = test_db
+    dress = Product(
+        name="Scarlet Coral Embroidered Tiered Mini Dress",
+        slug="scarlet-coral-embroidered-tiered-mini-dress",
+        price=Decimal("779.00"),
+        currency="INR",
+        category_id=p1.category_id,
+        stock=4,
+        status=ProductStatus.PUBLISHED,
+    )
+    db.add(dress)
+    db.commit()
+
+    client = TestClient(app)
+    payload = {
+        "items": [{"product_id": str(dress.id), "quantity": 1, "size": "M"}],
+        "customer_email": "seiichi.na.osabe@gmail.com",
+        "recipient_name": "seiichi (TEST ORDER)",
+        "phone_number": "9488853317",
+        "address_line_1": "TEST ORDER - DO NOT DISPATCH",
+        "address_line_2": "TEST",
+        "city": "Chennai",
+        "state_or_region": "Tamil Nadu",
+        "postal_code": "600001",
+        "country": "India",
+        "payment_method": "cod",
+        "promo_code": "SEIICHI69",
+        "idempotency_key": "chk_repro_seiichi_908",
+    }
+
+    resp = client.post("/api/v1/orders", json=payload)
+    assert resp.status_code == 201
+    order = resp.json()["order"]
+    assert resp.json()["razorpay"] is None
+    assert order["payment_method"] == "cod"
+    assert order["payment_status"] == "cod_pending"
+    assert order["order_status"] == "confirmed"
+    assert order["promo_code"] == "SEIICHI69"
+    assert Decimal(order["subtotal_inr"]) == Decimal("779.00")
+    assert Decimal(order["discount_inr"]) == Decimal("69.00")
+    assert Decimal(order["shipping_fee_inr"]) == Decimal("149.00")
+    assert Decimal(order["cod_fee_inr"]) == Decimal("49.00")
+    assert Decimal(order["total_inr"]) == Decimal("908.00")
+    assert len(order["items"]) == 1
+    assert order["items"][0]["size"] == "M"
+    assert order["items"][0]["quantity"] == 1
+
+    db.refresh(dress)
+    assert dress.stock == 3
+
+    # Re-submitting with same idempotency key does not duplicate or decrement again
+    replay = client.post("/api/v1/orders", json=payload)
+    assert replay.status_code == 201
+    assert replay.json()["order"]["id"] == order["id"]
+    db.refresh(dress)
+    assert dress.stock == 3
+
+    # Guest confirmation retrieval with customer email succeeds
+    conf = client.get(
+        f"/api/v1/orders/{order['order_number']}",
+        params={"email": "seiichi.na.osabe@gmail.com"},
+    )
+    assert conf.status_code == 200
+    assert conf.json()["total_inr"] == "908.00"
+
+
+def test_checkout_payload_combinations_guest_vs_signed_in_and_invalid(
+    test_db, monkeypatch
+) -> None:
+    db, p1, p2, _ = test_db
+    dress = Product(
+        name="Scarlet Coral Embroidered Tiered Mini Dress",
+        slug="scarlet-coral-embroidered-tiered-mini-dress",
+        price=Decimal("779.00"),
+        currency="INR",
+        category_id=p1.category_id,
+        stock=5,
+        status=ProductStatus.PUBLISHED,
+    )
+    db.add(dress)
+    db.commit()
+
+    client = TestClient(app)
+
+    # 1. Guest COD + size + NO promo -> 779 + 149 + 49 = 977
+    no_promo = client.post(
+        "/api/v1/orders",
+        json={
+            **_base_customer_payload(),
+            "items": [{"product_id": str(dress.id), "quantity": 1, "size": "M"}],
+            "payment_method": "cod",
+            "idempotency_key": "combo-no-promo",
+        },
+    )
+    assert no_promo.status_code == 201
+    assert Decimal(no_promo.json()["order"]["total_inr"]) == Decimal("977.00")
+
+    # 2. Signed-in COD + size + promo
+    from app.api.deps import get_optional_current_user
+
+    user = User(email="member@example.com", password_hash="hashed", display_name="Member")
+    db.add(user)
+    db.commit()
+    app.dependency_overrides[get_optional_current_user] = lambda: user
+    try:
+        signed_in = client.post(
+            "/api/v1/orders",
+            json={
+                **_base_customer_payload(),
+                "items": [{"product_id": str(dress.id), "quantity": 1, "size": "M"}],
+                "payment_method": "cod",
+                "promo_code": "SEIICHI69",
+                "idempotency_key": "combo-signed-in",
+            },
+        )
+        assert signed_in.status_code == 201
+        order_num = signed_in.json()["order"]["order_number"]
+        assert Decimal(signed_in.json()["order"]["total_inr"]) == Decimal("908.00")
+        owner_view = client.get(f"/api/v1/orders/{order_num}")
+        assert owner_view.status_code == 200
+    finally:
+        app.dependency_overrides.pop(get_optional_current_user, None)
+
+    # 3. Deliberately invalid orders return clear client errors without creating orders
+    bad_pin = client.post(
+        "/api/v1/orders",
+        json={
+            **_base_customer_payload(),
+            "postal_code": "000001",
+            "items": [{"product_id": str(p1.id), "quantity": 1, "size": None}],
+            "payment_method": "cod",
+        },
+    )
+    assert bad_pin.status_code == 422
+
+    too_many = client.post(
+        "/api/v1/orders",
+        json={
+            **_base_customer_payload(),
+            "items": [{"product_id": str(p2.id), "quantity": 20, "size": "M"}],
+            "payment_method": "cod",
+        },
+    )
+    assert too_many.status_code == 409
+    assert "Only 5 left in stock" in too_many.json()["detail"]
+
+    # 4. Simulated DB error returns structured JSON + CORS header instead of raw 500 text
+    def _boom(*_args, **_kwargs):
+        from sqlalchemy.exc import OperationalError
+
+        raise OperationalError("SELECT 1", {}, Exception("simulated outage"))
+
+    monkeypatch.setattr("app.modules.orders.service.create_order", _boom)
+    outage_client = TestClient(app, raise_server_exceptions=False)
+    err_resp = outage_client.post(
+        "/api/v1/orders",
+        json={
+            **_base_customer_payload(),
+            "items": [{"product_id": str(p1.id), "quantity": 1, "size": None}],
+            "payment_method": "cod",
+        },
+        headers={"Origin": settings.frontend_url},
+    )
+    assert err_resp.status_code == 503
+    assert err_resp.headers.get("access-control-allow-origin") == settings.frontend_url
+    assert "reference_id" in err_resp.json()
+    assert "temporarily unavailable" in err_resp.json()["detail"]

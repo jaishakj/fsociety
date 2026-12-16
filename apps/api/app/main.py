@@ -1,3 +1,5 @@
+import logging
+import uuid
 from collections.abc import Callable
 from pathlib import Path
 
@@ -6,11 +8,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from slowapi.errors import RateLimitExceeded
+from sqlalchemy.exc import SQLAlchemyError
 from vercel.headers import set_headers
 
 from app.api.router import api_router
 from app.core.config import settings
 from app.core.rate_limit import limiter
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title=settings.app_name)
 app.state.limiter = limiter
@@ -25,6 +30,50 @@ async def rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded):
     return JSONResponse(
         status_code=429,
         content={"detail": "Rate limit exceeded. Protocol cooldown active."},
+    )
+
+
+@app.exception_handler(SQLAlchemyError)
+async def database_exception_handler(request: Request, exc: SQLAlchemyError):
+    ref = uuid.uuid4().hex[:8]
+    logger.exception(
+        "Database error ref=%s on %s %s",
+        ref,
+        request.method,
+        request.url.path,
+        exc_info=exc,
+    )
+    return JSONResponse(
+        status_code=503,
+        content={
+            "detail": (
+                f"Store service is temporarily unavailable (ref {ref}). "
+                "Your bag is saved — please try again in a moment."
+            ),
+            "reference_id": ref,
+        },
+    )
+
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    ref = uuid.uuid4().hex[:8]
+    logger.exception(
+        "Unhandled server error ref=%s on %s %s",
+        ref,
+        request.method,
+        request.url.path,
+        exc_info=exc,
+    )
+    return JSONResponse(
+        status_code=500,
+        content={
+            "detail": (
+                f"Something went wrong while processing your request (ref {ref}). "
+                "Your bag and form details are preserved — please try again."
+            ),
+            "reference_id": ref,
+        },
     )
 
 app.add_middleware(
