@@ -3,7 +3,6 @@ import { ArrowUpRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { AppDownloadSection } from "@/components/home/AppDownloadSection";
 import { ProductGridSkeleton } from "@/components/feedback/Skeleton";
 import { DepthStackHero } from "@/components/hero/DepthStackHero";
 import { Magnetic } from "@/components/interactions/Magnetic";
@@ -102,8 +101,6 @@ export default function HomePage() {
           ...(pieceCount > 0 ? [{ label: "Pieces", value: String(pieceCount) }] : []),
         ]}
       />
-
-      <AppDownloadSection />
 
       <section className="relative z-10 mt-20">
         <div className="mb-7 flex items-end justify-between gap-4">

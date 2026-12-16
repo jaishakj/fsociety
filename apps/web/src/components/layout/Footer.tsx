@@ -64,6 +64,11 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link to="/about#android-app" data-cursor className="hover:text-[var(--color-paper)]">
+                Android App (Direct APK)
+              </Link>
+            </li>
+            <li>
               <Link to="/settings" data-cursor className="hover:text-[var(--color-paper)]">
                 Preferences &amp; style
               </Link>

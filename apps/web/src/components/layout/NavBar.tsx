@@ -20,7 +20,6 @@ const NAV_LINKS = [
   { to: "/shop?category=tops", label: "Tops" },
   { to: "/shop?category=skirts", label: "Skirts" },
   { to: "/shop?category=t-shirts", label: "T-Shirts" },
-  { to: "/reality", label: "Reality" },
   { to: "/wishlist", label: "Wishlist" },
 ];
 

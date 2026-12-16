@@ -186,7 +186,7 @@ export function AppDownloadSection() {
               The collection, one tap away.
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--color-steel)]">
-              Get the FSOCIETY Android app and take your next style discovery with you.
+              Get the FSOCIETY Android app as a direct APK download (not via Play Store).
             </p>
           </div>
         </div>
@@ -204,7 +204,7 @@ export function AppDownloadSection() {
             <ArrowDownToLine size={16} strokeWidth={2.2} className="shrink-0 opacity-85" aria-hidden="true" />
           </a>
           <p className="text-center font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-steel)] sm:text-left md:text-right">
-            Android <span aria-hidden="true">·</span> ARM64 APK
+            Direct APK download <span aria-hidden="true">·</span> Android ARM64
             {apk.version ? (
               <>
                 {" "}

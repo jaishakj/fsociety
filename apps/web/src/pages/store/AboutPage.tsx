@@ -1,6 +1,7 @@
 import { ArrowUpRight, MapPin, Ruler, ShieldCheck, Truck } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { AppDownloadSection } from "@/components/home/AppDownloadSection";
 import { Button } from "@/components/ui/Button";
 import { storeMeta } from "@/config/storeMeta";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -77,6 +78,13 @@ export default function AboutPage() {
                 <Button variant="primary">Shop the collection</Button>
               </Link>
               <Link
+                to="/reality"
+                data-cursor
+                className="inline-flex min-h-12 items-center gap-1.5 rounded-full border border-white/15 px-5 text-xs text-[var(--color-steel)] hover:bg-white/5 hover:text-[var(--color-paper)]"
+              >
+                Explore Reality <ArrowUpRight size={14} aria-hidden="true" />
+              </Link>
+              <Link
                 to="/contact"
                 data-cursor
                 className="inline-flex min-h-12 items-center gap-1.5 rounded-full border border-white/15 px-5 text-xs text-[var(--color-paper)] hover:bg-white/5"
@@ -86,6 +94,10 @@ export default function AboutPage() {
             </div>
           </div>
         </section>
+
+        <div id="android-app">
+          <AppDownloadSection />
+        </div>
       </div>
     </div>
   );
