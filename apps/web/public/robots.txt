@@ -3,5 +3,9 @@ Allow: /
 Disallow: /account
 Disallow: /account/setup
 Disallow: /checkout
+Disallow: /order-confirmation
+Disallow: /settings
+Disallow: /sign-in
+Disallow: /sign-up
 
 Sitemap: /sitemap.xml
