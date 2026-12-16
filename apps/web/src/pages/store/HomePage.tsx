@@ -22,8 +22,6 @@ import type { Product } from "@/types/product";
 
 const EMPTY_PRODUCTS: Product[] = [];
 const NEW_ARRIVALS_COUNT = 4;
-const DEFAULT_HERO_DRESS_IMAGE =
-  "https://tzvuk75zagyl4rnl.public.blob.vercel-storage.com/products/1020da2f-4573-4159-9ed4-6fe3ce925e6a.png";
 
 export default function HomePage() {
   usePageMeta("FSOCIETY | Dresses built to stand out", "Discover the latest FSOCIETY styles and shop the current collection.", "/");
@@ -71,18 +69,6 @@ export default function HomePage() {
     setDressesForVisit(chooseVisitRecommendations(dressProducts, "fsociety.home.dresses", dressProducts.length));
   }, [dressProducts]);
 
-  const featuredDress = useMemo(
-    () =>
-      products.find(
-        (product) =>
-          product.category.slug === "dress" &&
-          product.stock > 0 &&
-          Boolean(product.images[0]?.url),
-      ) ?? products.find((product) => Boolean(product.images[0]?.url)),
-    [products],
-  );
-  const heroImageUrl = featuredDress?.images[0]?.url ?? DEFAULT_HERO_DRESS_IMAGE;
-  const heroImageAlt = featuredDress ? featuredDress.name : "FSOCIETY Scarlet Coral Embroidered Tiered Mini Dress";
   const pieceCount = data?.total ?? products.length;
 
   return (
@@ -93,8 +79,8 @@ export default function HomePage() {
         eyebrow="New Collection"
         title="HIT HARD"
         subtitle="Dresses built for the person who refuses to blend in."
-        imageUrl={heroImageUrl}
-        imageAlt={heroImageAlt}
+        imageUrl="/hero-model.png"
+        imageAlt="FSOCIETY interactive mascot"
         cta={{ label: "Shop dresses", to: "/shop?category=dress" }}
         secondaryCta={{ label: "Browse all styles", to: "/shop" }}
         specs={[

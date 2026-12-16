@@ -24,7 +24,7 @@ export function usePageMeta(
       ? image.startsWith("http")
         ? image
         : `${window.location.origin}${image}`
-      : `${window.location.origin}/icon-512.png`;
+      : `${window.location.origin}/hero-model.png`;
 
     setMeta("name", "description", description);
     setMeta("property", "og:site_name", "FSOCIETY");
