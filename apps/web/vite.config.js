@@ -8,6 +8,18 @@ export default defineConfig({
             "@": "/src",
         },
     },
+    build: {
+        rollupOptions: {
+            output: {
+                manualChunks: {
+                    "vendor-react": ["react", "react-dom", "react-router-dom"],
+                    "vendor-motion": ["motion"],
+                    "vendor-gsap": ["gsap"],
+                    "vendor-data": ["@tanstack/react-query", "axios", "zustand"],
+                },
+            },
+        },
+    },
     server: {
         proxy: {
             "/api": "http://localhost:8000",
