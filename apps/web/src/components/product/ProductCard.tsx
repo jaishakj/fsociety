@@ -16,7 +16,7 @@ import { useCartStore } from "@/stores/cartStore";
 import { useWishlistStore } from "@/stores/wishlistStore";
 import type { Product } from "@/types/product";
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
   const cardRef = useRef<HTMLAnchorElement>(null) as MutableRefObject<HTMLAnchorElement | null>;
   const isWishlisted = useWishlistStore((state) => state.has(product.id));
   const toggleWishlist = useWishlistStore((state) => state.toggle);
@@ -86,7 +86,8 @@ export function ProductCard({ product }: { product: Product }) {
             alt={product.images[0]?.alt || product.name}
             width={600}
             height={800}
-            loading="lazy"
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
             decoding="async"
             className="product-card-image h-full w-full object-cover"
           />

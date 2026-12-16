@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
@@ -11,7 +10,6 @@ import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useCategories, useProducts } from "@/hooks/useProducts";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { resolveCategorySlugAlias } from "@/lib/categoryLabels";
 import { formatINR } from "@/lib/pricing";
 import { matchesProductAttributes } from "@/lib/searchIntent";
@@ -84,8 +82,7 @@ export default function ShopPage() {
     sort: filters.sort,
   };
 
-  const { data: products, isLoading, isError, refetch } = useProducts(queryFilters);
-  const reduceMotion = useReducedMotion();
+  const { data: products, isLoading, isFetching, isError, refetch } = useProducts(queryFilters);
   const recentViews = useRecentlyViewedStore((state) => state.items);
 
   const visibleItems = useMemo(() => {
@@ -141,69 +138,47 @@ export default function ShopPage() {
         <FilterRail categories={categories ?? []} filters={filters} onChange={updateFilters} />
       </div>
 
-      <div className="relative z-10 mt-8" aria-busy={isLoading}>
-        <AnimatePresence mode="wait" initial={false}>
-          {isError ? (
-            <motion.div
-              key="error"
-              initial={reduceMotion ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: reduceMotion ? 0.12 : 0.2 }}
-            >
-              <StateMessage
-                title="Couldn't load products"
-                description="Something went wrong reaching the store. Try again in a moment."
-                action={
-                  <Button variant="outline" data-cursor onClick={() => refetch()}>
-                    Retry
-                  </Button>
-                }
-              />
-            </motion.div>
-          ) : isLoading ? (
-            <motion.div
-              key="loading"
-              initial={false}
-              exit={{ opacity: 0 }}
-              transition={{ duration: reduceMotion ? 0.12 : 0.16 }}
-            >
-              <ProductGridSkeleton count={6} />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="content"
-              initial={reduceMotion ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: reduceMotion ? 0.12 : 0.28 }}
-            >
-              <ProductGrid products={visibleItems} />
-              {totalPages > 1 ? (
-                <div className="mt-10 flex items-center justify-center gap-4">
-                  <button
-                    data-cursor
-                    disabled={page <= 1}
-                    onClick={() => updateFilters({ ...filters, page: page - 1 })}
-                    className="rounded-full border border-white/10 px-4 py-2 text-sm text-[var(--color-steel)] disabled:opacity-30"
-                  >
-                    Prev
-                  </button>
-                  <span className="text-sm text-[var(--color-steel)]">
-                    Page {page} of {totalPages}
-                  </span>
-                  <button
-                    data-cursor
-                    disabled={page >= totalPages}
-                    onClick={() => updateFilters({ ...filters, page: page + 1 })}
-                    className="rounded-full border border-white/10 px-4 py-2 text-sm text-[var(--color-steel)] disabled:opacity-30"
-                  >
-                    Next
-                  </button>
-                </div>
-              ) : null}
-            </motion.div>
-          )}
-        </AnimatePresence>
+      <div className="relative z-10 mt-8" aria-busy={isLoading || isFetching}>
+        {isError && !products ? (
+          <StateMessage
+            title="Couldn't load products"
+            description="Something went wrong reaching the store. Try again in a moment."
+            action={
+              <Button variant="outline" data-cursor onClick={() => refetch()}>
+                Retry
+              </Button>
+            }
+          />
+        ) : isLoading && !products ? (
+          <ProductGridSkeleton count={6} />
+        ) : (
+          <div className={isFetching ? "opacity-75 transition-opacity duration-150" : "transition-opacity duration-150"}>
+            <ProductGrid products={visibleItems} />
+            {totalPages > 1 ? (
+              <div className="mt-10 flex items-center justify-center gap-4">
+                <button
+                  data-cursor
+                  disabled={page <= 1}
+                  onClick={() => updateFilters({ ...filters, page: page - 1 })}
+                  className="rounded-full border border-white/10 px-4 py-2 text-sm text-[var(--color-steel)] disabled:opacity-30"
+                >
+                  Prev
+                </button>
+                <span className="text-sm text-[var(--color-steel)]">
+                  Page {page} of {totalPages}
+                </span>
+                <button
+                  data-cursor
+                  disabled={page >= totalPages}
+                  onClick={() => updateFilters({ ...filters, page: page + 1 })}
+                  className="rounded-full border border-white/10 px-4 py-2 text-sm text-[var(--color-steel)] disabled:opacity-30"
+                >
+                  Next
+                </button>
+              </div>
+            ) : null}
+          </div>
+        )}
       </div>
 
       {recentViews.length > 0 ? (

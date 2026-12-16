@@ -13,6 +13,7 @@ export function useProducts(filters: ProductFilters = {}, enabled = true) {
       return filterStorefrontProductList(data);
     },
     placeholderData: (previous) => previous,
+    staleTime: 60_000,
     enabled,
   });
 }
@@ -50,6 +51,7 @@ export function useProduct(slug: string | undefined, initialPreview?: Product) {
         ? initialPreview
         : undefined;
     },
+    staleTime: 60_000,
     enabled: Boolean(slug),
   });
 }
@@ -61,6 +63,7 @@ export function useCategories() {
       const { data } = await api.get<Category[]>("/products/categories");
       return data;
     },
+    staleTime: 5 * 60_000,
   });
 }
 
@@ -73,6 +76,7 @@ export function useRelatedProducts(categorySlug: string | undefined, excludeId: 
       });
       return filterStorefrontProductList(data);
     },
+    staleTime: 60_000,
     enabled: Boolean(categorySlug),
     select: (data) => data.items.filter((item) => item.id !== excludeId).slice(0, 4),
   });

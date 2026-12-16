@@ -4,9 +4,9 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import { legalRoutes } from "@/app/legalRoutes";
 import { Shell } from "@/components/layout/Shell";
 import HomePage from "@/pages/store/HomePage";
+import ProductPage from "@/pages/store/ProductPage";
+import ShopPage from "@/pages/store/ShopPage";
 
-const ShopPage = lazy(() => import("@/pages/store/ShopPage"));
-const ProductPage = lazy(() => import("@/pages/store/ProductPage"));
 const CheckoutPage = lazy(() => import("@/pages/store/CheckoutPage"));
 const OrderConfirmationPage = lazy(() => import("@/pages/store/OrderConfirmationPage"));
 const WishlistPage = lazy(() => import("@/pages/store/WishlistPage"));
@@ -46,8 +46,8 @@ export const router = createBrowserRouter([
     element: <Shell />,
     children: [
       { path: "/", element: <HomePage /> },
-      { path: "/shop", element: withSuspense(<ShopPage />) },
-      { path: "/product/:slug", element: withSuspense(<ProductPage />) },
+      { path: "/shop", element: <ShopPage /> },
+      { path: "/product/:slug", element: <ProductPage /> },
       { path: "/checkout", element: withSuspense(<CheckoutPage />) },
       { path: "/order-confirmation/:orderNumber", element: withSuspense(<OrderConfirmationPage />) },
       { path: "/sign-up/*", element: withSuspense(<SignUpPage />) },
