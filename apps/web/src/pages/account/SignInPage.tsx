@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { useCustomerAuth } from "@/auth/customerAuth";
 import { Button } from "@/components/ui/Button";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 function loginError(error: unknown) {
   const response = typeof error === "object" && error !== null && "response" in error
@@ -14,6 +15,11 @@ function loginError(error: unknown) {
 }
 
 export default function SignInPage() {
+  usePageMeta(
+    "Sign In | FSOCIETY",
+    "Sign in to your FSOCIETY account to access saved shipping addresses and preferences.",
+    "/sign-in",
+  );
   const auth = useCustomerAuth();
   const navigate = useNavigate();
   const redirectAfterSignIn = window.sessionStorage.getItem("fsociety.checkout-after-signin") === "1"

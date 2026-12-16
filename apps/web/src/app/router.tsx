@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 
 import { legalRoutes } from "@/app/legalRoutes";
 import { Shell } from "@/components/layout/Shell";
@@ -58,6 +58,8 @@ export const router = createBrowserRouter([
       { path: "/wishlist", element: withSuspense(<WishlistPage />) },
       { path: "/contact", element: withSuspense(<ContactPage />) },
       { path: "/about", element: withSuspense(<AboutPage />) },
+      { path: "/privacy", element: <Navigate to={legalRoutes.privacy} replace /> },
+      { path: "/terms", element: <Navigate to={legalRoutes.terms} replace /> },
       { path: legalRoutes.privacy, element: withSuspense(<PrivacyPolicyPage />) },
       { path: legalRoutes.terms, element: withSuspense(<TermsOfServicePage />) },
       { path: "/shipping", element: withSuspense(<ShippingReturnsPage />) },

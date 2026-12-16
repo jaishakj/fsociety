@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { ConceptCard } from "../components/ConceptCard";
 import { useConcepts, useDomains } from "../hooks/useReality";
 import type { ConceptFilters } from "../types/reality";
@@ -7,6 +8,7 @@ import type { ConceptFilters } from "../types/reality";
 const DIFFICULTIES = ["beginner", "intermediate", "advanced"];
 
 export default function ConceptsPage() {
+  usePageMeta("Concepts | Reality | FSOCIETY", "Search and filter FSOCIETY Reality concepts.", "/reality/concepts");
   const [filters, setFilters] = useState<ConceptFilters>({ page: 1 });
   const { data: domains } = useDomains();
   const { data: concepts, isLoading } = useConcepts(filters);

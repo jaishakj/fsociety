@@ -1,10 +1,17 @@
 import re
 
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.modules.products.constants import MIN_PRODUCT_PRICE_INR
-from app.modules.products.models import Category, Product, ProductImage, ProductStatus
+from app.modules.products.models import (
+    Category,
+    Product,
+    ProductImage,
+    ProductSlugAlias,
+    ProductStatus,
+)
 from app.modules.products.schemas import (
     CategoryCreate,
     CategoryUpdate,
@@ -16,7 +23,23 @@ from app.modules.products.schemas import (
 def slugify(value: str) -> str:
     value = value.lower().strip()
     value = re.sub(r"[^a-z0-9]+", "-", value)
-    return value.strip("-")
+    return value.strip("-") or "item"
+
+
+def ensure_unique_product_slug(db: Session, raw: str, *, exclude_id=None) -> str:
+    base = slugify(raw)
+    candidate = base
+    suffix = 2
+    while True:
+        existing = db.scalar(select(Product).where(Product.slug == candidate))
+        alias = db.scalar(select(ProductSlugAlias).where(ProductSlugAlias.old_slug == candidate))
+        conflict = (existing and existing.id != exclude_id) or (
+            alias and alias.product_id != exclude_id
+        )
+        if not conflict:
+            return candidate
+        candidate = f"{base}-{suffix}"
+        suffix += 1
 
 
 def create_category(db: Session, data: CategoryCreate) -> Category:
@@ -54,7 +77,7 @@ def create_product(db: Session, data: ProductCreate) -> Product:
 
     product = Product(
         name=data.name,
-        slug=data.slug or slugify(data.name),
+        slug=ensure_unique_product_slug(db, data.slug or data.name),
         description=data.description,
         price=data.price,
         currency=data.currency,

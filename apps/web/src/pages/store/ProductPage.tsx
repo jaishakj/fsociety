@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { MapPin, MessageCircle, RotateCcw, Ruler, ShieldCheck, Truck, ZoomIn } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type TouchEvent } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { DepthStackHero } from "@/components/hero/DepthStackHero";
 import { ProductDetailSkeleton } from "@/components/feedback/Skeleton";
@@ -28,15 +28,20 @@ import { formatINR } from "@/lib/pricing";
 import { productSizesForCategory, type ProductSize } from "@/lib/productSizing";
 import { pickCompleteTheLook } from "@/lib/recommendations";
 import { buildProductSizeProfile } from "@/lib/sizeChartData";
+import { humanizeProductSlug, toCleanSlug } from "@/lib/slugs";
 import { useCartStore } from "@/stores/cartStore";
 import { useRecentlyViewedStore } from "@/stores/recentlyViewedStore";
 import { useWishlistStore } from "@/stores/wishlistStore";
+import type { Product } from "@/types/product";
 
 const LOW_STOCK_THRESHOLD = 5;
 
 export default function ProductPage() {
   const { slug } = useParams();
-  const { data: product, isLoading, isError } = useProduct(slug);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const locationState = location.state as { productPreview?: Product } | null;
+  const { data: product, isLoading, isError } = useProduct(slug, locationState?.productPreview);
   const { data: related } = useRelatedProducts(product?.category.slug, product?.id);
   const { data: catalogData } = useProducts({ page: 1, page_size: 100, sort: "newest" }, Boolean(product));
   const [added, setAdded] = useState(false);
@@ -54,34 +59,55 @@ export default function ProductPage() {
   const { burst } = useParticleBurst();
   const reduceMotion = useReducedMotion();
 
+  const canonicalSlug = product ? toCleanSlug(product.slug || product.name) : slug ? toCleanSlug(slug) : undefined;
+  const fallbackTitle = slug ? `${humanizeProductSlug(slug)} | FSOCIETY` : "Shop Apparel | FSOCIETY";
+
   const productJsonLd = useMemo(() => {
     if (!product) return null;
+    const canonicalPath = `/product/${toCleanSlug(product.slug || product.name)}`;
     return {
       "@context": "https://schema.org",
       "@type": "Product",
       name: product.name,
       description: product.description ?? undefined,
       image: product.images.map((img) => img.url),
-      category: product.category.name,
+      category: formatCategoryLabel(product.category.name),
+      url: typeof window !== "undefined" ? `${window.location.origin}${canonicalPath}` : canonicalPath,
+      brand: {
+        "@type": "Brand",
+        name: "FSOCIETY",
+      },
       offers: {
         "@type": "Offer",
         priceCurrency: product.currency,
         price: product.price,
         availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+        itemCondition: "https://schema.org/NewCondition",
       },
     };
   }, [product]);
 
   usePageMeta(
-    product ? `${product.name} | FSOCIETY` : "Product | FSOCIETY",
+    product ? `${product.name} | FSOCIETY` : fallbackTitle,
     product?.description?.slice(0, 155) || "Discover FSOCIETY apparel built to stand out.",
-    slug ? `/product/${slug}` : "/shop",
+    canonicalSlug ? `/product/${canonicalSlug}` : "/shop",
     {
       image: product?.images[0]?.url,
       type: "product",
+      priceAmount: product?.price,
+      priceCurrency: product?.currency,
       jsonLd: productJsonLd,
     },
   );
+
+  // Redirect legacy spaced/uppercase product URLs to canonical hyphenated lowercase slug.
+  useEffect(() => {
+    if (!product || !slug) return;
+    const clean = toCleanSlug(product.slug || product.name);
+    if (slug !== clean) {
+      navigate(`/product/${clean}`, { replace: true });
+    }
+  }, [navigate, product, slug]);
 
   useEffect(() => {
     setSelectedIndex(0);

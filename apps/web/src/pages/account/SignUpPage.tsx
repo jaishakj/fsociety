@@ -5,6 +5,7 @@ import { useCustomerAuth } from "@/auth/customerAuth";
 import { ProgressSteps } from "@/components/feedback/ProgressSteps";
 import { ValidationChecklist } from "@/components/feedback/ValidationChecklist";
 import { Button } from "@/components/ui/Button";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { passwordValidationRules } from "@/lib/passwordValidation";
 
 const SETUP_STEPS = [
@@ -22,6 +23,11 @@ function registrationError(error: unknown) {
 }
 
 export default function SignUpPage() {
+  usePageMeta(
+    "Create Account | FSOCIETY",
+    "Create an FSOCIETY account to save delivery addresses for faster checkout.",
+    "/sign-up",
+  );
   const auth = useCustomerAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");

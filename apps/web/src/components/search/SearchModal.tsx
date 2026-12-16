@@ -8,6 +8,7 @@ import { handleDialogKeyDown, useDialogFocusRestore } from "@/components/ui/dial
 import { useCategories, useProducts } from "@/hooks/useProducts";
 import { formatINR } from "@/lib/pricing";
 import { intentToShopFilters, matchesProductAttributes, parseSearchIntent } from "@/lib/searchIntent";
+import { toCleanSlug } from "@/lib/slugs";
 import { usePreferencesStore } from "@/stores/preferencesStore";
 import { useSearchStore } from "@/stores/searchStore";
 
@@ -273,7 +274,8 @@ export function SearchModal() {
                   {results.map((product) => (
                     <li key={product.id}>
                       <Link
-                        to={`/product/${product.slug}`}
+                        to={`/product/${toCleanSlug(product.slug || product.name)}`}
+                        state={{ productPreview: product }}
                         data-cursor
                         onClick={() => {
                           addRecentSearch(query);

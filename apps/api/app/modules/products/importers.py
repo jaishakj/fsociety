@@ -62,8 +62,8 @@ def import_products(db: Session, filename: str, content: bytes) -> ImportResult:
             if not category:
                 raise ValueError(f"unknown category_slug '{category_slug}'")
 
-            slug = str(row.get("slug") or service.slugify(name))
-            if repository.get_product_by_slug(db, slug):
+            slug = service.slugify(str(row.get("slug") or name))
+            if repository.get_product_by_slug(db, slug) or repository.get_product_by_alias(db, slug):
                 skipped += 1
                 continue
 

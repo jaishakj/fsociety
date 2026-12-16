@@ -16,6 +16,7 @@ import { useProducts } from "@/hooks/useProducts";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { formatINR } from "@/lib/pricing";
 import { buildProductSizeProfile } from "@/lib/sizeChartData";
+import { toCleanSlug } from "@/lib/slugs";
 import { useCartStore } from "@/stores/cartStore";
 import { useWishlistStore, type WishlistItem } from "@/stores/wishlistStore";
 
@@ -339,7 +340,7 @@ export default function WishlistPage() {
                 >
                   <div className="rounded-3xl border border-white/10 bg-[var(--color-panel)] p-4">
                     <div className="relative">
-                      <Link to={`/product/${item.slug}`} data-cursor className="block">
+                      <Link to={`/product/${toCleanSlug(item.slug || item.name)}`} data-cursor className="block">
                         <div className="aspect-[3/4] overflow-hidden rounded-2xl bg-black/40">
                           {item.image ? (
                             <img src={item.image} alt={item.name} width={600} height={800} className="h-full w-full object-cover" />

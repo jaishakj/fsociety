@@ -11,6 +11,7 @@ import { HeartActionIcon } from "@/components/shared/MorphIcons";
 import { useMouseSpotlight } from "@/hooks/useMouseSpotlight";
 import { formatCategoryLabel } from "@/lib/categoryLabels";
 import { formatINR } from "@/lib/pricing";
+import { toCleanSlug } from "@/lib/slugs";
 import { useCartStore } from "@/stores/cartStore";
 import { useWishlistStore } from "@/stores/wishlistStore";
 import type { Product } from "@/types/product";
@@ -68,7 +69,8 @@ export function ProductCard({ product }: { product: Product }) {
         cardRef.current = node;
         spotlight.ref.current = node;
       }}
-      to={`/product/${product.slug}`}
+      to={`/product/${toCleanSlug(product.slug || product.name)}`}
+      state={{ productPreview: product }}
       data-cursor
       onMouseMove={onMove}
       onMouseLeave={onLeave}

@@ -57,6 +57,17 @@ class Product(UUIDMixin, TimestampMixin, Base):
     )
 
 
+class ProductSlugAlias(UUIDMixin, Base):
+    __tablename__ = "product_slug_aliases"
+
+    old_slug: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+    product_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("products.id", ondelete="CASCADE"), index=True
+    )
+
+    product: Mapped["Product"] = relationship()
+
+
 class ProductImage(UUIDMixin, Base):
     __tablename__ = "product_images"
 

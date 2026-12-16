@@ -5,6 +5,7 @@ import { useCustomerAuth } from "@/auth/customerAuth";
 import { getShippingProfile, saveShippingProfile, type ShippingProfile } from "@/auth/shippingProfile";
 import { ProgressSteps } from "@/components/feedback/ProgressSteps";
 import { Button } from "@/components/ui/Button";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const SETUP_STEPS = [
   { id: "account", label: "Account" },
@@ -22,6 +23,11 @@ const emptyProfile: ShippingProfile = {
 };
 
 export default function ShippingProfilePage() {
+  usePageMeta(
+    "Shipping Profile | FSOCIETY",
+    "Save your delivery phone number and shipping address for faster checkout.",
+    "/account/setup",
+  );
   const auth = useCustomerAuth();
   const navigate = useNavigate();
   const [profile, setProfile] = useState(emptyProfile);

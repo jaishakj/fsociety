@@ -13,7 +13,13 @@ from app.main import app
 from app.modules.products import repository, service
 from app.modules.products.constants import MIN_PRODUCT_PRICE_INR
 from app.modules.products.importers import import_products
-from app.modules.products.models import Category, Product, ProductImage, ProductStatus
+from app.modules.products.models import (
+    Category,
+    Product,
+    ProductImage,
+    ProductSlugAlias,
+    ProductStatus,
+)
 from app.modules.products.schemas import ProductCreate, ProductUpdate
 
 
@@ -24,7 +30,13 @@ def make_db():
         poolclass=StaticPool,
     )
     Base.metadata.create_all(
-        engine, tables=[Category.__table__, Product.__table__, ProductImage.__table__]
+        engine,
+        tables=[
+            Category.__table__,
+            Product.__table__,
+            ProductImage.__table__,
+            ProductSlugAlias.__table__,
+        ],
     )
     session_local = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
     return session_local()

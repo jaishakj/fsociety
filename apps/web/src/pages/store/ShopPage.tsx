@@ -15,6 +15,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { resolveCategorySlugAlias } from "@/lib/categoryLabels";
 import { formatINR } from "@/lib/pricing";
 import { matchesProductAttributes } from "@/lib/searchIntent";
+import { toCleanSlug } from "@/lib/slugs";
 import { useRecentlyViewedStore } from "@/stores/recentlyViewedStore";
 import type { ProductFilters } from "@/types/product";
 
@@ -217,7 +218,7 @@ export default function ShopPage() {
             {recentViews.slice(0, 8).map((item) => (
               <Link
                 key={item.id}
-                to={`/product/${item.slug}`}
+                to={`/product/${toCleanSlug(item.slug || item.name)}`}
                 data-cursor
                 className="w-36 shrink-0 rounded-2xl border border-white/10 bg-[var(--color-panel)] p-2.5 transition-colors hover:border-white/25"
               >

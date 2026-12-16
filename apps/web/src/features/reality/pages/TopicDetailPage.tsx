@@ -1,5 +1,6 @@
 import { useParams } from "react-router-dom";
 
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { ConceptCard } from "../components/ConceptCard";
 import { useConcepts, useDomains } from "../hooks/useReality";
 
@@ -9,6 +10,11 @@ export default function TopicDetailPage() {
   const { data: concepts, isLoading } = useConcepts({ domain: slug, page: 1 });
 
   const domain = domains?.find((d) => d.slug === slug);
+  usePageMeta(
+    domain ? `${domain.name} | Reality | FSOCIETY` : "Topic | Reality | FSOCIETY",
+    domain?.description || "Explore published concepts in this Reality topic.",
+    slug ? `/reality/topics/${slug}` : "/reality/topics",
+  );
 
   return (
     <div className="py-10 pb-24">

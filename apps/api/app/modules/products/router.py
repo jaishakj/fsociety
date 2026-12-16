@@ -1,6 +1,8 @@
 import re
+from urllib.parse import quote
 
 from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import RedirectResponse
 
 from app.api.deps import DbSession
 from app.modules.products import repository
@@ -68,10 +70,23 @@ def check_pincode_serviceability(pincode: str):
 @router.get("/{slug}", response_model=ProductOut)
 def get_product(slug: str, db: DbSession):
     product = repository.get_product_by_slug(db, slug)
+    if product:
+        if (
+            product.status != ProductStatus.PUBLISHED
+            or product.price < MIN_PRODUCT_PRICE_INR
+        ):
+            raise HTTPException(status_code=404, detail="Product not found")
+        return product
+
+    aliased = repository.get_product_by_alias(db, slug)
     if (
-        not product
-        or product.status != ProductStatus.PUBLISHED
-        or product.price < MIN_PRODUCT_PRICE_INR
+        not aliased
+        or aliased.status != ProductStatus.PUBLISHED
+        or aliased.price < MIN_PRODUCT_PRICE_INR
     ):
         raise HTTPException(status_code=404, detail="Product not found")
-    return product
+
+    return RedirectResponse(
+        url=f"/api/v1/products/{quote(aliased.slug, safe='')}",
+        status_code=301,
+    )

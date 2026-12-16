@@ -4,8 +4,14 @@ import { Link, Navigate } from "react-router-dom";
 import { useCustomerAuth } from "@/auth/customerAuth";
 import { getShippingProfile, type ShippingProfile } from "@/auth/shippingProfile";
 import { Button } from "@/components/ui/Button";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 export default function AccountPage() {
+  usePageMeta(
+    "Account | FSOCIETY",
+    "Manage your FSOCIETY account and saved shipping address.",
+    "/account",
+  );
   const auth = useCustomerAuth();
   const [profile, setProfile] = useState<ShippingProfile | null>(null);
   const [loading, setLoading] = useState(true);

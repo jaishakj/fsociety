@@ -4,7 +4,12 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.modules.products.constants import MIN_PRODUCT_PRICE_INR
-from app.modules.products.models import Category, Product, ProductStatus
+from app.modules.products.models import (
+    Category,
+    Product,
+    ProductSlugAlias,
+    ProductStatus,
+)
 
 
 def escape_like_query(search: str) -> str:
@@ -34,6 +39,16 @@ def get_product_by_slug(db: Session, slug: str) -> Product | None:
         select(Product)
         .options(selectinload(Product.images), selectinload(Product.category))
         .where(Product.slug == slug)
+    )
+    return db.scalar(stmt)
+
+
+def get_product_by_alias(db: Session, old_slug: str) -> Product | None:
+    stmt = (
+        select(Product)
+        .join(ProductSlugAlias, ProductSlugAlias.product_id == Product.id)
+        .options(selectinload(Product.images), selectinload(Product.category))
+        .where(ProductSlugAlias.old_slug == old_slug)
     )
     return db.scalar(stmt)
 

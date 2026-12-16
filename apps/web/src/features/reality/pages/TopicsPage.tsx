@@ -1,8 +1,10 @@
 import { Link } from "react-router-dom";
 
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useDomains } from "../hooks/useReality";
 
 export default function TopicsPage() {
+  usePageMeta("Topics | Reality | FSOCIETY", "Browse FSOCIETY Reality topics by domain.", "/reality/topics");
   const { data: domains, isLoading } = useDomains();
 
   return (

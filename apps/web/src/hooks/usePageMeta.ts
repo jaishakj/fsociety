@@ -3,6 +3,8 @@ import { useEffect } from "react";
 interface PageMetaOptions {
   image?: string | null;
   type?: "website" | "product" | "article";
+  priceAmount?: string;
+  priceCurrency?: string;
   jsonLd?: Record<string, unknown> | null;
 }
 
@@ -12,7 +14,7 @@ export function usePageMeta(
   path: string,
   options: PageMetaOptions = {},
 ) {
-  const { image, type = "website", jsonLd } = options;
+  const { image, type = "website", priceAmount, priceCurrency, jsonLd } = options;
   const serializedJsonLd = jsonLd ? JSON.stringify(jsonLd) : "";
 
   useEffect(() => {
@@ -22,9 +24,10 @@ export function usePageMeta(
       ? image.startsWith("http")
         ? image
         : `${window.location.origin}${image}`
-      : `${window.location.origin}/hero-model.png`;
+      : `${window.location.origin}/icon-512.png`;
 
     setMeta("name", "description", description);
+    setMeta("property", "og:site_name", "FSOCIETY");
     setMeta("property", "og:title", title);
     setMeta("property", "og:description", description);
     setMeta("property", "og:type", type === "product" ? "product" : type === "article" ? "article" : "website");
@@ -34,6 +37,13 @@ export function usePageMeta(
     setMeta("name", "twitter:title", title);
     setMeta("name", "twitter:description", description);
     setMeta("name", "twitter:image", ogImage);
+    if (type === "product" && priceAmount) {
+      setMeta("property", "product:price:amount", priceAmount);
+      setMeta("property", "product:price:currency", priceCurrency || "INR");
+    } else {
+      removeMeta("property", "product:price:amount");
+      removeMeta("property", "product:price:currency");
+    }
 
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {
@@ -54,7 +64,7 @@ export function usePageMeta(
     } else if (existingScript) {
       existingScript.remove();
     }
-  }, [description, image, path, serializedJsonLd, title, type]);
+  }, [description, image, path, priceAmount, priceCurrency, serializedJsonLd, title, type]);
 }
 
 function setMeta(attribute: "name" | "property", key: string, content: string) {
@@ -65,4 +75,8 @@ function setMeta(attribute: "name" | "property", key: string, content: string) {
     document.head.append(element);
   }
   element.content = content;
+}
+
+function removeMeta(attribute: "name" | "property", key: string) {
+  document.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`)?.remove();
 }

@@ -1,6 +1,13 @@
 import { Link } from "react-router-dom";
 
+import { usePageMeta } from "@/hooks/usePageMeta";
+
 export default function NotFoundPage() {
+  usePageMeta(
+    "404 Page Not Found | FSOCIETY",
+    "The page you requested could not be found on FSOCIETY.",
+    "/404",
+  );
   return (
     <div className="flex flex-col items-center py-32 text-center">
       <h1 className="font-display text-4xl text-[var(--color-paper)]">404: Page not found</h1>
