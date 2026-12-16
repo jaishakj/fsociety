@@ -10,6 +10,8 @@ const ProductPage = lazy(() => import("@/pages/store/ProductPage"));
 const CheckoutPage = lazy(() => import("@/pages/store/CheckoutPage"));
 const OrderConfirmationPage = lazy(() => import("@/pages/store/OrderConfirmationPage"));
 const WishlistPage = lazy(() => import("@/pages/store/WishlistPage"));
+const ContactPage = lazy(() => import("@/pages/store/ContactPage"));
+const AboutPage = lazy(() => import("@/pages/store/AboutPage"));
 const SignUpPage = lazy(() => import("@/pages/account/SignUpPage"));
 const SignInPage = lazy(() => import("@/pages/account/SignInPage"));
 const AccountPage = lazy(() => import("@/pages/account/AccountPage"));
@@ -54,6 +56,8 @@ export const router = createBrowserRouter([
       { path: "/account/setup", element: withSuspense(<ShippingProfilePage />) },
       { path: "/settings", element: withSuspense(<SettingsPage />) },
       { path: "/wishlist", element: withSuspense(<WishlistPage />) },
+      { path: "/contact", element: withSuspense(<ContactPage />) },
+      { path: "/about", element: withSuspense(<AboutPage />) },
       { path: legalRoutes.privacy, element: withSuspense(<PrivacyPolicyPage />) },
       { path: legalRoutes.terms, element: withSuspense(<TermsOfServicePage />) },
       { path: "/shipping", element: withSuspense(<ShippingReturnsPage />) },

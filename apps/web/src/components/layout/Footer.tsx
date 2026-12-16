@@ -1,5 +1,7 @@
-import { Instagram } from "lucide-react";
+import { Instagram, Mail, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
+
+import { storeMeta } from "@/config/storeMeta";
 
 export function Footer() {
   return (
@@ -9,12 +11,15 @@ export function Footer() {
           <span className="font-display text-lg text-[var(--color-paper)]">FSOCIETY</span>
           <p className="mt-3 text-xs">Dresses built for the person who refuses to blend in.</p>
           <a
-            href="https://www.instagram.com/seiichi.osabe"
+            href={storeMeta.instagramUrl}
+            target="_blank"
+            rel="noreferrer"
             data-cursor
-            aria-label="Instagram"
-            className="mt-4 inline-flex rounded-full border border-white/10 p-2 hover:text-[var(--color-paper)]"
+            aria-label={`Instagram ${storeMeta.instagramHandle}`}
+            className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1.5 text-xs hover:border-white/25 hover:text-[var(--color-paper)]"
           >
-            <Instagram size={16} />
+            <Instagram size={14} aria-hidden="true" />
+            <span>{storeMeta.instagramHandle}</span>
           </a>
         </div>
 
@@ -43,6 +48,16 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link to="/about" data-cursor className="hover:text-[var(--color-paper)]">
+                About us
+              </Link>
+            </li>
+            <li>
+              <Link to="/contact" data-cursor className="hover:text-[var(--color-paper)]">
+                Contact us
+              </Link>
+            </li>
+            <li>
               <Link to="/reality" data-cursor className="hover:text-[var(--color-paper)]">
                 Reality
               </Link>
@@ -56,28 +71,64 @@ export function Footer() {
         </div>
 
         <div>
-          <span className="text-xs font-medium text-[var(--color-paper)]">Info</span>
-          <p className="mt-4 text-xs">13.08&deg;N 80.27&deg;E &mdash; Chennai, IN</p>
+          <span className="text-xs font-medium text-[var(--color-paper)]">Contact</span>
+          <ul className="mt-4 space-y-2 text-xs">
+            <li>
+              <a
+                href={`mailto:${storeMeta.contactEmail}`}
+                className="inline-flex items-center gap-1.5 break-all hover:text-[var(--color-paper)]"
+              >
+                <Mail size={12} className="shrink-0" aria-hidden="true" />
+                <span>{storeMeta.contactEmail}</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={storeMeta.phoneHref}
+                className="inline-flex items-center gap-1.5 hover:text-[var(--color-paper)]"
+              >
+                <Phone size={12} className="shrink-0" aria-hidden="true" />
+                <span>{storeMeta.phoneDisplay}</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={storeMeta.whatsappUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-[var(--color-paper)]"
+              >
+                WhatsApp support ↗
+              </a>
+            </li>
+            <li className="pt-1 text-[11px]">13.08&deg;N 80.27&deg;E &mdash; Chennai, IN</li>
+          </ul>
         </div>
 
         <div>
           <span className="text-xs font-medium text-[var(--color-paper)]">Legal &amp; Care</span>
           <ul className="mt-4 space-y-2 text-xs">
             <li>
-              <Link to="/shipping" data-cursor className="hover:text-[var(--color-paper)]">Shipping &amp; Returns</Link>
+              <Link to="/shipping" data-cursor className="hover:text-[var(--color-paper)]">
+                Shipping &amp; Returns
+              </Link>
             </li>
             <li>
-              <Link to="/privacy-policy" data-cursor className="hover:text-[var(--color-paper)]">Privacy Policy</Link>
+              <Link to="/privacy-policy" data-cursor className="hover:text-[var(--color-paper)]">
+                Privacy Policy
+              </Link>
             </li>
             <li>
-              <Link to="/terms-of-service" data-cursor className="hover:text-[var(--color-paper)]">Terms of Service</Link>
+              <Link to="/terms-of-service" data-cursor className="hover:text-[var(--color-paper)]">
+                Terms of Service
+              </Link>
             </li>
           </ul>
         </div>
       </div>
 
       <div className="mt-10 border-t border-white/10 pt-6 text-xs">
-        &copy; {new Date().getFullYear()} Fsociety. All rights reserved.
+        &copy; {new Date().getFullYear()} FSOCIETY. All rights reserved.
       </div>
     </footer>
   );
