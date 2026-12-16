@@ -12,6 +12,7 @@ import { StateMessage } from "@/components/ui/StateMessage";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useCategories, useProducts } from "@/hooks/useProducts";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { resolveCategorySlugAlias } from "@/lib/categoryLabels";
 import { formatINR } from "@/lib/pricing";
 import { matchesProductAttributes } from "@/lib/searchIntent";
 import { useRecentlyViewedStore } from "@/stores/recentlyViewedStore";
@@ -66,11 +67,16 @@ export default function ShopPage() {
     setSearchParams(params, { replace: true });
   };
 
+  const resolvedCategory = useMemo(
+    () => resolveCategorySlugAlias(filters.category, categories ?? []),
+    [categories, filters.category],
+  );
+
   const hasClientFilter = Boolean(filters.inStockOnly || filters.color || filters.size);
   const queryFilters: ProductFilters = {
     page: hasClientFilter ? 1 : filters.page,
     page_size: hasClientFilter ? 100 : 20,
-    category: filters.category,
+    category: resolvedCategory,
     q: filters.q,
     min_price: filters.min_price,
     max_price: filters.max_price,
@@ -203,7 +209,9 @@ export default function ShopPage() {
         <section className="relative z-10 mt-16 border-t border-white/10 pt-10">
           <div className="mb-5 flex items-center justify-between gap-4">
             <h2 className="font-display text-2xl text-[var(--color-paper)]">Recently viewed</h2>
-            <span className="font-mono text-xs text-[var(--color-steel)]">{recentViews.length} items</span>
+            <span className="font-mono text-xs text-[var(--color-steel)]">
+              {recentViews.length} {recentViews.length === 1 ? "item" : "items"}
+            </span>
           </div>
           <div className="flex gap-4 overflow-x-auto pb-2">
             {recentViews.slice(0, 8).map((item) => (

@@ -11,6 +11,7 @@ import { AmbientGlow } from "@/components/ui/AmbientGlow";
 import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useCategories, useProducts } from "@/hooks/useProducts";
+import { formatCategoryLabel } from "@/lib/categoryLabels";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { rankPersonalizedProducts } from "@/lib/recommendations";
@@ -120,7 +121,7 @@ export default function HomePage() {
               >
                 <span className="flex items-center gap-4">
                   <span className="font-mono text-xs text-[var(--color-signal)]">{String(index + 1).padStart(2, "0")}</span>
-                  <span className="font-display text-xl text-[var(--color-paper)]">{category.name}</span>
+                  <span className="font-display text-xl text-[var(--color-paper)]">{formatCategoryLabel(category.name)}</span>
                 </span>
                 <ArrowUpRight size={18} className="text-[var(--color-steel)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>

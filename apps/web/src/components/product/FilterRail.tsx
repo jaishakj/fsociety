@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { AnimatedTabList } from "@/components/interactions/AnimatedTabs";
 import { ElasticScrollArea } from "@/components/interactions/ElasticScrollArea";
 import { OriginDropdown } from "@/components/ui/origin-dropdown";
+import { formatCategoryLabel } from "@/lib/categoryLabels";
 import { DRESS_SIZES } from "@/lib/productSizing";
 import type { Category, ProductFilters } from "@/types/product";
 
@@ -30,11 +31,15 @@ export function FilterRail({ categories, filters, onChange }: FilterRailProps) {
     sortOptions.find((option) => option.value === (filters.sort ?? "newest")) ?? sortOptions[0];
   const categoryTabs = [
     { id: "all", label: "All" },
-    ...categories.map((category) => ({ id: category.slug, label: category.name })),
+    ...categories.map((category) => ({
+      id: category.slug,
+      label: formatCategoryLabel(category.name),
+    })),
   ];
 
-  const activeCategoryName =
-    categories.find((c) => c.slug === filters.category)?.name ?? filters.category;
+  const activeCategoryName = formatCategoryLabel(
+    categories.find((c) => c.slug === filters.category)?.name ?? filters.category ?? "",
+  );
 
   const activeChips: Array<{ id: string; label: string; onClear: () => void }> = [];
   if (filters.category) {

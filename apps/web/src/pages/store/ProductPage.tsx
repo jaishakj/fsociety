@@ -23,6 +23,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 import { useProduct, useProducts, useRelatedProducts } from "@/hooks/useProducts";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { estimatePincodeDelivery, normalizePincode } from "@/lib/pincodeServiceability";
+import { formatCategoryLabel } from "@/lib/categoryLabels";
 import { formatINR } from "@/lib/pricing";
 import { productSizesForCategory, type ProductSize } from "@/lib/productSizing";
 import { pickCompleteTheLook } from "@/lib/recommendations";
@@ -198,7 +199,7 @@ export default function ProductPage() {
           Shop
         </Link>
         <span>/</span>
-        <span>{product.category.name}</span>
+        <span>{formatCategoryLabel(product.category.name)}</span>
         <span>/</span>
         <span className="text-[var(--color-paper)]">{product.name}</span>
       </nav>
@@ -268,7 +269,7 @@ export default function ProductPage() {
         <div className="mt-5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--color-signal)]">
-              {product.category.name}
+              {formatCategoryLabel(product.category.name)}
             </span>
             {lowStock ? <Chip>Only {product.stock} left</Chip> : null}
           </div>
@@ -433,7 +434,7 @@ export default function ProductPage() {
           <HeartActionIcon active={isWishlisted} size={18} />
         </button>
 
-        <Chip>{product.category.name}</Chip>
+        <Chip>{formatCategoryLabel(product.category.name)}</Chip>
         {lowStock ? <Chip>Only {product.stock} left</Chip> : null}
         {product.images.length > 0 ? (
           <button

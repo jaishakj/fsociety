@@ -9,6 +9,7 @@ import { MouseSpotlight } from "@/components/interactions/MouseSpotlight";
 import { ExpandingButton } from "@/components/shared/ExpandingButton";
 import { HeartActionIcon } from "@/components/shared/MorphIcons";
 import { useMouseSpotlight } from "@/hooks/useMouseSpotlight";
+import { formatCategoryLabel } from "@/lib/categoryLabels";
 import { formatINR } from "@/lib/pricing";
 import { useCartStore } from "@/stores/cartStore";
 import { useWishlistStore } from "@/stores/wishlistStore";
@@ -114,7 +115,7 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
       <div className="mt-3 flex min-w-0 flex-1 flex-col justify-between gap-2 sm:mt-4">
         <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-steel)]">
-          {product.category.name}
+          {formatCategoryLabel(product.category.name)}
         </span>
         <div className="flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
           <h3 className="line-clamp-2 min-w-0 text-sm text-[var(--color-paper)]">{product.name}</h3>
