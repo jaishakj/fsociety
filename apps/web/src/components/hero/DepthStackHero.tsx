@@ -148,7 +148,7 @@ export function DepthStackHero({
                 alt={imageAlt ?? title}
                 width={640}
                 height={853}
-                fetchPriority="high"
+                {...({ fetchpriority: "high" } as Record<string, string>)}
                 loading="eager"
                 decoding="async"
                 className="max-h-full w-full select-none object-contain object-center drop-shadow-[0_20px_32px_rgba(0,0,0,0.6)] transition-transform duration-300 hover:scale-[1.02]"

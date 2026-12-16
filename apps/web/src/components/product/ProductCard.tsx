@@ -92,7 +92,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
               width={600}
               height={800}
               loading={priority ? "eager" : "lazy"}
-              fetchPriority={priority ? "high" : "auto"}
+              {...(priority ? ({ fetchpriority: "high" } as Record<string, string>) : {})}
               decoding="async"
               className="product-card-image h-full w-full object-cover"
             />
