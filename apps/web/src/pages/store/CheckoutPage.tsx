@@ -16,6 +16,7 @@ import { getShippingProfile, type ShippingProfile } from "@/auth/shippingProfile
 import { AnimatedNumber } from "@/components/feedback/AnimatedNumber";
 import { PaymentBadges } from "@/components/shared/PaymentBadges";
 import { Button } from "@/components/ui/Button";
+import { extractApiErrorMessage } from "@/lib/apiError";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import {
   cacheConfirmedOrder,
@@ -322,9 +323,12 @@ export default function CheckoutPage() {
           setIsSubmitting(true);
           const verifiedOrder = await verifyPaymentApi(order.id, response);
           finishConfirmedOrder(verifiedOrder);
-        } catch {
+        } catch (err: unknown) {
           setSubmitError(
-            "Payment verification failed. If money was debited, contact support with your Order ID.",
+            extractApiErrorMessage(
+              err,
+              "Payment verification failed. If money was debited, contact support with your Order ID.",
+            ),
           );
           setIsSubmitting(false);
         }
@@ -446,13 +450,12 @@ export default function CheckoutPage() {
 
       await openRazorpayGateway(response.order, response.razorpay);
     } catch (err: unknown) {
-      const apiDetail =
-        (err as { response?: { data?: { detail?: unknown } } })?.response?.data?.detail;
-      const message =
-        typeof apiDetail === "string"
-          ? apiDetail
-          : "Could not place order right now. Your bag and form details are preserved.";
-      setSubmitError(message);
+      setSubmitError(
+        extractApiErrorMessage(
+          err,
+          "Could not place order right now. Your bag and form details are preserved.",
+        ),
+      );
       setIsSubmitting(false);
     }
   };
@@ -479,10 +482,15 @@ export default function CheckoutPage() {
           : "Payment cancelled. Your bag is intact — you can retry anytime.",
       );
       idempotencyKeyRef.current = makeIdempotencyKey();
-    } catch {
+    } catch (err: unknown) {
       setPendingGatewayOrder(null);
       setIsSubmitting(false);
-      setSubmitError("Payment could not be completed. Your bag remains saved.");
+      setSubmitError(
+        extractApiErrorMessage(
+          err,
+          "Payment could not be completed. Your bag remains saved.",
+        ),
+      );
     } finally {
       setSimulatingPayment(false);
     }
