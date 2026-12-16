@@ -208,6 +208,38 @@ export default function HomePage() {
         </AnimatePresence>
       </section>
 
+      <section className="relative z-10 mt-20 rounded-3xl border border-white/10 bg-[var(--color-panel)] p-7 sm:p-10">
+        <div className="grid gap-8 md:grid-cols-[1.2fr_1fr] md:items-center">
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-signal)]">
+              Built in Chennai
+            </p>
+            <h2 className="mt-3 font-display text-3xl text-[var(--color-paper)] sm:text-4xl">
+              Statement silhouettes, transparent from cart to doorstep.
+            </h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--color-steel)]">
+              Every order dispatches from Chennai with pincode-level delivery estimates, interactive body-anatomy sizing, free shipping over ₹1,999, and optional Cash on Delivery—backed by real customer support.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3 md:justify-end">
+            <Link
+              to="/about"
+              data-cursor
+              className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 px-5 text-xs font-medium text-[var(--color-paper)] transition-colors hover:bg-white/5"
+            >
+              Our story <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
+            <Link
+              to="/contact"
+              data-cursor
+              className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--color-signal)]/40 bg-[var(--color-signal)]/10 px-5 text-xs font-medium text-[var(--color-signal)] transition-colors hover:bg-[var(--color-signal)]/20"
+            >
+              Contact support
+            </Link>
+          </div>
+        </div>
+      </section>
+
       <section className="relative z-10 mt-20 flex flex-col items-start justify-between gap-6 border-t border-white/10 pt-8 sm:flex-row sm:items-end">
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--color-steel)]">FSOCIETY / New collection</p>
