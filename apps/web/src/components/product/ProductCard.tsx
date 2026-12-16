@@ -17,15 +17,15 @@ import { useWishlistStore } from "@/stores/wishlistStore";
 import type { Product } from "@/types/product";
 
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
-  const cardRef = useRef<HTMLAnchorElement>(null) as MutableRefObject<HTMLAnchorElement | null>;
+  const cardRef = useRef<HTMLElement>(null) as MutableRefObject<HTMLElement | null>;
   const isWishlisted = useWishlistStore((state) => state.has(product.id));
   const toggleWishlist = useWishlistStore((state) => state.toggle);
   const addItem = useCartStore((state) => state.addItem);
   const { burst } = useParticleBurst();
-  const spotlight = useMouseSpotlight<HTMLAnchorElement>();
+  const spotlight = useMouseSpotlight<HTMLElement>();
   const [quickAdded, setQuickAdded] = useState(false);
 
-  function onMove(e: MouseEvent<HTMLAnchorElement>) {
+  function onMove(e: MouseEvent<HTMLElement>) {
     const el = cardRef.current;
     if (!el || window.matchMedia("(hover: none), (pointer: coarse)").matches) return;
     const rect = el.getBoundingClientRect();
@@ -62,16 +62,14 @@ export function ProductCard({ product, priority = false }: { product: Product; p
   }
 
   const image = product.images[0]?.url;
+  const productPath = `/product/${toCleanSlug(product.slug || product.name)}`;
 
   return (
-    <Link
+    <article
       ref={(node) => {
         cardRef.current = node;
         spotlight.ref.current = node;
       }}
-      to={`/product/${toCleanSlug(product.slug || product.name)}`}
-      state={{ productPreview: product }}
-      data-cursor
       onMouseMove={onMove}
       onMouseLeave={onLeave}
       onPointerMove={spotlight.handlers.onPointerMove}
@@ -80,20 +78,28 @@ export function ProductCard({ product, priority = false }: { product: Product; p
       style={{ perspective: "800px" }}
     >
       <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-black/40">
-        {image ? (
-          <img
-            src={image}
-            alt={product.images[0]?.alt || product.name}
-            width={600}
-            height={800}
-            loading={priority ? "eager" : "lazy"}
-            fetchPriority={priority ? "high" : "auto"}
-            decoding="async"
-            className="product-card-image h-full w-full object-cover"
-          />
-        ) : null}
+        <Link
+          to={productPath}
+          state={{ productPreview: product }}
+          data-cursor
+          aria-label={`View ${product.name}`}
+          className="block h-full w-full"
+        >
+          {image ? (
+            <img
+              src={image}
+              alt={product.images[0]?.alt || product.name}
+              width={600}
+              height={800}
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "auto"}
+              decoding="async"
+              className="product-card-image h-full w-full object-cover"
+            />
+          ) : null}
+        </Link>
         {product.stock <= 0 ? (
-          <span className="absolute bottom-2 left-2 rounded-full border border-white/15 bg-[var(--color-void)]/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--color-steel)] backdrop-blur">
+          <span className="pointer-events-none absolute bottom-2 left-2 rounded-full border border-white/15 bg-[var(--color-void)]/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--color-steel)] backdrop-blur">
             Out of stock
           </span>
         ) : (
@@ -116,7 +122,12 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           className="absolute right-2 top-2 z-10 min-w-12 justify-center border border-white/15 bg-[var(--color-panel)] px-3 hover:bg-[var(--color-void)]"
         />
       </div>
-      <div className="mt-3 flex min-w-0 flex-1 flex-col justify-between gap-2 sm:mt-4">
+      <Link
+        to={productPath}
+        state={{ productPreview: product }}
+        data-cursor
+        className="mt-3 flex min-w-0 flex-1 flex-col justify-between gap-2 rounded-xl sm:mt-4"
+      >
         <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-steel)]">
           {formatCategoryLabel(product.category.name)}
         </span>
@@ -126,8 +137,8 @@ export function ProductCard({ product, priority = false }: { product: Product; p
             {formatINR(product.price)}
           </span>
         </div>
-      </div>
+      </Link>
       <MouseSpotlight className="rounded-3xl" />
-    </Link>
+    </article>
   );
 }

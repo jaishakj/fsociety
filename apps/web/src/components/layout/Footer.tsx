@@ -25,8 +25,8 @@ export function Footer() {
         </div>
 
         <div>
-          <span className="text-xs font-medium text-[var(--color-paper)]">Shop</span>
-          <ul className="mt-4 space-y-2 text-xs">
+          <span className="text-xs font-medium text-[var(--color-paper)] sm:text-sm">Shop</span>
+          <ul className="mt-4 space-y-2.5 text-xs sm:text-sm">
             <li>
               <Link to="/shop" data-cursor className="hover:text-[var(--color-paper)]">
                 All products
@@ -41,8 +41,8 @@ export function Footer() {
         </div>
 
         <div>
-          <span className="text-xs font-medium text-[var(--color-paper)]">Explore</span>
-          <ul className="mt-4 space-y-2 text-xs">
+          <span className="text-xs font-medium text-[var(--color-paper)] sm:text-sm">Explore</span>
+          <ul className="mt-4 space-y-2.5 text-xs sm:text-sm">
             <li>
               <Link to="/" data-cursor className="hover:text-[var(--color-paper)]">
                 Home
@@ -77,8 +77,8 @@ export function Footer() {
         </div>
 
         <div>
-          <span className="text-xs font-medium text-[var(--color-paper)]">Contact</span>
-          <ul className="mt-4 space-y-2 text-xs">
+          <span className="text-xs font-medium text-[var(--color-paper)] sm:text-sm">Contact</span>
+          <ul className="mt-4 space-y-2.5 text-xs sm:text-sm">
             <li>
               <a
                 href={`mailto:${storeMeta.contactEmail}`}
@@ -107,13 +107,13 @@ export function Footer() {
                 WhatsApp support ↗
               </a>
             </li>
-            <li className="pt-1 text-[11px]">13.08&deg;N 80.27&deg;E &mdash; Chennai, IN</li>
+            <li className="pt-1 text-xs">13.08&deg;N 80.27&deg;E &mdash; Chennai, IN</li>
           </ul>
         </div>
 
         <div>
-          <span className="text-xs font-medium text-[var(--color-paper)]">Legal &amp; Care</span>
-          <ul className="mt-4 space-y-2 text-xs">
+          <span className="text-xs font-medium text-[var(--color-paper)] sm:text-sm">Legal &amp; Care</span>
+          <ul className="mt-4 space-y-2.5 text-xs sm:text-sm">
             <li>
               <Link to="/shipping" data-cursor className="hover:text-[var(--color-paper)]">
                 Shipping &amp; Returns
