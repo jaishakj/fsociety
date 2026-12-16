@@ -1,11 +1,15 @@
-import type { Category, ProductFilters } from "@/types/product";
-import { OriginDropdown } from "@/components/ui/origin-dropdown";
+import { X } from "lucide-react";
+
 import { AnimatedTabList } from "@/components/interactions/AnimatedTabs";
 import { ElasticScrollArea } from "@/components/interactions/ElasticScrollArea";
+import { OriginDropdown } from "@/components/ui/origin-dropdown";
+import { DRESS_SIZES } from "@/lib/productSizing";
+import type { Category, ProductFilters } from "@/types/product";
 
 export interface ExtendedShopFilters extends ProductFilters {
   inStockOnly?: boolean;
   color?: string;
+  size?: string;
 }
 
 const COLOR_CHIPS = ["Black", "Red", "Green", "Blue", "Pink"] as const;
@@ -29,14 +33,60 @@ export function FilterRail({ categories, filters, onChange }: FilterRailProps) {
     ...categories.map((category) => ({ id: category.slug, label: category.name })),
   ];
 
-  const hasActiveRefinements = Boolean(
-    filters.min_price ||
-      filters.max_price ||
-      filters.inStockOnly ||
-      filters.color ||
-      filters.q ||
-      filters.category,
-  );
+  const activeCategoryName =
+    categories.find((c) => c.slug === filters.category)?.name ?? filters.category;
+
+  const activeChips: Array<{ id: string; label: string; onClear: () => void }> = [];
+  if (filters.category) {
+    activeChips.push({
+      id: "category",
+      label: `Category: ${activeCategoryName}`,
+      onClear: () => onChange({ ...filters, category: undefined, page: 1 }),
+    });
+  }
+  if (filters.size) {
+    activeChips.push({
+      id: "size",
+      label: `Size: ${filters.size}`,
+      onClear: () => onChange({ ...filters, size: undefined, page: 1 }),
+    });
+  }
+  if (filters.color) {
+    activeChips.push({
+      id: "color",
+      label: `Colour: ${filters.color}`,
+      onClear: () => onChange({ ...filters, color: undefined, page: 1 }),
+    });
+  }
+  if (filters.min_price != null || filters.max_price != null) {
+    const rangeLabel =
+      filters.min_price != null && filters.max_price != null
+        ? `₹${filters.min_price}–₹${filters.max_price}`
+        : filters.min_price != null
+          ? `From ₹${filters.min_price}`
+          : `Under ₹${filters.max_price}`;
+    activeChips.push({
+      id: "price",
+      label: rangeLabel,
+      onClear: () => onChange({ ...filters, min_price: undefined, max_price: undefined, page: 1 }),
+    });
+  }
+  if (filters.inStockOnly) {
+    activeChips.push({
+      id: "stock",
+      label: "In stock only",
+      onClear: () => onChange({ ...filters, inStockOnly: false, page: 1 }),
+    });
+  }
+  if (filters.q) {
+    activeChips.push({
+      id: "q",
+      label: `Search: "${filters.q}"`,
+      onClear: () => onChange({ ...filters, q: undefined, page: 1 }),
+    });
+  }
+
+  const hasActiveRefinements = activeChips.length > 0;
 
   return (
     <aside
@@ -76,7 +126,7 @@ export function FilterRail({ categories, filters, onChange }: FilterRailProps) {
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
-        <span className="mr-1">Price range</span>
+        <span className="mr-1 text-xs">Price</span>
         <input
           aria-label="Minimum price"
           type="number"
@@ -91,7 +141,7 @@ export function FilterRail({ categories, filters, onChange }: FilterRailProps) {
               page: 1,
             })
           }
-          className="min-h-11 w-24 rounded-xl border border-white/10 bg-[var(--color-void)] px-3 text-[var(--color-paper)] placeholder:text-[var(--color-steel)]"
+          className="min-h-10 w-24 rounded-xl border border-white/10 bg-[var(--color-void)] px-3 text-xs text-[var(--color-paper)] placeholder:text-[var(--color-steel)]"
         />
         <span>&ndash;</span>
         <input
@@ -108,7 +158,7 @@ export function FilterRail({ categories, filters, onChange }: FilterRailProps) {
               page: 1,
             })
           }
-          className="min-h-11 w-24 rounded-xl border border-white/10 bg-[var(--color-void)] px-3 text-[var(--color-paper)] placeholder:text-[var(--color-steel)]"
+          className="min-h-10 w-24 rounded-xl border border-white/10 bg-[var(--color-void)] px-3 text-xs text-[var(--color-paper)] placeholder:text-[var(--color-steel)]"
         />
 
         <button
@@ -116,7 +166,7 @@ export function FilterRail({ categories, filters, onChange }: FilterRailProps) {
           data-cursor
           aria-pressed={Boolean(filters.inStockOnly)}
           onClick={() => onChange({ ...filters, inStockOnly: !filters.inStockOnly, page: 1 })}
-          className={`min-h-11 rounded-full border px-3.5 text-xs transition-colors ${
+          className={`min-h-10 rounded-full border px-3.5 text-xs transition-colors ${
             filters.inStockOnly
               ? "border-[var(--color-signal)] bg-[var(--color-signal)]/10 text-[var(--color-signal)]"
               : "border-white/10 text-[var(--color-steel)] hover:bg-white/5"
@@ -125,7 +175,7 @@ export function FilterRail({ categories, filters, onChange }: FilterRailProps) {
           In stock only
         </button>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by colour">
           {COLOR_CHIPS.map((color) => {
             const active = filters.color?.toLowerCase() === color.toLowerCase();
             return (
@@ -148,6 +198,33 @@ export function FilterRail({ categories, filters, onChange }: FilterRailProps) {
             );
           })}
         </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
+        <span className="mr-1 text-xs">Size</span>
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by size">
+          {DRESS_SIZES.map((size) => {
+            const active = filters.size?.toUpperCase() === size;
+            return (
+              <button
+                key={size}
+                type="button"
+                data-cursor
+                aria-pressed={active}
+                onClick={() =>
+                  onChange({ ...filters, size: active ? undefined : size, page: 1 })
+                }
+                className={`min-h-9 min-w-10 rounded-full border px-2.5 font-mono text-xs transition-colors ${
+                  active
+                    ? "border-[var(--color-signal)] bg-[var(--color-signal)]/10 text-[var(--color-signal)]"
+                    : "border-white/10 text-[var(--color-steel)] hover:bg-white/5"
+                }`}
+              >
+                {size}
+              </button>
+            );
+          })}
+        </div>
 
         {hasActiveRefinements ? (
           <button
@@ -159,12 +236,30 @@ export function FilterRail({ categories, filters, onChange }: FilterRailProps) {
                 sort: filters.sort ?? "newest",
               })
             }
-            className="ml-auto min-h-11 rounded-full px-3 text-xs text-[var(--color-signal)] hover:bg-white/5"
+            className="ml-auto inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[var(--color-signal)]/40 bg-[var(--color-signal)]/10 px-3.5 text-xs font-medium text-[var(--color-signal)] transition-colors hover:bg-[var(--color-signal)]/20"
           >
-            Clear all
+            <X size={12} aria-hidden="true" />
+            <span>Clear all filters</span>
           </button>
         ) : null}
       </div>
+
+      {activeChips.length > 0 ? (
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3" aria-label="Active filters">
+          {activeChips.map((chip) => (
+            <button
+              key={chip.id}
+              type="button"
+              data-cursor
+              onClick={chip.onClear}
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-white/15 bg-[var(--color-void)] px-3 text-xs text-[var(--color-paper)] transition-colors hover:border-[var(--color-signal)]"
+            >
+              <span>{chip.label}</span>
+              <X size={11} className="text-[var(--color-steel)]" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      ) : null}
     </aside>
   );
 }

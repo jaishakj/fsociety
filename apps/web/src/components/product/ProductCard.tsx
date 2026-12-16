@@ -1,14 +1,16 @@
 import gsap from "gsap";
+import { ShoppingBag } from "lucide-react";
 import type { MouseEvent } from "react";
-import { useRef, type MutableRefObject } from "react";
+import { useRef, useState, type MutableRefObject } from "react";
 import { Link } from "react-router-dom";
 
-import { MouseSpotlight } from "@/components/interactions/MouseSpotlight";
 import { useParticleBurst } from "@/components/feedback/ParticleBurst";
+import { MouseSpotlight } from "@/components/interactions/MouseSpotlight";
 import { ExpandingButton } from "@/components/shared/ExpandingButton";
 import { HeartActionIcon } from "@/components/shared/MorphIcons";
 import { useMouseSpotlight } from "@/hooks/useMouseSpotlight";
 import { formatINR } from "@/lib/pricing";
+import { useCartStore } from "@/stores/cartStore";
 import { useWishlistStore } from "@/stores/wishlistStore";
 import type { Product } from "@/types/product";
 
@@ -16,8 +18,10 @@ export function ProductCard({ product }: { product: Product }) {
   const cardRef = useRef<HTMLAnchorElement>(null) as MutableRefObject<HTMLAnchorElement | null>;
   const isWishlisted = useWishlistStore((state) => state.has(product.id));
   const toggleWishlist = useWishlistStore((state) => state.toggle);
+  const addItem = useCartStore((state) => state.addItem);
   const { burst } = useParticleBurst();
   const spotlight = useMouseSpotlight<HTMLAnchorElement>();
+  const [quickAdded, setQuickAdded] = useState(false);
 
   function onMove(e: MouseEvent<HTMLAnchorElement>) {
     const el = cardRef.current;
@@ -43,6 +47,18 @@ export function ProductCard({ product }: { product: Product }) {
     toggleWishlist(product);
   }
 
+  function onQuickAdd(e: MouseEvent<HTMLButtonElement>) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (product.stock <= 0) return;
+    const addedDirectly = addItem(product, 1);
+    if (addedDirectly) {
+      burst({ x: e.clientX, y: e.clientY, count: 8 });
+      setQuickAdded(true);
+      window.setTimeout(() => setQuickAdded(false), 1500);
+    }
+  }
+
   const image = product.images[0]?.url;
 
   return (
@@ -57,7 +73,7 @@ export function ProductCard({ product }: { product: Product }) {
       onMouseLeave={onLeave}
       onPointerMove={spotlight.handlers.onPointerMove}
       onPointerLeave={spotlight.handlers.onPointerLeave}
-      className="product-card group relative block min-w-0 rounded-3xl border border-white/10 bg-[var(--color-panel)] p-3 sm:p-4"
+      className="product-card group relative flex min-w-0 flex-col rounded-3xl border border-white/10 bg-[var(--color-panel)] p-3 sm:p-4"
       style={{ perspective: "800px" }}
     >
       <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-black/40">
@@ -76,7 +92,18 @@ export function ProductCard({ product }: { product: Product }) {
           <span className="absolute bottom-2 left-2 rounded-full border border-white/15 bg-[var(--color-void)]/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--color-steel)] backdrop-blur">
             Out of stock
           </span>
-        ) : null}
+        ) : (
+          <button
+            type="button"
+            data-cursor
+            onClick={onQuickAdd}
+            aria-label={`Quick add ${product.name}`}
+            className="absolute bottom-2 right-2 z-10 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 bg-[var(--color-void)]/85 px-3 font-mono text-[11px] text-[var(--color-paper)] backdrop-blur transition-colors hover:border-[var(--color-signal)] hover:text-[var(--color-signal)]"
+          >
+            <ShoppingBag size={12} aria-hidden="true" />
+            <span>{quickAdded ? "Added" : "Quick add"}</span>
+          </button>
+        )}
         <ExpandingButton
           onClick={onWishlistClick}
           icon={<HeartActionIcon active={isWishlisted} />}
@@ -85,11 +112,16 @@ export function ProductCard({ product }: { product: Product }) {
           className="absolute right-2 top-2 z-10 min-w-12 justify-center border border-white/15 bg-[var(--color-panel)] px-3 hover:bg-[var(--color-void)]"
         />
       </div>
-      <div className="mt-3 flex min-w-0 flex-col items-start gap-2 sm:mt-4 sm:flex-row sm:items-center sm:justify-between">
-        <h3 className="line-clamp-2 min-w-0 text-sm text-[var(--color-paper)]">{product.name}</h3>
-        <span className="font-mono max-w-full rounded-full bg-black/30 px-2 py-1 text-xs text-[var(--color-signal)]">
-          {formatINR(product.price)}
+      <div className="mt-3 flex min-w-0 flex-1 flex-col justify-between gap-2 sm:mt-4">
+        <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-steel)]">
+          {product.category.name}
         </span>
+        <div className="flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <h3 className="line-clamp-2 min-w-0 text-sm text-[var(--color-paper)]">{product.name}</h3>
+          <span className="font-mono shrink-0 rounded-full bg-black/30 px-2 py-1 text-xs text-[var(--color-signal)]">
+            {formatINR(product.price)}
+          </span>
+        </div>
       </div>
       <MouseSpotlight className="rounded-3xl" />
     </Link>

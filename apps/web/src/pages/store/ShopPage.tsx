@@ -24,6 +24,7 @@ function parseUrlFilters(params: URLSearchParams): ExtendedShopFilters {
   const minRaw = params.get("min_price");
   const maxRaw = params.get("max_price");
   const pageRaw = Number(params.get("page") ?? "1");
+  const sizeRaw = params.get("size")?.trim().toUpperCase();
 
   return {
     page: Number.isFinite(pageRaw) && pageRaw >= 1 ? Math.floor(pageRaw) : 1,
@@ -34,6 +35,7 @@ function parseUrlFilters(params: URLSearchParams): ExtendedShopFilters {
     max_price: maxRaw && Number.isFinite(Number(maxRaw)) ? Number(maxRaw) : undefined,
     inStockOnly: params.get("in_stock") === "1",
     color: params.get("color") ?? undefined,
+    size: sizeRaw || undefined,
   };
 }
 
@@ -59,11 +61,12 @@ export default function ShopPage() {
     if (next.sort && next.sort !== "newest") params.set("sort", next.sort);
     if (next.inStockOnly) params.set("in_stock", "1");
     if (next.color) params.set("color", next.color);
+    if (next.size) params.set("size", next.size);
     if (next.page && next.page > 1) params.set("page", String(next.page));
     setSearchParams(params, { replace: true });
   };
 
-  const hasClientFilter = Boolean(filters.inStockOnly || filters.color);
+  const hasClientFilter = Boolean(filters.inStockOnly || filters.color || filters.size);
   const queryFilters: ProductFilters = {
     page: hasClientFilter ? 1 : filters.page,
     page_size: hasClientFilter ? 100 : 20,
@@ -85,9 +88,10 @@ export default function ShopPage() {
       matchesProductAttributes(item, {
         inStockOnly: filters.inStockOnly,
         color: filters.color,
+        size: filters.size,
       }),
     );
-  }, [filters.color, filters.inStockOnly, hasClientFilter, products?.items]);
+  }, [filters.color, filters.inStockOnly, filters.size, hasClientFilter, products?.items]);
 
   const totalCount = hasClientFilter ? visibleItems.length : (products?.total ?? 0);
   const page = filters.page ?? 1;
@@ -104,7 +108,7 @@ export default function ShopPage() {
           <p className="mt-2 text-sm text-[var(--color-steel)]">
             {products ? (
               <>
-                <AnimatedNumber value={totalCount} /> results found
+                <AnimatedNumber value={totalCount} /> {totalCount === 1 ? "result" : "results"} found
                 {filters.q ? ` for "${filters.q}"` : ""}
               </>
             ) : isError ? (

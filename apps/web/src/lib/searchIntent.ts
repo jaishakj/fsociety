@@ -1,4 +1,5 @@
-import type { Category, Product, ProductFilters } from "@/types/product";
+import { productSizesForCategory, type ProductSize } from "./productSizing.ts";
+import type { Category, Product, ProductFilters } from "../types/product.ts";
 
 export interface ParsedSearchIntent {
   cleanQuery: string;
@@ -157,9 +158,19 @@ export function intentToShopFilters(intent: ParsedSearchIntent): ProductFilters 
 
 export function matchesProductAttributes(
   product: Product,
-  options: { inStockOnly?: boolean; color?: string; intent?: ParsedSearchIntent },
+  options: { inStockOnly?: boolean; color?: string; size?: string; intent?: ParsedSearchIntent },
 ): boolean {
   if (options.inStockOnly && product.stock <= 0) return false;
+  if (options.size) {
+    if (product.stock <= 0) return false;
+    const availableSizes = productSizesForCategory(
+      product.category.slug,
+      product.category.name,
+      product.name,
+    );
+    const normalizedSize = options.size.trim().toUpperCase() as ProductSize;
+    if (!availableSizes.includes(normalizedSize)) return false;
+  }
   const hay = `${product.name} ${product.description ?? ""} ${product.category.name}`.toLowerCase();
 
   if (options.color) {

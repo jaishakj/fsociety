@@ -226,6 +226,7 @@ export const OriginDropdown: React.FC<OriginDropdownProps> = ({
               scale: shouldReduceMotion ? 1 : 0.97,
               x: shouldReduceMotion ? 0 : offsetT.x * 0.4,
               y: shouldReduceMotion ? 0 : offsetT.y * 0.4,
+              transition: { duration: 0.08 },
             }}
             transition={shouldReduceMotion ? { duration: 0 } : dropdownTransition}
             onKeyDown={handleMenuKeyDown}
@@ -250,8 +251,8 @@ export const OriginDropdown: React.FC<OriginDropdownProps> = ({
                       disabled={item.disabled}
                       onClick={() => {
                         if (item.disabled) return;
-                        item.onSelect?.();
                         closeAndFocusTrigger();
+                        item.onSelect?.();
                       }}
                       className={cn(
                         'flex min-h-11 w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm transition-colors focus-visible:bg-white/5 focus-visible:outline-none',
