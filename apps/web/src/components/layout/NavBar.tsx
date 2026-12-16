@@ -15,6 +15,7 @@ import { storeMeta } from "@/config/storeMeta";
 const NAV_LINKS = [
   { to: "/", label: "Home" },
   { to: "/shop", label: "Shop" },
+  { to: "/reality", label: "Reality" },
   { to: "/shop?category=dress", label: "Dresses" },
   { to: "/shop?category=saree", label: "Sarees" },
   { to: "/shop?category=tops", label: "Tops" },
@@ -63,7 +64,7 @@ export function NavBar() {
           FSOCIETY
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden gap-4 text-sm text-[var(--color-steel)] lg:flex lg:gap-5">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-2.5 text-xs text-[var(--color-steel)] lg:flex xl:gap-5 xl:text-sm">
           {NAV_LINKS.filter((link) => link.label !== "Wishlist").map((link) => {
             const active = isNavLinkActive(link.to, location.pathname, location.search);
             return (
