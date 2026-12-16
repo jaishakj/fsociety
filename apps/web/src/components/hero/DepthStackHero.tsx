@@ -88,7 +88,9 @@ export function DepthStackHero({
     };
   }, []);
 
-  const isMascotHero = imageUrl === "/hero-model.png" || imageUrl === "/reality-hero.jpg";
+  const isHeroMascot = imageUrl === "/hero-model.png";
+  const isRealityMascot = imageUrl === "/reality-hero.jpg";
+  const isMascotHero = isHeroMascot || isRealityMascot;
 
   return (
     <section
@@ -137,9 +139,11 @@ export function DepthStackHero({
         <div
           ref={imageRef}
           className={
-            isMascotHero
-              ? "relative z-10 mx-auto mt-10 flex w-full max-w-[18rem] items-end justify-center sm:mt-12 sm:max-w-sm lg:absolute lg:bottom-3 lg:right-10 lg:top-8 lg:mx-0 lg:mt-0 lg:w-[265px] xl:right-16 xl:w-[290px]"
-              : "relative z-10 mx-auto mt-5 flex w-full max-w-[18rem] items-end justify-center sm:mt-7 sm:max-w-sm lg:absolute lg:bottom-4 lg:right-10 lg:top-4 lg:mx-0 lg:mt-0 lg:w-auto lg:max-w-[340px] xl:right-14"
+            isRealityMascot
+              ? "relative z-10 mx-auto mt-12 flex w-full max-w-[14rem] items-end justify-center sm:mt-12 sm:max-w-[15rem] lg:absolute lg:bottom-3 lg:right-12 lg:top-10 lg:mx-0 lg:mt-0 lg:w-[195px] xl:right-16 xl:w-[215px]"
+              : isHeroMascot
+                ? "relative z-10 mx-auto mt-10 flex w-full max-w-[18rem] items-end justify-center sm:mt-12 sm:max-w-sm lg:absolute lg:bottom-3 lg:right-10 lg:top-8 lg:mx-0 lg:mt-0 lg:w-[265px] xl:right-16 xl:w-[290px]"
+                : "relative z-10 mx-auto mt-5 flex w-full max-w-[18rem] items-end justify-center sm:mt-7 sm:max-w-sm lg:absolute lg:bottom-4 lg:right-10 lg:top-4 lg:mx-0 lg:mt-0 lg:w-auto lg:max-w-[340px] xl:right-14"
           }
           style={{ transformStyle: "preserve-3d" }}
         >

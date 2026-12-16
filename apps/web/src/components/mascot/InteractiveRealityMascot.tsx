@@ -1,10 +1,27 @@
-import { useEffect, useRef, useState, useCallback } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-// Web Audio API tactile sound synthesizer for Reality Cyber Mascot
+import { type MascotReactionMode } from "@/components/mascot/mascotPhysics";
+import {
+  createGlowSprite,
+  preloadImageAsset,
+  useMascotCanvas,
+  type SharedMascotRig,
+} from "@/components/mascot/useMascotCanvas";
+
+let sharedRealityAudioCtx: AudioContext | null = null;
+
 function playRealitySound(type: "pop" | "surprise" | "chime" | "dizzy") {
   try {
-    const ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+    const AudioCtor =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtor) return;
+    if (!sharedRealityAudioCtx) sharedRealityAudioCtx = new AudioCtor();
+    if (sharedRealityAudioCtx.state === "suspended") {
+      void sharedRealityAudioCtx.resume();
+    }
+    const ctx = sharedRealityAudioCtx;
     const now = ctx.currentTime;
 
     if (type === "pop") {
@@ -13,7 +30,7 @@ function playRealitySound(type: "pop" | "surprise" | "chime" | "dizzy") {
       osc.type = "sine";
       osc.frequency.setValueAtTime(360, now);
       osc.frequency.exponentialRampToValueAtTime(820, now + 0.08);
-      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.setValueAtTime(0.14, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -25,7 +42,7 @@ function playRealitySound(type: "pop" | "surprise" | "chime" | "dizzy") {
       osc.type = "triangle";
       osc.frequency.setValueAtTime(460, now);
       osc.frequency.exponentialRampToValueAtTime(960, now + 0.14);
-      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.setValueAtTime(0.12, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -37,14 +54,14 @@ function playRealitySound(type: "pop" | "surprise" | "chime" | "dizzy") {
         const gain = ctx.createGain();
         osc.type = "sine";
         osc.frequency.setValueAtTime(freq, now + i * 0.04);
-        gain.gain.setValueAtTime(0.12, now + i * 0.04);
+        gain.gain.setValueAtTime(0.09, now + i * 0.04);
         gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.04 + 0.28);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(now + i * 0.04);
         osc.stop(now + i * 0.04 + 0.28);
       });
-    } else if (type === "dizzy") {
+    } else {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = "sawtooth";
@@ -52,7 +69,7 @@ function playRealitySound(type: "pop" | "surprise" | "chime" | "dizzy") {
       osc.frequency.linearRampToValueAtTime(150, now + 0.15);
       osc.frequency.linearRampToValueAtTime(360, now + 0.3);
       osc.frequency.linearRampToValueAtTime(130, now + 0.45);
-      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.setValueAtTime(0.1, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -70,522 +87,461 @@ interface Particle {
   y: number;
   vx: number;
   vy: number;
-  type: "heart" | "star" | "dizzy" | "gear" | "sparkle";
+  type: "heart" | "star" | "dizzy" | "sparkle";
   scale: number;
 }
-
-type ReactionMode = "normal" | "happy" | "surprised" | "starstruck" | "dizzy";
 
 interface InteractiveRealityMascotProps {
   className?: string;
   title?: string;
 }
 
-export function InteractiveRealityMascot({ className = "", title = "Reality Mascot" }: InteractiveRealityMascotProps) {
+const NATIVE_W = 592;
+const NATIVE_H = 1024;
+
+export function InteractiveRealityMascot({
+  className = "",
+  title = "Reality Mascot",
+}: InteractiveRealityMascotProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // Reaction & UI state
-  const [reaction, setReaction] = useState<ReactionMode>("normal");
+  const [reaction, setReaction] = useState<MascotReactionMode>("normal");
   const [boopCount, setBoopCount] = useState(0);
   const [speechBubble, setSpeechBubble] = useState<string | null>(null);
-
-  // Particles
   const [particles, setParticles] = useState<Particle[]>([]);
+  const [isAssetReady, setIsAssetReady] = useState(false);
+
+  const baseImgRef = useRef<HTMLImageElement | null>(null);
+  const gearImgRef = useRef<HTMLImageElement | null>(null);
+  const gearPhysicsRef = useRef({ rotation: 0, spinVel: 0 });
   const particleIdRef = useRef(0);
-
-  // Animation refs for 60fps/120fps physical simulation
-  const stateRef = useRef({
-    // Mouse coords relative to face
-    targetEyeX: 0,
-    targetEyeY: 0,
-    currentEyeX: 0,
-    currentEyeY: 0,
-
-    // Mouse velocity for hair/cloud puffs inertia
-    lastMouseX: 0,
-    mouseVelocityX: 0,
-
-    // Cloud hair & ear spring physics
-    hairAngle: 0,
-    hairVel: 0,
-
-    // Gear rotation
-    gearRotation: 0,
-    gearTargetRotation: 0,
-    gearSpinVel: 0,
-
-    // Body squash and stretch
-    squashX: 1,
-    squashY: 1,
-    squashVelX: 0,
-    squashVelY: 0,
-
-    // Breathing & idle loop
-    time: 0,
-    isBlinking: false,
-
-    // Reaction mode
-    reaction: "normal" as ReactionMode,
-
-    // Image loaded
-    baseImg: null as HTMLImageElement | null,
-    gearImg: null as HTMLImageElement | null,
-    isLoaded: false,
-  });
-
   const lastClickTimeRef = useRef(0);
   const rapidClickCountRef = useRef(0);
   const reactionTimeoutRef = useRef<number | null>(null);
 
-  // Load master image and gear asset
-  useEffect(() => {
-    let loadedCount = 0;
-    const checkAllLoaded = () => {
-      loadedCount++;
-      if (loadedCount >= 2) {
-        stateRef.current.isLoaded = true;
-      }
-    };
-
-    const base = new Image();
-    base.src = "/reality-mascot-base.png";
-    base.onload = () => {
-      stateRef.current.baseImg = base;
-      checkAllLoaded();
-    };
-    base.onerror = () => {
-      const fallback = new Image();
-      fallback.src = "/reality-hero.jpg";
-      fallback.onload = () => {
-        stateRef.current.baseImg = fallback;
-        checkAllLoaded();
-      };
-    };
-
-    const gear = new Image();
-    gear.src = "/reality-gear.png";
-    gear.onload = () => {
-      stateRef.current.gearImg = gear;
-      checkAllLoaded();
-    };
-    gear.onerror = () => {
-      checkAllLoaded();
+  // Pre-rendered glow/shadow sprites (avoids per-frame shadowBlur on Android GPUs)
+  const sprites = useMemo(() => {
+    if (typeof document === "undefined") return null;
+    return {
+      shadow: createGlowSprite({
+        radius: 120,
+        stops: [
+          [0, "rgba(0, 0, 0, 0.58)"],
+          [0.55, "rgba(0, 0, 0, 0.24)"],
+          [1, "rgba(0, 0, 0, 0)"],
+        ],
+      }),
+      gearShadow: createGlowSprite({
+        radius: 82,
+        stops: [
+          [0, "rgba(0, 0, 0, 0.55)"],
+          [0.65, "rgba(0, 0, 0, 0.18)"],
+          [1, "rgba(0, 0, 0, 0)"],
+        ],
+      }),
+      gearBloom: createGlowSprite({
+        radius: 96,
+        stops: [
+          [0, "rgba(255, 90, 160, 0.72)"],
+          [0.55, "rgba(255, 90, 160, 0.25)"],
+          [1, "rgba(255, 90, 160, 0)"],
+        ],
+      }),
+      pinkGlow: createGlowSprite({
+        radius: 36,
+        stops: [
+          [0, "rgba(255, 95, 165, 0.65)"],
+          [0.55, "rgba(255, 64, 129, 0.2)"],
+          [1, "rgba(255, 64, 129, 0)"],
+        ],
+      }),
+      rimLight: createGlowSprite({
+        radius: 240,
+        stops: [
+          [0, "rgba(255, 95, 165, 0.24)"],
+          [0.55, "rgba(190, 80, 255, 0.08)"],
+          [1, "rgba(190, 80, 255, 0)"],
+        ],
+      }),
     };
   }, []);
 
-  // Sync reaction state to animation ref
   useEffect(() => {
-    stateRef.current.reaction = reaction;
-  }, [reaction]);
-
-  // Periodic natural blinking
-  useEffect(() => {
-    let blinkTimeout: number;
-
-    const scheduleBlink = () => {
-      const interval = Math.random() * 2600 + 2800; // Blink every 2.8 - 5.4s
-      blinkTimeout = window.setTimeout(() => {
-        stateRef.current.isBlinking = true;
-        window.setTimeout(() => {
-          stateRef.current.isBlinking = false;
-          scheduleBlink();
-        }, 120);
-      }, interval);
+    let active = true;
+    void Promise.all([
+      preloadImageAsset("/reality-mascot-base.png", "/reality-hero.jpg"),
+      preloadImageAsset("/reality-gear.png"),
+    ]).then(([baseImg, gearImg]) => {
+      if (!active) return;
+      baseImgRef.current = baseImg;
+      gearImgRef.current = gearImg;
+      setIsAssetReady(Boolean(baseImg));
+    });
+    return () => {
+      active = false;
     };
-
-    scheduleBlink();
-    return () => clearTimeout(blinkTimeout);
   }, []);
 
-  // Periodic realistic cloud hair twitches / wind sways
-  useEffect(() => {
-    let twitchTimeout: number;
-
-    const scheduleTwitch = () => {
-      const interval = Math.random() * 3200 + 3500;
-      twitchTimeout = window.setTimeout(() => {
-        if (stateRef.current.reaction === "normal") {
-          stateRef.current.hairVel += (Math.random() > 0.5 ? 1 : -1) * (Math.random() * 6 + 5);
-        }
-        scheduleTwitch();
-      }, interval);
-    };
-
-    scheduleTwitch();
-    return () => clearTimeout(twitchTimeout);
-  }, []);
-
-  // Pointer move handler (tracks mouse across screen)
-  useEffect(() => {
-    const onPointerMove = (e: MouseEvent) => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-
-      const rect = canvas.getBoundingClientRect();
-      const faceCenterX = rect.left + rect.width * 0.48;
-      const faceCenterY = rect.top + rect.height * 0.45;
-
-      const dx = e.clientX - faceCenterX;
-      const dy = e.clientY - faceCenterY;
-      const dist = Math.hypot(dx, dy) || 1;
-
-      // Max eye socket limits inside pink frames
-      const maxDistX = 11;
-      const maxDistY = 8;
-
-      stateRef.current.targetEyeX = (dx / dist) * Math.min(maxDistX, Math.abs(dx) / 16);
-      stateRef.current.targetEyeY = (dy / dist) * Math.min(maxDistY, Math.abs(dy) / 16);
-
-      // Track mouse velocity for organic hair/cloud spring inertia
-      const vx = e.clientX - stateRef.current.lastMouseX;
-      stateRef.current.lastMouseX = e.clientX;
-      stateRef.current.mouseVelocityX = vx;
-
-      if (Math.abs(vx) > 3) {
-        const hairImpulse = Math.max(-12, Math.min(12, -vx * 0.1));
-        stateRef.current.hairVel += hairImpulse;
-      }
-    };
-
-    window.addEventListener("mousemove", onPointerMove, { passive: true });
-    return () => window.removeEventListener("mousemove", onPointerMove);
-  }, []);
-
-  // Main Canvas Render & Physics Loop
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let animId: number;
-
-    const render = () => {
-      const s = stateRef.current;
-      s.time += 0.02;
-
-      // Setup high-DPI canvas
-      const dpr = window.devicePixelRatio || 1;
-      const nativeW = 592;
-      const nativeH = 1024;
-
-      if (canvas.width !== nativeW * dpr || canvas.height !== nativeH * dpr) {
-        canvas.width = nativeW * dpr;
-        canvas.height = nativeH * dpr;
-      }
+  const drawExpressionLayer = useCallback(
+    (
+      ctx: CanvasRenderingContext2D,
+      cx: number,
+      cy: number,
+      isRight: boolean,
+      mode: MascotReactionMode,
+      alpha: number,
+      rig: SharedMascotRig,
+      gazeX: number,
+      gazeY: number,
+    ) => {
+      if (alpha <= 0.01) return;
+      const socketW = 46;
+      const socketH = 44;
+      const pupilW = 26;
+      const pupilH = 34;
 
       ctx.save();
-      ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, nativeW, nativeH);
+      ctx.translate(cx, cy);
+      ctx.globalAlpha *= alpha;
 
-      // ----------------------------------------------------
-      // 1. PHYSICAL SPRING SIMULATION
-      // ----------------------------------------------------
-      // Hair spring constants
-      const k = 0.07;
-      const d = 0.86;
+      // Clip inside cyber eye socket frame
+      ctx.beginPath();
+      ctx.roundRect(-socketW * 0.5, -socketH * 0.5, socketW, socketH, [13, 13, 20, 20]);
+      ctx.clip();
 
-      const forceHair = -k * s.hairAngle;
-      s.hairVel = (s.hairVel + forceHair) * d;
-      s.hairAngle += s.hairVel;
+      const bgGrad = ctx.createLinearGradient(0, -socketH * 0.5, 0, socketH * 0.5);
+      bgGrad.addColorStop(0, "rgba(8, 7, 12, 0.45)");
+      bgGrad.addColorStop(1, "rgba(25, 20, 28, 0.05)");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(-socketW * 0.5, -socketH * 0.5, socketW, socketH);
 
-      // Gear rotation physics
-      s.gearSpinVel *= 0.94;
-      s.gearRotation += s.gearSpinVel + 0.005; // gentle ambient turn
-
-      // Eye position lerp smoothing
-      s.currentEyeX += (s.targetEyeX - s.currentEyeX) * 0.14;
-      s.currentEyeY += (s.targetEyeY - s.currentEyeY) * 0.14;
-
-      // Squash and stretch spring simulation
-      const targetSquashX = 1;
-      const targetSquashY = 1;
-      const squashK = 0.14;
-      const squashD = 0.82;
-
-      s.squashVelX = (s.squashVelX + -squashK * (s.squashX - targetSquashX)) * squashD;
-      s.squashVelY = (s.squashVelY + -squashK * (s.squashY - targetSquashY)) * squashD;
-      s.squashX += s.squashVelX;
-      s.squashY += s.squashVelY;
-
-      // Organic subtle breathing cycle
-      const breatheY = Math.sin(s.time * 2.2) * 0.01;
-      const breatheX = -breatheY * 0.5;
-
-      const totalScaleX = s.squashX + breatheX;
-      const totalScaleY = s.squashY + breatheY;
-
-      // ----------------------------------------------------
-      // 2. DRAW MASCOT CHARACTER & CONTINUOUS CLOUD HAIR DEFORMATION
-      // ----------------------------------------------------
-      if (s.baseImg && s.isLoaded) {
+      if (mode === "dizzy") {
+        if (sprites) ctx.drawImage(sprites.pinkGlow, -24, -24, 48, 48);
         ctx.save();
-
-        // Transform origin at base of sneakers (X=296, Y=990)
-        const originX = nativeW * 0.5;
-        const originY = 990;
-
-        ctx.translate(originX, originY);
-
-        // Dizzy wobble rotation
-        if (s.reaction === "dizzy") {
-          const wobble = Math.sin(s.time * 12) * 0.14;
-          ctx.rotate(wobble);
+        ctx.rotate(rig.time * 8);
+        ctx.strokeStyle = "#ff4081";
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        for (let a = 0; a < Math.PI * 4; a += 0.18) {
+          const r = 2.0 + a * 2.8;
+          const x = Math.cos(a) * r;
+          const y = Math.sin(a) * r;
+          if (a === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
         }
-
-        ctx.scale(totalScaleX, totalScaleY);
-        ctx.translate(-originX, -originY);
-
-        // A. Draw Body, Head, Hoodie and Contact Shadow (y >= 260)
-        ctx.drawImage(s.baseImg, 0, 260, nativeW, nativeH - 260, 0, 260, nativeW, nativeH - 260);
-
-        // B. Draw Deformed Cloud Hair Puffs (y < 260) using continuous horizontal slice physics!
-        const hairBaseY = 260;
-        const hairTopY = 25;
-        const hairHeight = hairBaseY - hairTopY;
-        const numSlices = 48;
-        const sliceH = hairHeight / numSlices;
-
-        for (let i = 0; i < numSlices; i++) {
-          const sy = hairTopY + i * sliceH;
-          const t = Math.max(0, Math.min(1, (hairBaseY - sy) / hairHeight));
-          const bendFactor = Math.pow(t, 1.5);
-          const hairOffset = s.hairAngle * bendFactor;
-
-          ctx.drawImage(
-            s.baseImg,
-            0,
-            sy,
-            nativeW,
-            sliceH + 0.5,
-            hairOffset,
-            sy,
-            nativeW,
-            sliceH + 0.5
-          );
-        }
-
-        // ----------------------------------------------------
-        // 3. DRAW DYNAMIC PROCEDURAL EYES (Gaze, Depth & Expressions)
-        // ----------------------------------------------------
-        // Center coordinates of the character's eye frames:
-        const leftSocketX = 220.0;
-        const leftSocketY = 447.0;
-        const rightSocketX = 358.0;
-        const rightSocketY = 447.0;
-
-        // Inner eye frame dimensions:
-        const socketW = 46;
-        const socketH = 44;
-
-        // Pupil dimensions:
-        const pupilW = 26;
-        const pupilH = 34;
-        const maxGazeX = 9.0;
-        const maxGazeY = 7.0;
-
-        // Smooth gaze tracking clamped to socket:
-        const gazeX = Math.max(-maxGazeX, Math.min(maxGazeX, s.currentEyeX));
-        const gazeY = Math.max(-maxGazeY, Math.min(maxGazeY, s.currentEyeY));
-
-        const drawEye = (socketCenterX: number, socketCenterY: number, isRight: boolean) => {
-          ctx.save();
-          ctx.translate(socketCenterX, socketCenterY);
-
-          // 1. Clip everything strictly inside the character's pink eye frame socket!
-          // This guarantees that animated pupils, lids, and effects stay naturally seated inside the frame!
-          ctx.beginPath();
-          ctx.roundRect(-socketW * 0.5, -socketH * 0.5, socketW, socketH, [13, 13, 20, 20]);
-          ctx.clip();
-
-          // 2. Soft atmospheric ambient occlusion shadow under the bangs
-          const bgGrad = ctx.createLinearGradient(0, -socketH * 0.5, 0, socketH * 0.5);
-          bgGrad.addColorStop(0, "rgba(8, 7, 12, 0.45)");
-          bgGrad.addColorStop(1, "rgba(25, 20, 28, 0.05)");
-          ctx.fillStyle = bgGrad;
-          ctx.fillRect(-socketW * 0.5, -socketH * 0.5, socketW, socketH);
-
-          // 3. Render Expression / Pupil
-          if (s.reaction === "dizzy") {
-            // Hypnotic rotating cyber spiral
-            ctx.save();
-            ctx.rotate(s.time * 8);
-            ctx.strokeStyle = "#ff4081";
-            ctx.shadowColor = "#00e5ff";
-            ctx.shadowBlur = 12;
-            ctx.lineWidth = 3.5;
-            ctx.lineCap = "round";
-            ctx.beginPath();
-            for (let a = 0; a < Math.PI * 4; a += 0.18) {
-              const r = 2.0 + a * 2.8;
-              const x = Math.cos(a) * r;
-              const y = Math.sin(a) * r;
-              if (a === 0) ctx.moveTo(x, y);
-              else ctx.lineTo(x, y);
-            }
-            ctx.stroke();
-            ctx.restore();
-          } else if (s.reaction === "happy") {
-            // Cute glowing smiling arc (^ ^)
-            ctx.strokeStyle = "#ff77a8";
-            ctx.shadowColor = "#ff4081";
-            ctx.shadowBlur = 14;
-            ctx.lineWidth = 5;
-            ctx.lineCap = "round";
-            ctx.beginPath();
-            ctx.arc(0, 4, 15, Math.PI * 1.15, Math.PI * 1.85);
-            ctx.stroke();
-
-            // Soft pink blush on cheek below socket
-            ctx.fillStyle = "rgba(255, 75, 140, 0.35)";
-            ctx.beginPath();
-            ctx.ellipse(isRight ? 18 : -18, 24, 20, 9, 0, 0, Math.PI * 2);
-            ctx.fill();
-          } else if (s.reaction === "starstruck") {
-            // Glowing golden/neon-pink rotating star
-            ctx.save();
-            ctx.rotate(s.time * 4);
-            ctx.fillStyle = "#ffea00";
-            ctx.shadowColor = "#ff77a8";
-            ctx.shadowBlur = 18;
-            ctx.beginPath();
-            const spikes = 4;
-            const outerR = 21;
-            const innerR = 7;
-            for (let sp = 0; sp < spikes * 2; sp++) {
-              const r = sp % 2 === 0 ? outerR : innerR;
-              const angle = (sp * Math.PI) / spikes;
-              const x = Math.cos(angle) * r;
-              const y = Math.sin(angle) * r;
-              if (sp === 0) ctx.moveTo(x, y);
-              else ctx.lineTo(x, y);
-            }
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
-          } else {
-            // High-fidelity 3D Cyber-Vinyl Gaze Tracking Eye
-            ctx.save();
-            ctx.translate(gazeX, gazeY);
-
-            const isSurprised = s.reaction === "surprised";
-            const scale = isSurprised ? 1.18 : 1.0;
-            ctx.scale(scale, scale);
-
-            // A. Deep obsidian pupil capsule
-            const pupilGrad = ctx.createLinearGradient(0, -pupilH * 0.5, 0, pupilH * 0.5);
-            pupilGrad.addColorStop(0, "#0c0a10");
-            pupilGrad.addColorStop(0.5, "#15101a");
-            pupilGrad.addColorStop(1, "#230e1d");
-            ctx.fillStyle = pupilGrad;
-            ctx.beginPath();
-            ctx.roundRect(-pupilW * 0.5, -pupilH * 0.5, pupilW, pupilH, pupilW * 0.5);
-            ctx.fill();
-
-            // B. Luminescent cyber-pink inner iris ring
-            ctx.strokeStyle = "rgba(255, 95, 160, 0.7)";
-            ctx.lineWidth = 1.8;
-            ctx.shadowColor = "#ff4081";
-            ctx.shadowBlur = 8;
-            ctx.beginPath();
-            ctx.roundRect(-pupilW * 0.5 + 1.2, -pupilH * 0.5 + 1.2, pupilW - 2.4, pupilH - 2.4, (pupilW - 2.4) * 0.5);
-            ctx.stroke();
-            ctx.shadowBlur = 0; // reset shadow
-
-            // C. Deep core aperture dot
-            ctx.fillStyle = "#040306";
-            ctx.beginPath();
-            ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
-            ctx.fill();
-
-            // D. Primary studio specular catchlight (top-right curved capsule)
-            ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
-            ctx.beginPath();
-            ctx.ellipse(pupilW * 0.22, -pupilH * 0.22, 3.8, 6.2, Math.PI * 0.12, 0, Math.PI * 2);
-            ctx.fill();
-
-            // E. Secondary ambient rim reflection (bottom-left)
-            ctx.fillStyle = "rgba(255, 140, 190, 0.45)";
-            ctx.beginPath();
-            ctx.ellipse(-pupilW * 0.22, pupilH * 0.22, 2.2, 4.0, -Math.PI * 0.12, 0, Math.PI * 2);
-            ctx.fill();
-
-            // F. Micro catchlight sparkle
-            ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
-            ctx.beginPath();
-            ctx.arc(-pupilW * 0.15, -pupilH * 0.32, 1.3, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.restore();
-
-            // 4. Organic smooth eyelid blink (drapes down naturally from under bangs)
-            if (s.isBlinking) {
-              ctx.fillStyle = "#18141e";
-              ctx.beginPath();
-              ctx.rect(-socketW * 0.5 - 2, -socketH * 0.5 - 2, socketW + 4, socketH * 0.88);
-              ctx.fill();
-
-              // Stylized eyelid crease line with soft pink accent
-              ctx.strokeStyle = "rgba(255, 120, 170, 0.75)";
-              ctx.lineWidth = 2.5;
-              ctx.lineCap = "round";
-              ctx.beginPath();
-              ctx.moveTo(-socketW * 0.4, socketH * 0.38);
-              ctx.quadraticCurveTo(0, socketH * 0.44, socketW * 0.4, socketH * 0.38);
-              ctx.stroke();
-            }
-          }
-
-          ctx.restore();
-        };
-
-        drawEye(leftSocketX, leftSocketY, false);
-        drawEye(rightSocketX, rightSocketY, true);
-
-        // ----------------------------------------------------
-        // 4. CHEST MECHANICAL GEAR ROTATION & DIRECTIONAL SHADOW
-        // ----------------------------------------------------
-        // True geometric center: (284.5, 622.7)
-        if (s.gearImg) {
-          ctx.save();
-          ctx.translate(284.5, 622.7);
-          ctx.rotate(s.gearRotation);
-
-          // Realistic directional contact drop shadow onto hoodie
-          ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
-          ctx.shadowBlur = 9;
-          ctx.shadowOffsetX = 1;
-          ctx.shadowOffsetY = 4;
-
-          // Reactive cyber bloom on happy/starstruck clicks
-          if (s.reaction === "happy" || s.reaction === "starstruck") {
-            ctx.shadowColor = "rgba(255, 90, 160, 0.95)";
-            ctx.shadowBlur = 28;
-            ctx.shadowOffsetX = 0;
-            ctx.shadowOffsetY = 0;
-          }
-
-          ctx.drawImage(s.gearImg, -70, -70, 140, 140);
-          ctx.restore();
-        }
-
+        ctx.stroke();
         ctx.restore();
+      } else if (mode === "happy") {
+        if (sprites) ctx.drawImage(sprites.pinkGlow, -24, -24, 48, 48);
+        ctx.strokeStyle = "#ff77a8";
+        ctx.lineWidth = 5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(0, 4, 15, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+
+        ctx.fillStyle = "rgba(255, 75, 140, 0.35)";
+        ctx.beginPath();
+        ctx.ellipse(isRight ? 18 : -18, 24, 20, 9, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (mode === "starstruck") {
+        if (sprites) ctx.drawImage(sprites.pinkGlow, -26, -26, 52, 52);
+        ctx.save();
+        ctx.rotate(rig.time * 4);
+        ctx.fillStyle = "#ffea00";
+        ctx.beginPath();
+        const spikes = 4;
+        const outerR = 21;
+        const innerR = 7;
+        for (let sp = 0; sp < spikes * 2; sp++) {
+          const r = sp % 2 === 0 ? outerR : innerR;
+          const angle = (sp * Math.PI) / spikes;
+          const x = Math.cos(angle) * r;
+          const y = Math.sin(angle) * r;
+          if (sp === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      } else {
+        ctx.save();
+        ctx.translate(gazeX, gazeY);
+        const pupilScale = mode === "surprised" ? 1.18 : 1.0;
+        ctx.scale(pupilScale, pupilScale);
+
+        const pupilGrad = ctx.createLinearGradient(0, -pupilH * 0.5, 0, pupilH * 0.5);
+        pupilGrad.addColorStop(0, "#0c0a10");
+        pupilGrad.addColorStop(0.5, "#15101a");
+        pupilGrad.addColorStop(1, "#230e1d");
+        ctx.fillStyle = pupilGrad;
+        ctx.beginPath();
+        ctx.roundRect(-pupilW * 0.5, -pupilH * 0.5, pupilW, pupilH, pupilW * 0.5);
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(255, 95, 160, 0.75)";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(
+          -pupilW * 0.5 + 1.2,
+          -pupilH * 0.5 + 1.2,
+          pupilW - 2.4,
+          pupilH - 2.4,
+          (pupilW - 2.4) * 0.5,
+        );
+        ctx.stroke();
+
+        ctx.fillStyle = "#040306";
+        ctx.beginPath();
+        ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+        ctx.beginPath();
+        ctx.ellipse(pupilW * 0.22, -pupilH * 0.22, 3.8, 6.2, Math.PI * 0.12, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(255, 140, 190, 0.45)";
+        ctx.beginPath();
+        ctx.ellipse(-pupilW * 0.22, pupilH * 0.22, 2.2, 4.0, -Math.PI * 0.12, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.beginPath();
+        ctx.arc(-pupilW * 0.15, -pupilH * 0.32, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Smooth eased eyelid curve dropping down over pupil
+        const blinkClosed = rig.blink.closedAmount;
+        if (blinkClosed > 0.02) {
+          const lidHeight = blinkClosed * socketH * 0.92;
+          const lidBottomY = -socketH * 0.5 + lidHeight;
+          ctx.fillStyle = "#18141e";
+          ctx.fillRect(-socketW * 0.5 - 2, -socketH * 0.5 - 2, socketW + 4, lidHeight + 2);
+
+          ctx.strokeStyle = `rgba(255, 120, 170, ${0.4 + 0.45 * blinkClosed})`;
+          ctx.lineWidth = 2.4;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(-socketW * 0.4, lidBottomY);
+          ctx.quadraticCurveTo(0, lidBottomY + 3.5 * blinkClosed, socketW * 0.4, lidBottomY);
+          ctx.stroke();
+        }
       }
 
       ctx.restore();
-      animId = requestAnimationFrame(render);
-    };
+    },
+    [sprites],
+  );
 
-    animId = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(animId);
-  }, []);
+  const onRenderFrame = useCallback(
+    (
+      ctx: CanvasRenderingContext2D,
+      rig: SharedMascotRig,
+      breath: number,
+      floatY: number,
+      dt: number,
+    ) => {
+      const baseImg = baseImgRef.current;
+      if (!baseImg) return;
 
-  // Spawn floating particles
+      // Delta-time gear spin decay + continuous ambient turn
+      if (!rig.isReducedMotion && dt > 0) {
+        const gp = gearPhysicsRef.current;
+        gp.spinVel *= Math.exp(-3.6 * dt);
+        gp.rotation += (gp.spinVel + 0.48) * dt;
+      }
+
+      // 1. Reactive grounded contact shadow
+      const liftRatio = Math.max(-1, Math.min(1, (-floatY + (rig.squashY.value - 1) * 35) / 14));
+      if (sprites) {
+        const shadowScaleX = 1.05 - liftRatio * 0.14 + (rig.squashX.value - 1) * 0.45;
+        const shadowW = 310 * shadowScaleX;
+        const shadowH = 38 * (1 - liftRatio * 0.12);
+        const shadowX = NATIVE_W * 0.5 + rig.bodyShiftX.value * 0.4 - shadowW * 0.5;
+        const shadowY = 1004 - shadowH * 0.5;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.28, Math.min(0.95, 0.72 - liftRatio * 0.22));
+        ctx.drawImage(sprites.shadow, shadowX, shadowY, shadowW, shadowH);
+        ctx.restore();
+      }
+
+      // 2. Subtle pointer-driven rim light behind hoodie/hair
+      if (sprites) {
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = 0.48 + breath * 0.12;
+        const rimX = NATIVE_W * 0.5 + rig.eyeX.value * 4.5;
+        const rimY = 440 + floatY + rig.eyeY.value * 3.5;
+        ctx.drawImage(sprites.rimLight, rimX - 210, rimY - 210, 420, 420);
+        ctx.restore();
+      }
+
+      // 3. Whole-body rig anchored near sneakers (296, 990)
+      const originX = NATIVE_W * 0.5;
+      const originY = 990;
+      const breathScaleY = breath * 0.022;
+      const breathScaleX = -breath * 0.011;
+      const totalScaleX = rig.squashX.value + breathScaleX;
+      const totalScaleY = rig.squashY.value + breathScaleY;
+      const dizzyWobble =
+        rig.reaction === "dizzy" ? Math.sin(rig.time * 12) * 0.13 : 0;
+
+      ctx.save();
+      ctx.translate(originX + rig.bodyShiftX.value * 0.35, originY + floatY);
+      ctx.rotate(rig.bodyLean.value + dizzyWobble);
+      ctx.scale(totalScaleX, totalScaleY);
+      ctx.translate(-originX, -originY);
+
+      // A. Body/Hoodie/Sneakers below collar notch (y >= 608)
+      ctx.drawImage(baseImg, 0, 608, NATIVE_W, NATIVE_H - 608, 0, 608, NATIVE_W, NATIVE_H - 608);
+
+      // Gear rotation + pre-rendered bloom / contact shadow (NO shadowBlur)
+      const gearImg = gearImgRef.current;
+      if (gearImg) {
+        const gearX = 284.5;
+        const gearY = 622.7;
+        ctx.save();
+        ctx.translate(gearX, gearY);
+        if (sprites) {
+          if (rig.reaction === "happy" || rig.reaction === "starstruck") {
+            ctx.save();
+            ctx.globalCompositeOperation = "screen";
+            ctx.globalAlpha = 0.8 + breath * 0.2;
+            ctx.drawImage(sprites.gearBloom, -96, -96, 192, 192);
+            ctx.restore();
+          } else {
+            ctx.globalAlpha = 0.85;
+            ctx.drawImage(sprites.gearShadow, -80, -76, 160, 160);
+            ctx.globalAlpha = 1;
+          }
+        }
+        ctx.rotate(gearPhysicsRef.current.rotation);
+        ctx.drawImage(gearImg, -70, -70, 140, 140);
+        ctx.restore();
+      }
+
+      // B. Head layer (y 260..614) pivoting smoothly at neck (288, 610)
+      ctx.save();
+      ctx.translate(288 + rig.headX.value * 0.6, 610 + rig.headY.value * 0.45);
+      ctx.rotate(rig.headTilt.value);
+      ctx.translate(-288, -610);
+
+      ctx.drawImage(baseImg, 0, 260, NATIVE_W, 354, 0, 260, NATIVE_W, 354);
+
+      // C. Continuous cloud-hair slice deformation (lagging behind head movement)
+      const hairBaseY = 260;
+      const hairTopY = 25;
+      const hairHeight = hairBaseY - hairTopY;
+      const numSlices = 48;
+      const sliceH = hairHeight / numSlices;
+      const hairLag = (rig.appendageLeft.value + rig.appendageRight.value) * 0.5;
+      for (let i = 0; i < numSlices; i++) {
+        const sy = hairTopY + i * sliceH;
+        const t = Math.max(0, Math.min(1, (hairBaseY - sy) / hairHeight));
+        const bendFactor = Math.pow(t, 1.5);
+        const hairOffset = hairLag * bendFactor;
+        ctx.drawImage(
+          baseImg,
+          0,
+          sy,
+          NATIVE_W,
+          sliceH + 0.5,
+          hairOffset,
+          sy,
+          NATIVE_W,
+          sliceH + 0.5,
+        );
+      }
+
+      // D. Blended cyber-vinyl gaze tracking & expressions
+      const gazeX = Math.max(-9.0, Math.min(9.0, rig.eyeX.value));
+      const gazeY = Math.max(-7.0, Math.min(7.0, rig.eyeY.value));
+
+      const leftX = 220.0;
+      const rightX = 358.0;
+      const socketY = 447.0;
+
+      if (rig.reactionBlend < 1 && rig.prevReaction !== rig.reaction) {
+        drawExpressionLayer(
+          ctx,
+          leftX,
+          socketY,
+          false,
+          rig.prevReaction,
+          1 - rig.reactionBlend,
+          rig,
+          gazeX,
+          gazeY,
+        );
+        drawExpressionLayer(
+          ctx,
+          rightX,
+          socketY,
+          true,
+          rig.prevReaction,
+          1 - rig.reactionBlend,
+          rig,
+          gazeX,
+          gazeY,
+        );
+        drawExpressionLayer(
+          ctx,
+          leftX,
+          socketY,
+          false,
+          rig.reaction,
+          rig.reactionBlend,
+          rig,
+          gazeX,
+          gazeY,
+        );
+        drawExpressionLayer(
+          ctx,
+          rightX,
+          socketY,
+          true,
+          rig.reaction,
+          rig.reactionBlend,
+          rig,
+          gazeX,
+          gazeY,
+        );
+      } else {
+        drawExpressionLayer(ctx, leftX, socketY, false, rig.reaction, 1, rig, gazeX, gazeY);
+        drawExpressionLayer(ctx, rightX, socketY, true, rig.reaction, 1, rig, gazeX, gazeY);
+      }
+
+      ctx.restore();
+      ctx.restore();
+    },
+    [drawExpressionLayer, sprites],
+  );
+
+  const { triggerBoopImpulse } = useMascotCanvas(
+    containerRef,
+    canvasRef,
+    NATIVE_W,
+    NATIVE_H,
+    reaction,
+    isAssetReady,
+    {
+      faceCenterRatioX: 0.48,
+      faceCenterRatioY: 0.45,
+      maxGazeX: 11,
+      maxGazeY: 8,
+      maxAppendageImpulse: 22,
+      onRenderFrame,
+    },
+  );
+
   const spawnParticles = useCallback((type: Particle["type"], count = 6) => {
-    const newItems: Particle[] = [];
+    const next: Particle[] = [];
     for (let i = 0; i < count; i++) {
-      newItems.push({
+      next.push({
         id: ++particleIdRef.current,
         x: 48 + (Math.random() - 0.5) * 32,
         y: 55 + (Math.random() - 0.5) * 16,
@@ -595,12 +551,10 @@ export function InteractiveRealityMascot({ className = "", title = "Reality Masc
         scale: Math.random() * 0.4 + 0.85,
       });
     }
-    setParticles((prev) => [...prev.slice(-16), ...newItems]);
+    setParticles((prev) => [...prev.slice(-16), ...next]);
   }, []);
 
-  // Interactive Boop Handler (squash, stretch, gear spin, sound, and reactions)
   const handleBoop = () => {
-    const s = stateRef.current;
     const now = Date.now();
     const timeSinceLast = now - lastClickTimeRef.current;
     lastClickTimeRef.current = now;
@@ -617,17 +571,14 @@ export function InteractiveRealityMascot({ className = "", title = "Reality Masc
 
     setBoopCount((prev) => prev + 1);
 
-    // Easter Egg: Rapid clicks (4+) trigger DIZZY mode!
     if (rapidClickCountRef.current >= 4) {
       setReaction("dizzy");
       setSpeechBubble("SYSTEM OVERHEAT @@");
       playRealitySound("dizzy");
       spawnParticles("dizzy", 6);
       rapidClickCountRef.current = 0;
-
-      // Hair wobbles
-      s.hairVel += 24;
-      s.gearSpinVel += 0.8;
+      triggerBoopImpulse(true);
+      gearPhysicsRef.current.spinVel += 12;
 
       reactionTimeoutRef.current = window.setTimeout(() => {
         setReaction("normal");
@@ -636,22 +587,11 @@ export function InteractiveRealityMascot({ className = "", title = "Reality Masc
       return;
     }
 
-    // Physical Squash & Stretch impulse on click
-    s.squashY = 0.85; // compress down into sneakers
-    s.squashX = 1.12;
-    s.squashVelY = 0.08;
-
-    // Hair spring reaction
-    s.hairVel += (Math.random() > 0.5 ? 1 : -1) * 15;
-
-    // Spin gear on click
-    s.gearSpinVel += 0.35;
-
-    // Cycle through fun reactions:
+    triggerBoopImpulse(false);
+    gearPhysicsRef.current.spinVel += 6.5;
     const cycle = (boopCount % 3) + 1;
 
     if (cycle === 1) {
-      // Reaction 1: Cyber Bloom
       setReaction("happy");
       setSpeechBubble("<3");
       playRealitySound("pop");
@@ -662,18 +602,15 @@ export function InteractiveRealityMascot({ className = "", title = "Reality Masc
         setSpeechBubble(null);
       }, 1200);
     } else if (cycle === 2) {
-      // Reaction 2: Surprised Hop
       setReaction("surprised");
       setSpeechBubble("!");
       playRealitySound("surprise");
-      s.hairVel -= 18;
 
       reactionTimeoutRef.current = window.setTimeout(() => {
         setReaction("normal");
         setSpeechBubble(null);
       }, 1100);
     } else {
-      // Reaction 3: Starstruck Gear Overdrive
       setReaction("starstruck");
       setSpeechBubble("*_*");
       playRealitySound("chime");
@@ -689,17 +626,32 @@ export function InteractiveRealityMascot({ className = "", title = "Reality Masc
   return (
     <div
       ref={containerRef}
-      className={`group relative aspect-[9/16] w-full max-w-[19rem] sm:max-w-xs flex items-end justify-center select-none cursor-pointer ${className}`}
+      role="button"
+      tabIndex={0}
+      aria-label={`Interact with ${title} mascot`}
+      className={`group relative aspect-[9/16] w-full max-w-[14rem] sm:max-w-[15rem] lg:max-w-full flex items-end justify-center select-none cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)] rounded-3xl ${className}`}
       onClick={handleBoop}
-      title="Click to interact with the Reality Mascot!"
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleBoop();
+        }
+      }}
+      title="Click or tap to interact with the Reality Mascot!"
     >
-      {/* Interactive Boop Hint Pill */}
-      <div className="pointer-events-none absolute -top-8 z-30 flex items-center gap-1.5 rounded-full border border-white/10 bg-black/70 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--color-signal)] backdrop-blur transition-opacity duration-300 group-hover:scale-105">
+      {/* Reserved silhouette placeholder prevents late ~2s pop-in */}
+      {!isAssetReady ? (
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-4 bottom-2 top-8 animate-pulse rounded-full bg-white/[0.04]"
+        />
+      ) : null}
+
+      <div className="pointer-events-none absolute -top-8 z-30 flex items-center gap-1.5 rounded-full border border-white/10 bg-black/70 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--color-signal)] backdrop-blur transition-transform duration-300 group-hover:scale-105">
         <span className="inline-block h-1.5 w-1.5 animate-ping rounded-full bg-[var(--color-signal)]" />
         <span>{boopCount === 0 ? "Click to Boop" : `Booped ${boopCount}x`}</span>
       </div>
 
-      {/* Floating Speech / Emoji Bubble */}
       <AnimatePresence>
         {speechBubble ? (
           <motion.div
@@ -707,14 +659,13 @@ export function InteractiveRealityMascot({ className = "", title = "Reality Masc
             animate={{ opacity: 1, y: -20, scale: 1 }}
             exit={{ opacity: 0, y: -30, scale: 0.8 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="pointer-events-none absolute -top-6 right-6 z-40 rounded-2xl border border-pink-500/40 bg-[var(--color-panel)] px-3 py-1 font-mono text-xs font-bold text-pink-300 shadow-[0_0_20px_rgba(255,100,160,0.3)]"
+            className="pointer-events-none absolute -top-6 right-4 z-40 rounded-2xl border border-pink-500/40 bg-[var(--color-panel)] px-3 py-1 font-mono text-xs font-bold text-pink-300 shadow-[0_0_20px_rgba(255,100,160,0.3)]"
           >
             {speechBubble}
           </motion.div>
         ) : null}
       </AnimatePresence>
 
-      {/* Floating Particles */}
       <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
         {particles.map((p) => (
           <motion.div
@@ -742,12 +693,12 @@ export function InteractiveRealityMascot({ className = "", title = "Reality Masc
         ))}
       </div>
 
-      {/* Professional Canvas Viewport */}
       <canvas
         ref={canvasRef}
-        className="h-full w-full object-contain object-bottom drop-shadow-[0_25px_40px_rgba(0,0,0,0.7)] transition-transform duration-300 group-hover:scale-[1.01]"
-        style={{ width: "100%", height: "100%" }}
+        role="img"
         aria-label={title}
+        className={`h-full w-full object-contain object-bottom transition-opacity duration-200 group-hover:scale-[1.01] ${isAssetReady ? "opacity-100" : "opacity-0"}`}
+        style={{ width: "100%", height: "100%" }}
       />
     </div>
   );
