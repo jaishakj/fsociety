@@ -40,7 +40,7 @@ def ensure_schema(bind: Engine) -> None:
     # without creating circular imports at module load time.
     from app.modules.auth.models import PasswordResetToken
     from app.modules.orders.models import Order, OrderItem
-    from app.modules.products.models import ProductSlugAlias
+    from app.modules.products.models import ProductSlugAlias, StockNotification
 
     with _schema_lock:
         if cache_key in _verified_engines:
@@ -75,7 +75,12 @@ def ensure_schema(bind: Engine) -> None:
 
             missing_extra_tables = [
                 t
-                for t in (Order.__table__, OrderItem.__table__, PasswordResetToken.__table__)
+                for t in (
+                    Order.__table__,
+                    OrderItem.__table__,
+                    PasswordResetToken.__table__,
+                    StockNotification.__table__,
+                )
                 if t.name not in tables
             ]
             if missing_extra_tables:
@@ -86,6 +91,39 @@ def ensure_schema(bind: Engine) -> None:
                 )
 
             if "products" in tables:
+                existing_cols = {
+                    col["name"] for col in inspector.get_columns("products")
+                }
+                for col_name, col_len in (
+                    ("fabric", 255),
+                    ("care", 255),
+                    ("length", 120),
+                    ("blouse", 120),
+                ):
+                    if col_name not in existing_cols:
+                        conn.execute(
+                            text(
+                                f"ALTER TABLE products ADD COLUMN {col_name} VARCHAR({col_len})"
+                            )
+                        )
+
+                if "categories" in tables:
+                    cat_slugs = {
+                        row[0]
+                        for row in conn.execute(text("SELECT slug FROM categories")).fetchall()
+                    }
+                    for old_cat, new_cat in (
+                        ("electronics", "footwear"),
+                        ("dresses", "innerwear"),
+                    ):
+                        if old_cat in cat_slugs and new_cat not in cat_slugs:
+                            conn.execute(
+                                text("UPDATE categories SET slug = :new_slug WHERE slug = :old_slug"),
+                                {"new_slug": new_cat, "old_slug": old_cat},
+                            )
+                            cat_slugs.discard(old_cat)
+                            cat_slugs.add(new_cat)
+
                 if "product_slug_aliases" not in tables:
                     Base.metadata.create_all(
                         conn,

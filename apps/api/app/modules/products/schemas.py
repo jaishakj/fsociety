@@ -2,7 +2,7 @@ from decimal import Decimal
 from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 
 from app.modules.products.constants import MIN_PRODUCT_PRICE_INR
 
@@ -65,8 +65,20 @@ class ProductOut(BaseModel):
     currency: str
     stock: int
     status: str
+    fabric: str | None = None
+    care: str | None = None
+    length: str | None = None
+    blouse: str | None = None
     category: CategoryOut
     images: list[ProductImageOut]
+
+
+class StockNotifyRequest(BaseModel):
+    email: EmailStr
+
+
+class StockNotifyResponse(BaseModel):
+    message: str
 
 
 class ProductListOut(BaseModel):

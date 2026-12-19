@@ -1,14 +1,21 @@
 import re
 from urllib.parse import quote
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, status
 from fastapi.responses import RedirectResponse
+from sqlalchemy import select
 
 from app.api.deps import DbSession
 from app.modules.products import repository
 from app.modules.products.constants import MIN_PRODUCT_PRICE_INR
-from app.modules.products.models import ProductStatus
-from app.modules.products.schemas import CategoryOut, ProductListOut, ProductOut
+from app.modules.products.models import ProductStatus, StockNotification
+from app.modules.products.schemas import (
+    CategoryOut,
+    ProductListOut,
+    ProductOut,
+    StockNotifyRequest,
+    StockNotifyResponse,
+)
 
 router = APIRouter()
 
@@ -44,8 +51,37 @@ def list_products(
 
 
 @router.get("/categories", response_model=list[CategoryOut])
-def list_categories(db: DbSession):
-    return repository.list_categories(db)
+def list_categories(db: DbSession, non_empty: bool = Query(False)):
+    return repository.list_categories(db, non_empty_only=non_empty)
+
+
+@router.post(
+    "/{slug}/notify-me",
+    response_model=StockNotifyResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def notify_me_back_in_stock(slug: str, payload: StockNotifyRequest, db: DbSession):
+    product = repository.get_product_by_slug(db, slug) or repository.get_product_by_alias(db, slug)
+    if (
+        not product
+        or product.status != ProductStatus.PUBLISHED
+        or product.price < MIN_PRODUCT_PRICE_INR
+    ):
+        raise HTTPException(status_code=404, detail="Product not found")
+
+    email_norm = str(payload.email).strip().lower()
+    existing = db.scalar(
+        select(StockNotification).where(
+            StockNotification.product_id == product.id,
+            StockNotification.email == email_norm,
+        )
+    )
+    if not existing:
+        db.add(StockNotification(product_id=product.id, email=email_norm))
+        db.commit()
+    return StockNotifyResponse(
+        message="You're on the list — we'll email you when this piece is back in stock."
+    )
 
 
 @router.get("/serviceability/{pincode}")

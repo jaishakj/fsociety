@@ -14,6 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import settings
+from app.core.email import send_email
 from app.modules.orders.models import Order, OrderItem
 from app.modules.orders.pricing import (
     compute_order_totals,
@@ -30,6 +31,37 @@ from app.modules.products.models import Product, ProductStatus
 
 RAZORPAY_ORDERS_URL = "https://api.razorpay.com/v1/orders"
 logger = logging.getLogger(__name__)
+
+
+def _send_order_confirmation_email(order: Order) -> None:
+    lines = [
+        f"Hi {order.recipient_name},",
+        "",
+        f"Your FSOCIETY order {order.order_number} is confirmed.",
+        f"Payment method: {'Cash on Delivery' if order.payment_method == 'cod' else 'Prepaid'}",
+        f"Total {'due on delivery' if order.payment_method == 'cod' else 'paid'}: ₹{order.total_inr}",
+        f"Estimated delivery: {order.estimated_delivery_window}",
+        "",
+        "Items:",
+    ]
+    for item in order.items:
+        size_part = f" (Size {item.size})" if item.size else ""
+        lines.append(f"- {item.product_name}{size_part} × {item.quantity}: ₹{item.line_total_inr}")
+    lines.extend(
+        [
+            "",
+            f"Shipping to: {order.address_line_1}"
+            + (f", {order.address_line_2}" if order.address_line_2 else "")
+            + f", {order.city}, {order.state_or_region} {order.postal_code}",
+            "",
+            "Keep your order ID for tracking or support inquiries.",
+        ]
+    )
+    send_email(
+        to_email=order.customer_email,
+        subject=f"FSOCIETY Order Confirmed — {order.order_number}",
+        text_body="\n".join(lines),
+    )
 
 
 def _generate_order_number() -> str:
@@ -305,6 +337,8 @@ def create_order(
         raise
 
     db.refresh(order)
+    if order.order_status == "confirmed":
+        _send_order_confirmation_email(order)
     logger.info(
         "Order created order=%s method=%s status=%s total=%s key=%s",
         order.order_number,
@@ -360,6 +394,7 @@ def verify_prepaid_payment(
 
     db.commit()
     db.refresh(order)
+    _send_order_confirmation_email(order)
     return order
 
 

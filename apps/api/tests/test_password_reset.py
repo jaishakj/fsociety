@@ -43,6 +43,7 @@ def test_forgot_and_reset_password_end_to_end(monkeypatch) -> None:
     session_local = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
     db = session_local()
 
+    limiter._storage.reset()
     app.dependency_overrides[get_db] = lambda: db
     try:
         client = TestClient(app)

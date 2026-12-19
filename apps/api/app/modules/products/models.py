@@ -39,6 +39,12 @@ class Product(UUIDMixin, TimestampMixin, Base):
 
     stock: Mapped[int] = mapped_column(Integer, default=0)
 
+    # Optional product garment details (left NULL unless supplied by owner)
+    fabric: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    care: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    length: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    blouse: Mapped[str | None] = mapped_column(String(120), nullable=True)
+
     status: Mapped[ProductStatus] = mapped_column(
         Enum(
             ProductStatus,
@@ -79,3 +85,14 @@ class ProductImage(UUIDMixin, Base):
     position: Mapped[int] = mapped_column(Integer, default=0)
 
     product: Mapped["Product"] = relationship(back_populates="images")
+
+
+class StockNotification(UUIDMixin, TimestampMixin, Base):
+    __tablename__ = "stock_notifications"
+
+    product_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("products.id", ondelete="CASCADE"), index=True
+    )
+    email: Mapped[str] = mapped_column(String(255), index=True)
+
+    product: Mapped["Product"] = relationship()

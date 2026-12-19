@@ -11,6 +11,14 @@ from app.modules.products.models import (
     ProductStatus,
 )
 
+CATEGORY_SLUG_ALIASES: dict[str, str] = {
+    "electronics": "footwear",
+    "foot-wears": "footwear",
+    "dresses": "innerwear",
+    "inner-wears": "innerwear",
+    "sarees": "saree",
+}
+
 
 def escape_like_query(search: str) -> str:
     return search.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
@@ -30,8 +38,20 @@ def category_has_products(db: Session, category_id: UUID) -> bool:
     ) is not None
 
 
-def list_categories(db: Session) -> list[Category]:
-    return list(db.scalars(select(Category).order_by(Category.name)))
+def list_categories(db: Session, *, non_empty_only: bool = False) -> list[Category]:
+    if not non_empty_only:
+        return list(db.scalars(select(Category).order_by(Category.name)))
+    stmt = (
+        select(Category)
+        .join(Product, Product.category_id == Category.id)
+        .where(
+            Product.status == ProductStatus.PUBLISHED,
+            Product.price >= MIN_PRODUCT_PRICE_INR,
+        )
+        .group_by(Category.id)
+        .order_by(Category.name)
+    )
+    return list(db.scalars(stmt))
 
 
 def get_product_by_slug(db: Session, slug: str) -> Product | None:
@@ -84,7 +104,10 @@ def list_products(
         if status == ProductStatus.PUBLISHED:
             stmt = stmt.where(Product.price >= MIN_PRODUCT_PRICE_INR)
     if category_slug:
-        stmt = stmt.join(Category).where(Category.slug == category_slug)
+        canonical = CATEGORY_SLUG_ALIASES.get(category_slug.lower(), category_slug)
+        stmt = stmt.join(Category).where(
+            or_(Category.slug == category_slug, Category.slug == canonical)
+        )
     if search:
         escaped = escape_like_query(search)
         like = f"%{escaped}%"
