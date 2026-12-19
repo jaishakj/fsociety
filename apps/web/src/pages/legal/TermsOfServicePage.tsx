@@ -59,7 +59,8 @@ const sections = [
         <a href={`mailto:${storeMeta.grievanceEmail}`} className="text-[var(--color-paper)] underline underline-offset-4">
           {storeMeta.grievanceEmail}
         </a>
-        ) · Address: <strong className="text-[var(--color-paper)]">{storeMeta.businessAddress}</strong>.
+        ) · Address: <strong className="text-[var(--color-paper)]">{storeMeta.businessStreetAddress || storeMeta.businessAddress}</strong> · GSTIN:{" "}
+        <strong className="text-[var(--color-paper)]">{storeMeta.gstin || "Available on request / tax invoice"}</strong>.
       </LegalParagraph>
     ),
   },

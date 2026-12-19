@@ -109,8 +109,15 @@ export default function ContactPage() {
               <MapPin size={13} aria-hidden="true" />
               Dispatch &amp; Location
             </p>
-            <p className="mt-2 text-sm text-[var(--color-paper)]">{storeMeta.legalName}</p>
-            <p className="mt-1 text-xs text-[var(--color-steel)]">{storeMeta.businessAddress}</p>
+            <p className="mt-2 text-sm text-[var(--color-paper)]">
+              {storeMeta.legalEntityName || storeMeta.legalName}
+            </p>
+            <p className="mt-1 text-xs text-[var(--color-steel)]">
+              {storeMeta.businessStreetAddress || storeMeta.businessAddress}
+            </p>
+            <p className="mt-1 font-mono text-xs text-[var(--color-steel)]">
+              GSTIN: {storeMeta.gstin || "Provided on invoice / available on request"}
+            </p>
             <p className="mt-1 font-mono text-xs text-[var(--color-steel)]">
               13.08°N 80.27°E — Chennai, IN
             </p>

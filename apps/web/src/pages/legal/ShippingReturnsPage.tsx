@@ -53,7 +53,8 @@ const sections = [
         <a href={storeMeta.phoneHref} className="text-[var(--color-paper)] underline underline-offset-4">
           {storeMeta.phoneDisplay}
         </a>{" "}
-        · Business address: <strong className="text-[var(--color-paper)]">{storeMeta.businessAddress}</strong>. Complaints are acknowledged within 48 hours and resolved within 1 month in accordance with the Consumer Protection (E-Commerce) Rules, 2020.
+        · Business address: <strong className="text-[var(--color-paper)]">{storeMeta.businessStreetAddress || storeMeta.businessAddress}</strong> · GSTIN:{" "}
+        <strong className="text-[var(--color-paper)]">{storeMeta.gstin || "Available on request / tax invoice"}</strong>. Complaints are acknowledged within 48 hours and resolved within 1 month in accordance with the Consumer Protection (E-Commerce) Rules, 2020.
       </LegalParagraph>
     ),
   },

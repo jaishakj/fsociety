@@ -275,9 +275,15 @@ export default function CheckoutPage() {
     setSelectedAddressId(null);
     setShipping((curr) => ({ ...curr, [key]: value }));
     if (fieldErrors[key]) {
-      setFieldErrors((prev) => ({ ...prev, [key]: undefined }));
+      const nextErrors = validateCheckoutForm({ ...shipping, [key]: value });
+      setFieldErrors((prev) => ({ ...prev, [key]: nextErrors[key] }));
     }
     if (submitError) setSubmitError(null);
+  };
+
+  const handleFieldBlur = (key: keyof CheckoutFormState) => {
+    const allErrors = validateCheckoutForm(shipping);
+    setFieldErrors((prev) => ({ ...prev, [key]: allErrors[key] }));
   };
 
   const finishConfirmedOrder = (confirmedOrder: OrderOut) => {
@@ -580,12 +586,14 @@ export default function CheckoutPage() {
                   autoComplete="name"
                   value={shipping.recipient_name}
                   onChange={(e) => updateField("recipient_name", e.target.value)}
+                  onBlur={() => handleFieldBlur("recipient_name")}
                   placeholder="Full name for delivery"
                   aria-invalid={Boolean(fieldErrors.recipient_name)}
+                  aria-describedby={fieldErrors.recipient_name ? "checkout-err-recipient" : undefined}
                   className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
                 />
                 {fieldErrors.recipient_name ? (
-                  <span className="text-[11px] text-[var(--color-signal)]">{fieldErrors.recipient_name}</span>
+                  <span id="checkout-err-recipient" role="alert" className="text-[11px] text-[var(--color-signal)]">{fieldErrors.recipient_name}</span>
                 ) : null}
               </label>
 
@@ -596,12 +604,14 @@ export default function CheckoutPage() {
                   autoComplete="email"
                   value={shipping.email}
                   onChange={(e) => updateField("email", e.target.value)}
+                  onBlur={() => handleFieldBlur("email")}
                   placeholder="you@example.com"
                   aria-invalid={Boolean(fieldErrors.email)}
+                  aria-describedby={fieldErrors.email ? "checkout-err-email" : undefined}
                   className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
                 />
                 {fieldErrors.email ? (
-                  <span className="text-[11px] text-[var(--color-signal)]">{fieldErrors.email}</span>
+                  <span id="checkout-err-email" role="alert" className="text-[11px] text-[var(--color-signal)]">{fieldErrors.email}</span>
                 ) : null}
               </label>
 
@@ -612,12 +622,14 @@ export default function CheckoutPage() {
                   autoComplete="tel"
                   value={shipping.phone_number}
                   onChange={(e) => updateField("phone_number", e.target.value)}
+                  onBlur={() => handleFieldBlur("phone_number")}
                   placeholder="+91 98..."
                   aria-invalid={Boolean(fieldErrors.phone_number)}
+                  aria-describedby={fieldErrors.phone_number ? "checkout-err-phone" : undefined}
                   className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
                 />
                 {fieldErrors.phone_number ? (
-                  <span className="text-[11px] text-[var(--color-signal)]">{fieldErrors.phone_number}</span>
+                  <span id="checkout-err-phone" role="alert" className="text-[11px] text-[var(--color-signal)]">{fieldErrors.phone_number}</span>
                 ) : null}
               </label>
 
@@ -630,12 +642,14 @@ export default function CheckoutPage() {
                   autoComplete="postal-code"
                   value={shipping.postal_code}
                   onChange={(e) => updateField("postal_code", normalizePincode(e.target.value))}
+                  onBlur={() => handleFieldBlur("postal_code")}
                   placeholder="600001"
                   aria-invalid={Boolean(fieldErrors.postal_code)}
+                  aria-describedby={fieldErrors.postal_code ? "checkout-err-pincode" : undefined}
                   className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 font-mono text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
                 />
                 {fieldErrors.postal_code ? (
-                  <span className="text-[11px] text-[var(--color-signal)]">{fieldErrors.postal_code}</span>
+                  <span id="checkout-err-pincode" role="alert" className="text-[11px] text-[var(--color-signal)]">{fieldErrors.postal_code}</span>
                 ) : null}
               </label>
 
@@ -646,12 +660,14 @@ export default function CheckoutPage() {
                   autoComplete="address-level2"
                   value={shipping.city}
                   onChange={(e) => updateField("city", e.target.value)}
+                  onBlur={() => handleFieldBlur("city")}
                   placeholder={pincodeCheck?.cityHint ?? "Chennai"}
                   aria-invalid={Boolean(fieldErrors.city)}
+                  aria-describedby={fieldErrors.city ? "checkout-err-city" : undefined}
                   className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
                 />
                 {fieldErrors.city ? (
-                  <span className="text-[11px] text-[var(--color-signal)]">{fieldErrors.city}</span>
+                  <span id="checkout-err-city" role="alert" className="text-[11px] text-[var(--color-signal)]">{fieldErrors.city}</span>
                 ) : null}
               </label>
 
@@ -662,12 +678,14 @@ export default function CheckoutPage() {
                   autoComplete="address-line1"
                   value={shipping.address_line_1}
                   onChange={(e) => updateField("address_line_1", e.target.value)}
+                  onBlur={() => handleFieldBlur("address_line_1")}
                   placeholder="House/Flat no., Building, Street"
                   aria-invalid={Boolean(fieldErrors.address_line_1)}
+                  aria-describedby={fieldErrors.address_line_1 ? "checkout-err-address1" : undefined}
                   className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
                 />
                 {fieldErrors.address_line_1 ? (
-                  <span className="text-[11px] text-[var(--color-signal)]">{fieldErrors.address_line_1}</span>
+                  <span id="checkout-err-address1" role="alert" className="text-[11px] text-[var(--color-signal)]">{fieldErrors.address_line_1}</span>
                 ) : null}
               </label>
 
@@ -690,12 +708,14 @@ export default function CheckoutPage() {
                   autoComplete="address-level1"
                   value={shipping.state_or_region}
                   onChange={(e) => updateField("state_or_region", e.target.value)}
+                  onBlur={() => handleFieldBlur("state_or_region")}
                   placeholder="Tamil Nadu"
                   aria-invalid={Boolean(fieldErrors.state_or_region)}
+                  aria-describedby={fieldErrors.state_or_region ? "checkout-err-state" : undefined}
                   className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
                 />
                 {fieldErrors.state_or_region ? (
-                  <span className="text-[11px] text-[var(--color-signal)]">{fieldErrors.state_or_region}</span>
+                  <span id="checkout-err-state" role="alert" className="text-[11px] text-[var(--color-signal)]">{fieldErrors.state_or_region}</span>
                 ) : null}
               </label>
 
