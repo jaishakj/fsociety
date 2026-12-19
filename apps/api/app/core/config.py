@@ -20,8 +20,22 @@ class Settings(BaseSettings):
     rate_limit_storage_uri: str = "memory://"
 
     frontend_url: str = "http://localhost:5173"
+    public_site_url: str | None = None
 
     customer_data_owner_email: str | None = None
+
+    # Optional legal disclosure values (owner-supplied via env, never hardcoded defaults)
+    store_legal_name: str | None = None
+    store_business_address: str | None = None
+    store_gstin: str | None = None
+
+    # Optional transactional email delivery (Resend API preferred on Vercel serverless)
+    resend_api_key: str | None = None
+    email_from: str | None = None
+    smtp_host: str | None = None
+    smtp_port: int = 587
+    smtp_user: str | None = None
+    smtp_password: str | None = None
 
     payment_mode: str = "test"
     razorpay_key_id: str | None = None

@@ -8,4 +8,4 @@ Disallow: /settings
 Disallow: /sign-in
 Disallow: /sign-up
 
-Sitemap: /sitemap.xml
+Sitemap: https://fsociety-63.vercel.app/sitemap.xml
