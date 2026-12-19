@@ -55,7 +55,15 @@ export default function SignInPage() {
           <input required type="email" autoComplete="email" maxLength={255} value={email} onChange={(event) => setEmail(event.target.value)} className="min-h-12 rounded-xl border border-white/10 bg-[var(--color-void)] px-4 text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]" />
         </label>
         <label className="grid gap-2 text-sm text-[var(--color-steel)]">
-          Password
+          <span className="flex items-center justify-between gap-2">
+            <span>Password</span>
+            <Link
+              to="/forgot-password"
+              className="text-xs text-[var(--color-paper)] underline underline-offset-4 hover:text-[var(--color-signal)]"
+            >
+              Forgot password?
+            </Link>
+          </span>
           <input required type="password" autoComplete="current-password" maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} className="min-h-12 rounded-xl border border-white/10 bg-[var(--color-void)] px-4 text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]" />
         </label>
         {error ? <p role="alert" className="text-sm text-[var(--color-signal)]">{error}</p> : null}

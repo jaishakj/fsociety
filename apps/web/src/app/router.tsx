@@ -15,6 +15,8 @@ const ContactPage = lazy(() => import("@/pages/store/ContactPage"));
 const AboutPage = lazy(() => import("@/pages/store/AboutPage"));
 const SignUpPage = lazy(() => import("@/pages/account/SignUpPage"));
 const SignInPage = lazy(() => import("@/pages/account/SignInPage"));
+const ForgotPasswordPage = lazy(() => import("@/pages/account/ForgotPasswordPage"));
+const ResetPasswordPage = lazy(() => import("@/pages/account/ResetPasswordPage"));
 const AccountPage = lazy(() => import("@/pages/account/AccountPage"));
 const ShippingProfilePage = lazy(() => import("@/pages/account/ShippingProfilePage"));
 const SettingsPage = lazy(() => import("@/pages/account/SettingsPage"));
@@ -59,6 +61,8 @@ export const router = createBrowserRouter([
       { path: "/order-confirmation/:orderNumber", element: withSuspense(<OrderConfirmationPage />) },
       { path: "/sign-up/*", element: withSuspense(<SignUpPage />) },
       { path: "/sign-in/*", element: withSuspense(<SignInPage />) },
+      { path: "/forgot-password", element: withSuspense(<ForgotPasswordPage />) },
+      { path: "/reset-password", element: withSuspense(<ResetPasswordPage />) },
       { path: "/account", element: withSuspense(<AccountPage />) },
       { path: "/account/setup", element: withSuspense(<ShippingProfilePage />) },
       { path: "/settings", element: withSuspense(<SettingsPage />) },

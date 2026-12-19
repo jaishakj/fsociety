@@ -12,7 +12,9 @@ from app.core.rate_limit import limiter
 from app.core.security import decode_token
 from app.modules.auth.models import AuthSession, User
 from app.modules.auth.schemas import (
+    ForgotPasswordRequest,
     RefreshRequest,
+    ResetPasswordRequest,
     TokenOut,
     UserLogin,
     UserOut,
@@ -23,6 +25,8 @@ from app.modules.auth.service import (
     get_user_by_email,
     issue_token_pair,
     register_user,
+    request_password_reset,
+    reset_password_with_token,
     user_to_out_dict,
 )
 
@@ -108,3 +112,23 @@ def logout(
 @router.get("/me", response_model=UserOut)
 def me(current_user: CurrentUser):
     return user_to_out_dict(current_user)
+
+
+@router.post("/forgot-password")
+@limiter.limit("3/minute")
+def forgot_password(request: Request, data: ForgotPasswordRequest, db: DbSession):
+    request_password_reset(db, data.email)
+    return {
+        "message": "If an account exists for that email, a password reset link has been sent."
+    }
+
+
+@router.post("/reset-password")
+@limiter.limit("5/minute")
+def reset_password(request: Request, data: ResetPasswordRequest, db: DbSession):
+    if not reset_password_with_token(db, data.token, data.new_password):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Reset link is invalid or expired. Please request a new one.",
+        )
+    return {"message": "Password updated. You can now sign in with your new password."}

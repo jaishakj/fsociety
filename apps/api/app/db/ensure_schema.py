@@ -38,6 +38,7 @@ def ensure_schema(bind: Engine) -> None:
 
     # Import models inside the bootstrap call so Base.metadata includes their tables
     # without creating circular imports at module load time.
+    from app.modules.auth.models import PasswordResetToken
     from app.modules.orders.models import Order, OrderItem
     from app.modules.products.models import ProductSlugAlias
 
@@ -72,16 +73,16 @@ def ensure_schema(bind: Engine) -> None:
                             )
                         )
 
-            missing_order_tables = [
+            missing_extra_tables = [
                 t
-                for t in (Order.__table__, OrderItem.__table__)
+                for t in (Order.__table__, OrderItem.__table__, PasswordResetToken.__table__)
                 if t.name not in tables
             ]
-            if missing_order_tables:
-                Base.metadata.create_all(conn, tables=missing_order_tables, checkfirst=True)
+            if missing_extra_tables:
+                Base.metadata.create_all(conn, tables=missing_extra_tables, checkfirst=True)
                 logger.info(
-                    "Created missing order tables: %s",
-                    [t.name for t in missing_order_tables],
+                    "Created missing tables: %s",
+                    [t.name for t in missing_extra_tables],
                 )
 
             if "products" in tables:
