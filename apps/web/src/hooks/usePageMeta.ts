@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 
 interface PageMetaOptions {
   image?: string | null;
@@ -17,7 +17,7 @@ export function usePageMeta(
   const { image, type = "website", priceAmount, priceCurrency, jsonLd } = options;
   const serializedJsonLd = jsonLd ? JSON.stringify(jsonLd) : "";
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.title = title;
     const url = `${window.location.origin}${path}`;
     const ogImage = image

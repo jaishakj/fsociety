@@ -59,7 +59,7 @@ export function NavBar() {
 
   return (
     <>
-      <header className="sticky top-4 z-40 mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full border border-white/10 bg-[var(--color-panel)]/80 px-3 py-3 backdrop-blur sm:px-6">
+      <header className="sticky top-4 z-40 mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full border border-white/10 bg-[var(--color-panel)]/95 px-3 py-3 shadow-[0_8px_28px_rgba(0,0,0,0.42)] backdrop-blur-md sm:px-6">
         <Link to="/" data-cursor className="shrink-0 whitespace-nowrap font-display text-base tracking-tight text-[var(--color-paper)] sm:text-lg">
           FSOCIETY
         </Link>

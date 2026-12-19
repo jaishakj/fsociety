@@ -56,11 +56,13 @@ export function useProduct(slug: string | undefined, initialPreview?: Product) {
   });
 }
 
-export function useCategories() {
+export function useCategories(nonEmpty = true) {
   return useQuery({
-    queryKey: ["categories"],
+    queryKey: ["categories", nonEmpty],
     queryFn: async () => {
-      const { data } = await api.get<Category[]>("/products/categories");
+      const { data } = await api.get<Category[]>("/products/categories", {
+        params: nonEmpty ? { non_empty: true } : undefined,
+      });
       return data;
     },
     staleTime: 5 * 60_000,

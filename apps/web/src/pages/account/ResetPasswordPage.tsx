@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { api } from "@/lib/api";
 import { extractApiErrorMessage } from "@/lib/apiError";
-import { validateCustomerPassword } from "@/lib/passwordValidation";
+import { MIN_PASSWORD_LENGTH, passwordValidationRules } from "@/lib/passwordValidation";
 
 export default function ResetPasswordPage() {
   usePageMeta(
@@ -29,9 +29,13 @@ export default function ResetPasswordPage() {
       setError("Reset token is missing. Please request a new reset link.");
       return;
     }
-    const check = validateCustomerPassword(password, confirm);
-    if (check) {
-      setError(check);
+    const unmet = passwordValidationRules(password, confirm).find((rule) => !rule.met);
+    if (unmet) {
+      setError(
+        unmet.id === "length"
+          ? `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`
+          : "Passwords do not match.",
+      );
       return;
     }
 

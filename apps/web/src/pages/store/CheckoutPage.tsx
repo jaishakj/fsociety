@@ -527,7 +527,7 @@ export default function CheckoutPage() {
         ) : null}
       </div>
 
-      <form onSubmit={handlePlaceOrder} noValidate className="relative z-10 mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1.25fr_1fr]">
+      <form onSubmit={handlePlaceOrder} noValidate className="relative z-10 mt-8 scroll-mt-28 grid grid-cols-1 gap-8 lg:grid-cols-[1.25fr_1fr]">
         <div className="space-y-6">
           {/* Saved Address Book Picker */}
           {savedAddresses.length > 0 ? (

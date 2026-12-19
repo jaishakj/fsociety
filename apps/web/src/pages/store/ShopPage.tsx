@@ -46,10 +46,21 @@ export default function ShopPage() {
   const [filters, setFilters] = useState<ExtendedShopFilters>(() => parseUrlFilters(searchParams));
   const { data: categories } = useCategories();
 
-  // Keep filters synchronized with URL changes (e.g. category links, browser Back/Forward).
+  // Keep filters synchronized with URL changes and canonicalize legacy category slugs.
   useEffect(() => {
+    const rawCat = searchParams.get("category")?.toLowerCase();
+    const legacyCanonical: Record<string, string> = {
+      electronics: "footwear",
+      dresses: "innerwear",
+    };
+    if (rawCat && legacyCanonical[rawCat]) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.set("category", legacyCanonical[rawCat]);
+      setSearchParams(nextParams, { replace: true });
+      return;
+    }
     setFilters(parseUrlFilters(searchParams));
-  }, [searchParams]);
+  }, [searchParams, setSearchParams]);
 
   const updateFilters = (next: ExtendedShopFilters) => {
     setFilters(next);

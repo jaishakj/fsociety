@@ -22,6 +22,8 @@ import { useParticleBurst } from "@/components/feedback/ParticleBurst";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useProduct, useProducts, useRelatedProducts } from "@/hooks/useProducts";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { api } from "@/lib/api";
+import { extractApiErrorMessage } from "@/lib/apiError";
 import { estimatePincodeDelivery, normalizePincode } from "@/lib/pincodeServiceability";
 import { formatCategoryLabel } from "@/lib/categoryLabels";
 import { formatINR } from "@/lib/pricing";
@@ -51,11 +53,16 @@ export default function ProductPage() {
   const [sizeChartOpen, setSizeChartOpen] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [pincode, setPincode] = useState("");
+  const [notifyEmail, setNotifyEmail] = useState("");
+  const [notifyStatus, setNotifyStatus] = useState<string | null>(null);
+  const [notifyError, setNotifyError] = useState<string | null>(null);
+  const [notifySubmitting, setNotifySubmitting] = useState(false);
   const swipeStartXRef = useRef<number | null>(null);
   const addItem = useCartStore((state) => state.addItem);
   const isWishlisted = useWishlistStore((state) => (product ? state.has(product.id) : false));
   const toggleWishlist = useWishlistStore((state) => state.toggle);
   const recordView = useRecentlyViewedStore((state) => state.recordView);
+  const recentViews = useRecentlyViewedStore((state) => state.items);
   const { burst } = useParticleBurst();
   const reduceMotion = useReducedMotion();
 
@@ -371,6 +378,8 @@ export default function ProductPage() {
             <p>{product.model_fit || sizeProfile.modelReference}</p>
             {product.fabric ? <p>Fabric: {product.fabric}</p> : null}
             {product.care ? <p>Care: {product.care}</p> : null}
+            {product.length ? <p>Length: {product.length}</p> : null}
+            {product.blouse ? <p>Blouse: {product.blouse}</p> : null}
             <p>
               Prepaid (UPI, Cards) &amp; COD (+₹49) ·{" "}
               <Link to="/shipping" className="text-[var(--color-paper)] underline underline-offset-4">
@@ -388,6 +397,25 @@ export default function ProductPage() {
           imageUrl={activeImage?.url ?? ""}
           specs={[{ label: "Price", value: formatINR(product.price) }]}
         />
+        {product.images.length > 1 ? (
+          <div className="relative z-10 mt-4 flex gap-3 overflow-x-auto">
+            {product.images.map((image, index) => (
+              <button
+                key={image.id}
+                type="button"
+                data-cursor
+                aria-label={`Show image ${index + 1} of ${product.images.length}`}
+                aria-pressed={index === selectedIndex}
+                onClick={() => setSelectedIndex(index)}
+                className={`flex-shrink-0 overflow-hidden rounded-xl border-2 transition-colors ${
+                  index === selectedIndex ? "border-[var(--color-signal)]" : "border-transparent"
+                }`}
+              >
+                <img src={image.url} alt={image.alt ?? product.name} width={96} height={120} className="h-28 w-24 object-cover" />
+              </button>
+            ))}
+          </div>
+        ) : null}
       </div>
 
       {availableSizes.length > 0 ? (
@@ -491,6 +519,16 @@ export default function ProductPage() {
               <strong className="text-[var(--color-paper)]">Care:</strong> {product.care}
             </span>
           ) : null}
+          {product.length ? (
+            <span>
+              <strong className="text-[var(--color-paper)]">Length:</strong> {product.length}
+            </span>
+          ) : null}
+          {product.blouse ? (
+            <span>
+              <strong className="text-[var(--color-paper)]">Blouse:</strong> {product.blouse}
+            </span>
+          ) : null}
           <Link to="/shipping" data-cursor className="text-[var(--color-paper)] underline underline-offset-4 hover:text-[var(--color-signal)]">
             Returns &amp; exchanges on unworn items
           </Link>
@@ -531,8 +569,67 @@ export default function ProductPage() {
               />
             </div>
           </div>
-          {pincode.length === 6 && !pincodeEstimate ? (
-            <p className="mt-2 text-xs text-[var(--color-signal)]">Enter a valid 6-digit Indian pincode starting with 1–9.</p>
+          {outOfStock ? (
+            <form
+              onSubmit={async (event) => {
+                event.preventDefault();
+                setNotifyError(null);
+                setNotifyStatus(null);
+                const targetSlug = canonicalSlug ?? product.slug;
+                setNotifySubmitting(true);
+                try {
+                  const { data } = await api.post<{ message: string }>(
+                    `/products/${encodeURIComponent(targetSlug)}/notify-me`,
+                    { email: notifyEmail.trim() },
+                  );
+                  setNotifyStatus(
+                    data?.message || "You're on the list — we'll email you when it's back.",
+                  );
+                  setNotifyEmail("");
+                } catch (err) {
+                  setNotifyError(
+                    extractApiErrorMessage(err, "Enter a valid email address to join the waitlist."),
+                  );
+                } finally {
+                  setNotifySubmitting(false);
+                }
+              }}
+              className="mt-4 rounded-2xl border border-white/10 bg-[var(--color-void)] p-3.5"
+            >
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--color-signal)]">
+                Out of stock · Notify me
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <input
+                  type="email"
+                  required
+                  aria-label="Email for back-in-stock alert"
+                  placeholder="you@example.com"
+                  value={notifyEmail}
+                  onChange={(e) => setNotifyEmail(e.target.value)}
+                  className="min-h-10 min-w-0 flex-1 rounded-xl border border-white/15 bg-[var(--color-panel)] px-3 text-xs text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
+                />
+                <Button type="submit" variant="outline" disabled={notifySubmitting} className="min-h-10 px-4 text-xs">
+                  {notifySubmitting ? "Saving…" : "Notify me"}
+                </Button>
+              </div>
+              {notifyStatus ? (
+                <p role="status" className="mt-2 text-xs text-[var(--color-paper)]">
+                  {notifyStatus}
+                </p>
+              ) : null}
+              {notifyError ? (
+                <p role="alert" className="mt-2 text-xs text-[var(--color-signal)]">
+                  {notifyError}
+                </p>
+              ) : null}
+            </form>
+          ) : null}
+
+          {pincode.length > 0 && !pincodeEstimate ? (
+            <p role="alert" className="mt-2 text-xs text-[var(--color-signal)]">
+              Enter a valid 6-digit PIN.
+            </p>
           ) : pincodeEstimate ? (
             <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--color-paper)]">
               <span>{pincodeEstimate.windowLabel}</span>
@@ -572,26 +669,6 @@ export default function ProductPage() {
         </div>
       </section>
 
-      {product.images.length > 1 ? (
-        <div className="relative z-10 mt-10 hidden gap-4 overflow-x-auto md:flex">
-          {product.images.map((image, index) => (
-            <button
-              key={image.id}
-              type="button"
-              data-cursor
-              aria-label={`Show image ${index + 1} of ${product.images.length}`}
-              aria-pressed={index === selectedIndex}
-              onClick={() => setSelectedIndex(index)}
-              className={`flex-shrink-0 overflow-hidden rounded-xl border-2 transition-colors ${
-                index === selectedIndex ? "border-[var(--color-signal)]" : "border-transparent"
-              }`}
-            >
-              <img src={image.url} alt={image.alt ?? product.name} width={128} height={160} className="h-40 w-32 object-cover" />
-            </button>
-          ))}
-        </div>
-      ) : null}
-
       <PageOverlay>
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[var(--color-void)]/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-12px_32px_rgb(0_0_0/0.25)] backdrop-blur-xl md:hidden">
           <Button variant="primary" disabled={outOfStock} onClick={handleAddToBag} className="w-full">
@@ -615,6 +692,46 @@ export default function ProductPage() {
           <h2 className="font-display text-2xl text-[var(--color-paper)]">You might also like</h2>
           <div className="mt-6">
             <ProductGrid products={related} />
+          </div>
+        </section>
+      ) : null}
+
+      {recentViews.filter((item) => item.id !== product.id && Number(item.price) >= 99).length > 0 ? (
+        <section className="relative z-10 mt-20">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-signal)]">
+            Jump back in
+          </p>
+          <h2 className="mt-2 font-display text-2xl text-[var(--color-paper)]">Recently viewed</h2>
+          <div className="mt-5 flex gap-3 overflow-x-auto pb-2">
+            {recentViews
+              .filter((item) => item.id !== product.id && Number(item.price) >= 99)
+              .slice(0, 6)
+              .map((item) => (
+                <Link
+                  key={item.id}
+                  to={`/product/${toCleanSlug(item.slug || item.name)}`}
+                  data-cursor
+                  className="group w-36 flex-none overflow-hidden rounded-2xl border border-white/10 bg-[var(--color-panel)] transition-colors hover:border-white/25"
+                >
+                  {item.image ? (
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      width={144}
+                      height={180}
+                      className="aspect-[4/5] w-full object-cover"
+                    />
+                  ) : (
+                    <div className="aspect-[4/5] w-full bg-black/40" />
+                  )}
+                  <div className="p-2.5">
+                    <p className="truncate text-xs text-[var(--color-paper)]">{item.name}</p>
+                    <p className="mt-0.5 font-mono text-[11px] text-[var(--color-signal)]">
+                      {formatINR(item.price)}
+                    </p>
+                  </div>
+                </Link>
+              ))}
           </div>
         </section>
       ) : null}

@@ -1,7 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Clock, Search, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { SearchResultsSkeleton } from "@/components/feedback/Skeleton";
 import { handleDialogKeyDown, useDialogFocusRestore } from "@/components/ui/dialogKeyboard";
@@ -24,6 +24,7 @@ export function SearchModal() {
   const close = useSearchStore((state) => state.close);
   const reduceMotion = useReducedMotion();
   const navigate = useNavigate();
+  const location = useLocation();
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const recentSearches = usePreferencesStore((state) => state.recentSearches);
@@ -42,6 +43,11 @@ export function SearchModal() {
   useEffect(() => {
     if (!isOpen) setQuery("");
   }, [isOpen]);
+
+  // Ensure search modal closes and unmounts immediately on route changes
+  useEffect(() => {
+    close();
+  }, [close, location.pathname, location.search]);
 
   const intent = useMemo(
     () => parseSearchIntent(debouncedQuery, categories ?? []),

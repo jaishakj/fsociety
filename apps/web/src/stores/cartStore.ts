@@ -315,6 +315,13 @@ export const useCartStore = create<CartState>()(
           savedForLater,
         } as CartState;
       },
+      onRehydrateStorage: () => (state) => {
+        if (!state) return;
+        const validItems = state.items.filter((item) => Number(item.price) >= 99);
+        const validSaved = state.savedForLater.filter((item) => Number(item.price) >= 99);
+        if (validItems.length !== state.items.length) state.items = validItems;
+        if (validSaved.length !== state.savedForLater.length) state.savedForLater = validSaved;
+      },
     },
   ),
 );

@@ -46,6 +46,15 @@ export const useRecentlyViewedStore = create<RecentlyViewedState>()(
         }),
       clear: () => set({ items: [] }),
     }),
-    { name: "fsociety-recent-views" },
+    {
+      name: "fsociety-recent-views",
+      onRehydrateStorage: () => (state) => {
+        if (!state) return;
+        const valid = state.items.filter((item) => Number(item.price) >= 99);
+        if (valid.length !== state.items.length) {
+          state.items = valid;
+        }
+      },
+    },
   ),
 );

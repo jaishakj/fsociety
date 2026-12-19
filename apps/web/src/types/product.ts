@@ -24,6 +24,8 @@ export interface Product {
   images: ProductImage[];
   fabric?: string | null;
   care?: string | null;
+  length?: string | null;
+  blouse?: string | null;
   model_fit?: string | null;
 }
 

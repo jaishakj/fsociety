@@ -155,6 +155,13 @@ export const useWishlistStore = create<WishlistState>()(
           : [...DEFAULT_WISHLIST_FOLDERS];
         return { ...raw, items, folders } as WishlistState;
       },
+      onRehydrateStorage: () => (state) => {
+        if (!state) return;
+        const valid = state.items.filter((item) => Number(item.price) >= 99);
+        if (valid.length !== state.items.length) {
+          state.items = valid;
+        }
+      },
     },
   ),
 );

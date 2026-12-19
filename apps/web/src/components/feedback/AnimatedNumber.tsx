@@ -1,4 +1,3 @@
-import { useAnimatedCounter } from "@/hooks/useAnimatedCounter";
 import { cn } from "@/lib/utils";
 
 export function AnimatedNumber({
@@ -14,25 +13,16 @@ export function AnimatedNumber({
   suffix?: string;
   className?: string;
 }) {
-  const display = useAnimatedCounter(value, { decimals });
-  const format = (number: number) =>
-    new Intl.NumberFormat("en-IN", {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals,
-    }).format(number);
+  const formatted = new Intl.NumberFormat("en-IN", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(value);
 
   return (
     <span className={cn("tabular-nums", className)}>
-      <span aria-hidden="true">
-        {prefix}
-        {format(display)}
-        {suffix}
-      </span>
-      <span className="sr-only">
-        {prefix}
-        {format(value)}
-        {suffix}
-      </span>
+      {prefix}
+      {formatted}
+      {suffix}
     </span>
   );
 }
