@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 
 import { ProductGridSkeleton } from "@/components/feedback/Skeleton";
 import { DepthStackHero } from "@/components/hero/DepthStackHero";
+import { ProductShowcaseSlider } from "@/components/home/ProductShowcaseSlider";
 import { Magnetic } from "@/components/interactions/Magnetic";
 import { ProductCard } from "@/components/product/ProductCard";
 import { AmbientGlow } from "@/components/ui/AmbientGlow";
@@ -127,7 +128,14 @@ export default function HomePage() {
       ) : null}
 
       {dressesForVisit.length > 0 ? (
-        <ProductSection eyebrow="Beyond the latest drop" title="The clothing edit" products={dressesForVisit} href="/shop" linkLabel="Browse all styles" />
+        <ProductShowcaseSlider
+          eyebrow="Beyond the latest drop"
+          title="The clothing edit"
+          subtitle="Tap any card or use the arrows to expand silhouettes across the current drop."
+          products={dressesForVisit}
+          href="/shop"
+          linkLabel="Browse all styles"
+        />
       ) : null}
 
       <section className="relative z-10 mt-20 grid overflow-hidden rounded-3xl bg-[var(--color-signal)] text-[var(--color-void)] md:grid-cols-[1fr_auto] md:items-end">
