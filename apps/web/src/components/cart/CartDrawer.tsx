@@ -90,7 +90,7 @@ export function CartDrawer() {
       {isOpen ? (
         <motion.div
           key="cart-backdrop"
-          className="fixed inset-0 z-[997] bg-black/60"
+          className="apple-glass-backdrop fixed inset-0 z-[997]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -106,7 +106,7 @@ export function CartDrawer() {
           aria-modal="true"
           aria-labelledby="bag-title"
           onKeyDown={(event) => handleDialogKeyDown(event, close)}
-          className="fixed inset-y-0 right-0 z-[998] flex w-full max-w-sm flex-col overflow-y-auto border-l border-white/10 bg-[var(--color-panel)] p-6"
+          className="apple-glass-drawer fixed inset-y-0 right-0 z-[998] flex w-full max-w-sm flex-col overflow-y-auto p-6"
           initial={reduceMotion ? { opacity: 0 } : { x: "100%" }}
           animate={reduceMotion ? { opacity: 1 } : { x: 0 }}
           exit={reduceMotion ? { opacity: 0 } : { x: "100%" }}

@@ -17,7 +17,9 @@ body {
   color: var(--color-paper);
   font-family: var(--font-body);
   font-optical-sizing: auto;
-  letter-spacing: -0.006em;
+  font-size: 16px;
+  line-height: 1.56;
+  letter-spacing: -0.008em;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -442,20 +444,37 @@ a {
 
 .font-display {
   font-family: var(--font-display);
-  font-weight: 500;
+  font-weight: 600;
   font-optical-sizing: auto;
   font-feature-settings: "liga" 1, "dlig" 1, "kern" 1;
-  letter-spacing: -0.022em;
-  line-height: 1.02;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
   text-wrap: balance;
   min-width: 0;
   overflow-wrap: break-word;
 }
 
+h1.font-display {
+  letter-spacing: -0.032em;
+  line-height: 1;
+}
+
+h2.font-display {
+  letter-spacing: -0.024em;
+  line-height: 1.08;
+}
+
+h3.font-display {
+  font-weight: 600;
+  letter-spacing: -0.014em;
+  line-height: 1.18;
+}
+
 .font-mono {
   font-family: var(--font-mono);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.025em;
 }
 
 .cursor-dot-position,

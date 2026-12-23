@@ -189,7 +189,7 @@ export function NavBar() {
         {mobileOpen ? (
           <motion.div
             key="mobile-nav-backdrop"
-            className="fixed inset-0 z-[997] bg-black/60 backdrop-blur-sm lg:hidden"
+            className="apple-glass-backdrop fixed inset-0 z-[997] lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -206,7 +206,7 @@ export function NavBar() {
             aria-modal="true"
             aria-label="Mobile navigation"
             onKeyDown={(event) => handleDialogKeyDown(event, () => setMobileOpen(false))}
-            className="fixed inset-x-4 top-4 z-[998] rounded-2xl border border-white/15 bg-[var(--color-panel)]/95 p-6 shadow-2xl backdrop-blur-xl lg:hidden"
+            className="apple-glass-modal fixed inset-x-4 top-4 z-[998] rounded-3xl p-6 lg:hidden"
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
             animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}

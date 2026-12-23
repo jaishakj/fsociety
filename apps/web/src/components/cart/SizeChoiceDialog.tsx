@@ -24,7 +24,7 @@ export function SizeChoiceDialog() {
       {pending ? (
         <motion.div
           key="size-backdrop"
-          className="fixed inset-0 z-[1100] bg-black/70 backdrop-blur-sm"
+          className="apple-glass-backdrop fixed inset-0 z-[1100]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -48,7 +48,7 @@ export function SizeChoiceDialog() {
               aria-modal="true"
               aria-labelledby="size-dialog-title"
               onKeyDown={(event) => handleDialogKeyDown(event, close)}
-              className="w-full max-w-md rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6 shadow-2xl sm:p-8"
+              className="apple-glass-modal w-full max-w-md rounded-3xl p-6 sm:p-8"
               initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98 }}
               animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
               exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}

@@ -93,7 +93,7 @@ export default function HomePage() {
       <section className="relative z-10 mt-20">
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-signal)]">Find your edit</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-signal)]">Find your edit</p>
             <h2 className="mt-2 font-display text-3xl text-[var(--color-paper)]">Shop by category</h2>
           </div>
           <Link to="/shop" className="shrink-0 text-sm text-[var(--color-steel)] transition-colors hover:text-[var(--color-paper)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)]">All styles <span aria-hidden="true">↗</span></Link>
@@ -140,7 +140,7 @@ export default function HomePage() {
 
       <section className="relative z-10 mt-20 grid overflow-hidden rounded-3xl bg-[var(--color-signal)] text-[var(--color-void)] md:grid-cols-[1fr_auto] md:items-end">
         <div className="p-7 sm:p-10">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em]">Wear your own point of view</p>
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em]">Wear your own point of view</p>
           <h2 className="mt-4 max-w-2xl font-display text-3xl leading-tight sm:text-5xl">A little less expected. A lot more you.</h2>
         </div>
         <Link to="/shop" className="mx-7 mb-7 inline-flex items-center gap-2 self-end text-sm font-semibold underline decoration-current/40 underline-offset-4 transition-opacity hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-void)] sm:mx-10 sm:mb-10">
@@ -151,7 +151,7 @@ export default function HomePage() {
       <section className="relative z-10 mt-20">
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-signal)]">Fresh from the collection</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-signal)]">Fresh from the collection</p>
             <h2 className="mt-2 font-display text-3xl text-[var(--color-paper)]">New arrivals</h2>
           </div>
           <Link to="/shop" data-cursor className="shrink-0 text-sm text-[var(--color-steel)] transition-colors hover:text-[var(--color-paper)]">View all</Link>
@@ -206,7 +206,7 @@ export default function HomePage() {
       <section className="relative z-10 mt-20 rounded-3xl border border-white/10 bg-[var(--color-panel)] p-7 sm:p-10">
         <div className="grid gap-8 md:grid-cols-[1.2fr_1fr] md:items-center">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-signal)]">
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-signal)]">
               Built in Chennai
             </p>
             <h2 className="mt-3 font-display text-3xl text-[var(--color-paper)] sm:text-4xl">
@@ -237,7 +237,7 @@ export default function HomePage() {
 
       <section className="relative z-10 mt-20 flex flex-col items-start justify-between gap-6 border-t border-white/10 pt-8 sm:flex-row sm:items-end">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--color-steel)]">FSOCIETY / New collection</p>
+          <p className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--color-steel)]">FSOCIETY / New collection</p>
           <h2 className="mt-3 font-display text-3xl text-[var(--color-paper)] sm:text-4xl">Your next favourite starts here.</h2>
         </div>
         <Link to="/shop"><Magnetic strength={6}><Button>Explore all styles</Button></Magnetic></Link>
@@ -256,7 +256,7 @@ function ProductSection({ eyebrow, title, products, href, linkLabel }: {
   return (
     <section className="relative z-10 mt-20">
       <div className="mb-7 flex items-end justify-between gap-4">
-        <div><p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-signal)]">{eyebrow}</p><h2 className="mt-2 font-display text-3xl text-[var(--color-paper)]">{title}</h2></div>
+        <div><p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-signal)]">{eyebrow}</p><h2 className="mt-2 font-display text-3xl text-[var(--color-paper)]">{title}</h2></div>
         <Link to={href} className="shrink-0 text-sm text-[var(--color-steel)] transition-colors hover:text-[var(--color-paper)]">{linkLabel}</Link>
       </div>
       <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-5 lg:grid-cols-4">{products.map((product) => <ProductCard key={product.id} product={product} />)}</div>

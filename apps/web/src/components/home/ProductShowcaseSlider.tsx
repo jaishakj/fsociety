@@ -766,7 +766,7 @@ export function ProductShowcaseSlider({
 
               {/* Top-left category label + top-right price (crossfades out when elaborated) */}
               <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-5 sm:p-6">
-                <span className="font-display text-sm font-medium tracking-tight text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] sm:text-base">
+                <span className="font-display text-base font-semibold tracking-tight text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)] sm:text-lg">
                   {categoryLabel}
                 </span>
                 {product.stock <= 0 ? (
@@ -791,7 +791,7 @@ export function ProductShowcaseSlider({
                   ref={(el) => {
                     getOrCreateCardRef(virtualIndex).title = el;
                   }}
-                  className="origin-bottom-left line-clamp-2 font-display text-base font-medium leading-tight tracking-tight text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)] will-change-transform sm:text-lg"
+                  className="origin-bottom-left line-clamp-2 font-display text-lg font-semibold leading-tight tracking-[-0.015em] text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)] will-change-transform sm:text-xl"
                 >
                   {product.name}
                 </h3>

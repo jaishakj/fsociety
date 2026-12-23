@@ -25,9 +25,9 @@ export function ConsentBanner() {
           animate={{ opacity: 1, y: 0 }}
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
           transition={reduceMotion ? { duration: 0.12 } : enterTransition}
-          className="fixed inset-x-0 bottom-0 z-[60] border-t border-white/15 bg-[var(--color-panel)]/95 px-4 py-3 text-xs text-[var(--color-steel)] shadow-[0_-12px_36px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:px-6"
+          className="apple-glass-pill fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-6xl rounded-2xl px-4 py-3 text-xs text-[var(--color-steel)] sm:inset-x-5 sm:bottom-4 sm:px-5"
         >
-          <div className="mx-auto flex max-w-6xl flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div className="space-y-1">
               <p className="leading-relaxed text-[var(--color-paper)]">
                 Essential browser storage keeps your bag and wishlist working.{" "}
@@ -53,7 +53,7 @@ export function ConsentBanner() {
                 onClick={() =>
                   setConsent({ decided: true, functional: true, personalization: false })
                 }
-                className="min-h-9 rounded-full border border-white/15 px-3.5 text-xs text-[var(--color-paper)] hover:bg-white/5"
+                className="min-h-9 rounded-full border border-white/20 bg-white/[0.06] px-3.5 text-xs font-medium text-[var(--color-paper)] transition-colors hover:bg-white/[0.12]"
               >
                 Essential only
               </button>
@@ -67,7 +67,7 @@ export function ConsentBanner() {
                     personalization: personalizeChecked,
                   })
                 }
-                className="min-h-9 rounded-full bg-[var(--color-signal)] px-4 text-xs font-medium text-[var(--color-void)]"
+                className="min-h-9 rounded-full bg-[var(--color-signal)] px-4 text-xs font-semibold text-[#fff8f6] shadow-[0_6px_18px_-6px_rgba(255,69,58,0.6),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all hover:brightness-110"
               >
                 Save preferences
               </button>

@@ -96,7 +96,7 @@ export function SearchModal() {
       {isOpen ? (
         <motion.div
           key="search-backdrop"
-          className="fixed inset-0 z-[997] bg-black/60"
+          className="apple-glass-backdrop fixed inset-0 z-[997]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -112,7 +112,7 @@ export function SearchModal() {
           aria-modal="true"
           aria-label="Search products"
           onKeyDown={(event) => handleDialogKeyDown(event, close)}
-          className="fixed inset-x-4 top-20 z-[998] mx-auto max-h-[calc(100dvh-6rem)] max-w-xl overflow-y-auto rounded-3xl border border-white/10 bg-[var(--color-panel)] p-4"
+          className="apple-glass-modal fixed inset-x-4 top-20 z-[998] mx-auto max-h-[calc(100dvh-6rem)] max-w-xl overflow-y-auto rounded-3xl p-4 sm:p-5"
           initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
           animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
