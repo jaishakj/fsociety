@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  --color-void: #0b0b0e;
-  --color-panel: #17181c;
-  --color-paper: #edede8;
-  --color-steel: #b0b6c7;
-  --color-signal: #ff2e43;
-  --color-signal-dim: #7a1420;
+  --color-void: #140404;
+  --color-panel: #1f0a0b;
+  --color-paper: #f3ece6;
+  --color-steel: #c7b0a8;
+  --color-signal: #ff3b30;
+  --color-signal-dim: #7a140c;
 
   --font-display: "Clash Display", "General Sans", sans-serif;
   --font-body: "General Sans", system-ui, sans-serif;
@@ -16,22 +16,105 @@
 :root {
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring-soft: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --glass-bg: rgb(241 229 224 / 0.72);
+  --glass-bg-scrolled: rgb(245 236 232 / 0.96);
+  --glass-border: rgb(255 245 240 / 0.52);
+  --glass-ink: #1a0707;
+  --glass-hover: rgb(26 7 7 / 0.08);
+  --glass-active: rgb(26 7 7 / 0.12);
   color-scheme: dark;
 }
 
 /*
- * Light theme derived from the existing void / panel / paper / signal palette.
- * The dark theme remains the untouched default identity; this alternate is an
- * opt-in inversion that keeps the same typography, accents and layout rhythm.
+ * Global Osklen SS26-inspired solar crimson atmospheric backdrop.
+ * Deep oxblood/crimson outer corners radiating into a warm burnt-orange corona
+ * at the top center, softening smoothly into dark espresso-oxblood below the fold
+ * so every product card, text block, and checkout panel stays razor-sharp.
+ */
+.solar-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #140404;
+  background-image:
+    radial-gradient(ellipse 62% 46% at 50% 4%, rgb(238 98 14 / 0.86) 0%, rgb(194 46 8 / 0.62) 34%, rgb(118 10 6 / 0.42) 66%, transparent 100%),
+    radial-gradient(circle 42vw at 50% 28%, rgb(255 128 38 / 0.36) 0%, rgb(208 58 10 / 0.24) 44%, transparent 74%),
+    radial-gradient(ellipse 75% 65% at 10% 10%, rgb(106 2 1 / 0.92) 0%, transparent 65%),
+    radial-gradient(ellipse 75% 65% at 90% 10%, rgb(130 2 3 / 0.9) 0%, transparent 65%),
+    linear-gradient(180deg, #5c0605 0%, #3b0505 26%, #1d0607 58%, #120405 100%);
+}
+
+/* Subtle organic grain prevents banding across the crimson-to-amber halo */
+.solar-atmosphere::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+.osklen-glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--glass-ink);
+  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  box-shadow: 0 6px 24px -8px rgb(0 0 0 / 0.28);
+  transition: background-color 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.osklen-glass--scrolled {
+  background: var(--glass-bg-scrolled);
+  box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.42);
+}
+
+.osklen-hero-card {
+  background:
+    radial-gradient(ellipse 68% 72% at 62% 52%, rgb(255 124 34 / 0.56) 0%, rgb(214 58 8 / 0.34) 38%, rgb(92 8 6 / 0.45) 72%, rgb(34 4 5 / 0.72) 100%),
+    linear-gradient(180deg, rgb(66 6 5 / 0.58) 0%, rgb(30 5 6 / 0.68) 100%);
+  border-color: rgb(255 190 155 / 0.16);
+  box-shadow:
+    0 28px 80px -24px rgb(0 0 0 / 0.65),
+    inset 0 1px 0 rgb(255 215 190 / 0.14);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/*
+ * Light theme derived from the warm solar / oxblood palette.
+ * Keeps the same typography, accents, and frosted split navbar.
  */
 [data-theme="light"] {
-  --color-void: #f2efe8;
-  --color-panel: #fbf9f4;
-  --color-paper: #121216;
-  --color-steel: #505460;
-  --color-signal: #d31830;
-  --color-signal-dim: #f7e2e4;
+  --color-void: #f5ebe4;
+  --color-panel: #fdf9f5;
+  --color-paper: #1a0b0b;
+  --color-steel: #5f4a46;
+  --color-signal: #c92116;
+  --color-signal-dim: #f6dfd7;
+  --glass-bg: rgb(255 250 246 / 0.76);
+  --glass-bg-scrolled: rgb(255 251 248 / 0.96);
+  --glass-border: rgb(26 11 11 / 0.14);
+  --glass-ink: #1a0b0b;
+  --glass-hover: rgb(26 11 11 / 0.06);
+  --glass-active: rgb(26 11 11 / 0.11);
   color-scheme: light;
+}
+
+[data-theme="light"] .solar-atmosphere {
+  background-color: #f5ebe4;
+  background-image:
+    radial-gradient(ellipse 66% 48% at 50% 0%, rgb(240 120 56 / 0.28) 0%, rgb(214 72 34 / 0.12) 48%, transparent 100%),
+    linear-gradient(180deg, #f7e6da 0%, #f5ebe4 42%, #f2ebe6 100%);
+}
+
+[data-theme="light"] .osklen-hero-card {
+  background:
+    radial-gradient(ellipse 68% 72% at 62% 52%, rgb(244 128 60 / 0.22) 0%, rgb(218 82 36 / 0.1) 45%, rgb(255 250 246 / 0.78) 100%),
+    rgb(255 250 246 / 0.85);
+  border-color: rgb(26 11 11 / 0.12);
+  box-shadow: 0 24px 64px -28px rgb(80 24 12 / 0.22);
 }
 
 /* Invert the translucent hairlines and overlays that are hard-coded as white

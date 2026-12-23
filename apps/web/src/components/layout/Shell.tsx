@@ -18,7 +18,8 @@ import { FireflyField } from "@/components/ui/FireflyField";
 export function Shell() {
   return (
     <ParticleBurstProvider>
-      <div className="relative isolate min-h-screen bg-[var(--color-void)] px-4 pb-4 pt-4">
+      <div className="relative isolate min-h-screen bg-transparent px-4 pb-4 pt-3">
+        <div aria-hidden="true" className="solar-atmosphere" />
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>

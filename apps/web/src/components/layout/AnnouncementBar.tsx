@@ -18,7 +18,7 @@ export function AnnouncementBar() {
     <div
       role="region"
       aria-label="Store shipping announcement"
-      className="mx-auto mb-2 flex max-w-6xl items-center justify-between gap-2 rounded-full border border-white/10 bg-[var(--color-panel)]/90 px-4 py-1.5 text-[11px] text-[var(--color-paper)]"
+      className="relative z-20 mx-auto mb-2 flex max-w-6xl items-center justify-between gap-2 rounded-lg border border-white/15 bg-black/20 px-3 py-1 text-[11px] text-[var(--color-paper)] backdrop-blur-md"
     >
       <span className="w-6 shrink-0" aria-hidden="true" />
       <p className="inline-flex items-center gap-2 text-center font-mono tracking-wide">
@@ -37,7 +37,7 @@ export function AnnouncementBar() {
             // Ignore storage errors.
           }
         }}
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--color-steel)] transition-colors hover:bg-white/10 hover:text-[var(--color-paper)]"
+        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[var(--color-paper)]/75 transition-colors hover:bg-white/10 hover:text-[var(--color-paper)]"
       >
         <X size={12} aria-hidden="true" />
       </button>

@@ -4,7 +4,12 @@ import { Moon, Sun } from "lucide-react";
 import { durations } from "@/animations/presets";
 import { useThemeReveal } from "@/hooks/useThemeReveal";
 
-export function ThemeToggle() {
+interface ThemeToggleProps {
+  className?: string;
+  iconSize?: number;
+}
+
+export function ThemeToggle({ className, iconSize = 16 }: ThemeToggleProps) {
   const { theme, revealTheme } = useThemeReveal();
   const reduceMotion = useReducedMotion();
   const next = theme === "dark" ? "light" : "dark";
@@ -18,7 +23,10 @@ export function ThemeToggle() {
       title={label}
       aria-pressed={theme === "light"}
       onClick={(event) => revealTheme(next, event)}
-      className="relative flex min-h-12 min-w-10 items-center justify-center overflow-hidden rounded-full text-[var(--color-paper)] transition-colors hover:bg-white/5 sm:min-w-12"
+      className={
+        className ??
+        "relative flex min-h-12 min-w-10 items-center justify-center overflow-hidden rounded-full text-[var(--color-paper)] transition-colors hover:bg-white/5 sm:min-w-12"
+      }
     >
       <span className="relative grid h-[18px] w-[18px] place-items-center" aria-hidden="true">
         <AnimatePresence mode="wait" initial={false}>
@@ -30,7 +38,7 @@ export function ThemeToggle() {
             transition={{ duration: reduceMotion ? durations.instant : durations.fast }}
             className="absolute inset-0 grid place-items-center"
           >
-            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+            {theme === "dark" ? <Sun size={iconSize} /> : <Moon size={iconSize} />}
           </motion.span>
         </AnimatePresence>
       </span>
