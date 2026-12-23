@@ -8,9 +8,11 @@
   --color-signal: #ff3b30;
   --color-signal-dim: #7a140c;
 
-  --font-display: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Canela / Graphik / Maison Neue placed first so licensed local @font-face files activate automatically.
+   * Free Google Fonts equivalents (Cormorant Garamond + DM Sans + IBM Plex Mono) deliver the same sculptural luxury editorial vibe. */
+  --font-display: "Canela", "Cormorant Garamond", Georgia, serif;
+  --font-body: "Graphik", "Maison Neue", "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "Maison Neue Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root {
