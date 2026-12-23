@@ -8,9 +8,9 @@
   --color-signal: #ff3b30;
   --color-signal-dim: #7a140c;
 
-  --font-display: "Clash Display", "General Sans", sans-serif;
-  --font-body: "General Sans", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root {
