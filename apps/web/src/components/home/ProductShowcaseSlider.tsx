@@ -594,7 +594,7 @@ export function ProductShowcaseSlider({
         className="mb-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"
       >
         <div className="max-w-xl">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-signal)]">
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-[var(--color-steel)]">
             {eyebrow}
           </p>
           <h2 className="mt-2 font-display text-3xl text-[var(--color-paper)] sm:text-4xl">
@@ -615,7 +615,7 @@ export function ProductShowcaseSlider({
                 {linkLabel}
                 <ArrowUpRight size={13} aria-hidden="true" />
               </Link>
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--color-steel)]">
+              <span className="font-mono text-xs uppercase tracking-[0.12em] text-[var(--color-steel)]">
                 {String(activeNumber).padStart(2, "0")} / {String(count).padStart(2, "0")}
               </span>
             </div>
@@ -770,7 +770,7 @@ export function ProductShowcaseSlider({
                   {categoryLabel}
                 </span>
                 {product.stock <= 0 ? (
-                  <span className="rounded-full border border-white/20 bg-black/60 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-white/85 backdrop-blur">
+                  <span className="rounded-full border border-white/20 bg-black/65 px-2.5 py-0.5 font-mono text-xs uppercase tracking-wider text-white/90 backdrop-blur">
                     Sold out
                   </span>
                 ) : (

@@ -138,7 +138,7 @@ export function NavBar() {
           >
             <Heart size={15} aria-hidden="true" />
             {wishlistCount > 0 ? (
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-signal)] px-1 text-[9px] font-bold text-white">
+              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--color-signal)] px-1 text-xs font-semibold tabular-nums text-white">
                 {wishlistCount}
               </span>
             ) : null}
@@ -161,7 +161,7 @@ export function NavBar() {
             <span className="hidden sm:inline">Bag</span>
             <ShoppingBag size={15} aria-hidden="true" />
             {cartCount > 0 ? (
-              <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-signal)] px-1 text-[9px] font-bold text-white">
+              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--color-signal)] px-1 text-xs font-semibold tabular-nums text-white">
                 {cartCount}
               </span>
             ) : null}

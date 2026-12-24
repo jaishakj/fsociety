@@ -18,7 +18,7 @@ export function AnnouncementBar() {
     <div
       role="region"
       aria-label="Store shipping announcement"
-      className="relative z-20 mx-auto mb-2 flex max-w-6xl items-center justify-between gap-2 rounded-lg border border-white/15 bg-black/20 px-3 py-1 text-[11px] text-[var(--color-paper)] backdrop-blur-md"
+      className="relative z-20 mx-auto mb-2 flex max-w-6xl items-center justify-between gap-2 rounded-lg border border-white/15 bg-black/20 px-3 py-1 text-xs text-[var(--color-paper)] backdrop-blur-md"
     >
       <span className="w-6 shrink-0" aria-hidden="true" />
       <p className="inline-flex items-center gap-2 text-center font-mono tracking-wide">

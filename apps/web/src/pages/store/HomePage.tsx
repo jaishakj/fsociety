@@ -70,6 +70,32 @@ export default function HomePage() {
     setDressesForVisit(chooseVisitRecommendations(dressProducts, "fsociety.home.dresses", dressProducts.length));
   }, [dressProducts]);
 
+  const categoryTiles = useMemo(() => {
+    if (!categories?.length) return [];
+    const bySlug = new Map<string, { count: number; image: string | null }>();
+    for (const product of products) {
+      const slug = product.category.slug;
+      const existing = bySlug.get(slug) ?? { count: 0, image: null };
+      existing.count += 1;
+      if (!existing.image && product.images[0]?.url) {
+        existing.image = product.images[0].url;
+      }
+      bySlug.set(slug, existing);
+    }
+    return categories
+      .map((category) => {
+        const meta = bySlug.get(category.slug);
+        return {
+          id: category.id,
+          slug: category.slug,
+          name: formatCategoryLabel(category.name),
+          count: meta?.count ?? 0,
+          image: meta?.image ?? null,
+        };
+      })
+      .filter((tile) => tile.count > 0 && Boolean(tile.image));
+  }, [categories, products]);
+
   const pieceCount = data?.total ?? products.length;
 
   return (
@@ -93,24 +119,45 @@ export default function HomePage() {
       <section className="relative z-10 mt-20">
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-signal)]">Find your edit</p>
-            <h2 className="mt-2 font-display text-3xl text-[var(--color-paper)]">Shop by category</h2>
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-[var(--color-steel)]">Find your edit</p>
+            <h2 className="mt-2 font-display text-3xl text-[var(--color-paper)] sm:text-[40px]">Shop by category</h2>
           </div>
-          <Link to="/shop" className="shrink-0 text-sm text-[var(--color-steel)] transition-colors hover:text-[var(--color-paper)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)]">All styles <span aria-hidden="true">↗</span></Link>
+          <Link to="/shop" className="shrink-0 text-sm font-medium text-[var(--color-paper)] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)]">All styles <span aria-hidden="true">↗</span></Link>
         </div>
-        {categories?.length ? (
-          <div className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
-            {categories.map((category, index) => (
+        {categoryTiles.length ? (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {categoryTiles.map((tile) => (
               <Link
-                key={category.id}
-                to={`/shop?category=${encodeURIComponent(category.slug)}`}
-                className="group flex min-h-24 items-center justify-between bg-[var(--color-panel)] px-5 py-6 transition-colors hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[var(--color-signal)] sm:px-7"
+                key={tile.id}
+                to={`/shop?category=${encodeURIComponent(tile.slug)}`}
+                className="group relative flex aspect-[4/3] items-end overflow-hidden rounded-2xl border border-white/15 bg-[var(--color-panel)] p-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)]"
               >
-                <span className="flex items-center gap-4">
-                  <span className="font-mono text-xs text-[var(--color-signal)]">{String(index + 1).padStart(2, "0")}</span>
-                  <span className="font-display text-xl text-[var(--color-paper)]">{formatCategoryLabel(category.name)}</span>
-                </span>
-                <ArrowUpRight size={18} className="text-[var(--color-steel)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
+                {tile.image ? (
+                  <img
+                    src={tile.image}
+                    alt={tile.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                  />
+                ) : null}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/82 via-black/32 to-transparent"
+                />
+                <div className="relative z-10 flex w-full items-end justify-between gap-3">
+                  <div>
+                    <h3 className="text-xl font-semibold tracking-[-0.015em] text-white">
+                      {tile.name}
+                    </h3>
+                    <p className="mt-0.5 text-sm font-medium tabular-nums text-white/90">
+                      {tile.count} {tile.count === 1 ? "piece" : "pieces"}
+                    </p>
+                  </div>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-black/35 text-white backdrop-blur-sm transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </span>
+                </div>
               </Link>
             ))}
           </div>
@@ -140,7 +187,7 @@ export default function HomePage() {
 
       <section className="relative z-10 mt-20 grid overflow-hidden rounded-3xl bg-[var(--color-signal)] text-[var(--color-void)] md:grid-cols-[1fr_auto] md:items-end">
         <div className="p-7 sm:p-10">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em]">Wear your own point of view</p>
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.12em]">Wear your own point of view</p>
           <h2 className="mt-4 max-w-2xl font-display text-3xl leading-tight sm:text-5xl">A little less expected. A lot more you.</h2>
         </div>
         <Link to="/shop" className="mx-7 mb-7 inline-flex items-center gap-2 self-end text-sm font-semibold underline decoration-current/40 underline-offset-4 transition-opacity hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-void)] sm:mx-10 sm:mb-10">
@@ -151,7 +198,7 @@ export default function HomePage() {
       <section className="relative z-10 mt-20">
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-signal)]">Fresh from the collection</p>
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-[var(--color-steel)]">Fresh from the collection</p>
             <h2 className="mt-2 font-display text-3xl text-[var(--color-paper)]">New arrivals</h2>
           </div>
           <Link to="/shop" data-cursor className="shrink-0 text-sm text-[var(--color-steel)] transition-colors hover:text-[var(--color-paper)]">View all</Link>
@@ -206,7 +253,7 @@ export default function HomePage() {
       <section className="relative z-10 mt-20 rounded-3xl border border-white/10 bg-[var(--color-panel)] p-7 sm:p-10">
         <div className="grid gap-8 md:grid-cols-[1.2fr_1fr] md:items-center">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-signal)]">
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-[var(--color-steel)]">
               Built in Chennai
             </p>
             <h2 className="mt-3 font-display text-3xl text-[var(--color-paper)] sm:text-4xl">
@@ -256,7 +303,7 @@ function ProductSection({ eyebrow, title, products, href, linkLabel }: {
   return (
     <section className="relative z-10 mt-20">
       <div className="mb-7 flex items-end justify-between gap-4">
-        <div><p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-signal)]">{eyebrow}</p><h2 className="mt-2 font-display text-3xl text-[var(--color-paper)]">{title}</h2></div>
+        <div><p className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-[var(--color-steel)]">{eyebrow}</p><h2 className="mt-2 font-display text-3xl text-[var(--color-paper)] sm:text-[40px]">{title}</h2></div>
         <Link to={href} className="shrink-0 text-sm text-[var(--color-steel)] transition-colors hover:text-[var(--color-paper)]">{linkLabel}</Link>
       </div>
       <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-5 lg:grid-cols-4">{products.map((product) => <ProductCard key={product.id} product={product} />)}</div>

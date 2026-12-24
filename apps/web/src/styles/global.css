@@ -29,6 +29,24 @@ body {
   cursor: none;
 }
 
+body.cursor-default,
+body.cursor-default * {
+  cursor: auto;
+}
+
+body.cursor-default a,
+body.cursor-default button,
+body.cursor-default [role="button"],
+body.cursor-default label[for] {
+  cursor: pointer;
+}
+
+body.cursor-default input,
+body.cursor-default textarea,
+body.cursor-default select {
+  cursor: text;
+}
+
 .firefly-field {
   position: fixed;
   z-index: 0;

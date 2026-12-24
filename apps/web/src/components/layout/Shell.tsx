@@ -1,4 +1,5 @@
-import { Outlet } from "react-router-dom";
+import { useEffect } from "react";
+import { Outlet, useLocation } from "react-router-dom";
 
 import { PageTransition } from "@/animations/transitions/PageTransition";
 import { ScrollRestoration } from "@/animations/transitions/ScrollRestoration";
@@ -15,18 +16,40 @@ import { SearchModal } from "@/components/search/SearchModal";
 import { FallingLeavesField } from "@/components/ui/FallingLeavesField";
 import { FireflyField } from "@/components/ui/FireflyField";
 
+function isAtmosphericRoute(pathname: string): boolean {
+  return pathname === "/" || pathname.startsWith("/reality");
+}
+
 export function Shell() {
+  const { pathname } = useLocation();
+  const atmospheric = isAtmosphericRoute(pathname);
+
+  useEffect(() => {
+    document.body.classList.toggle("cursor-default", !atmospheric);
+    return () => {
+      document.body.classList.remove("cursor-default");
+    };
+  }, [atmospheric]);
+
   return (
     <ParticleBurstProvider>
-      <div className="relative isolate min-h-screen bg-transparent px-4 pb-4 pt-3">
-        <div aria-hidden="true" className="solar-atmosphere" />
+      <div
+        className={`relative isolate min-h-screen px-4 pb-4 pt-3 ${
+          atmospheric ? "bg-transparent" : "surface-calm"
+        }`}
+      >
+        {atmospheric ? <div aria-hidden="true" className="solar-atmosphere" /> : null}
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
         <IntroShowreel />
-        <FallingLeavesField />
-        <FireflyField />
-        <CustomCursor />
+        {atmospheric ? (
+          <>
+            <FallingLeavesField />
+            <FireflyField />
+            <CustomCursor />
+          </>
+        ) : null}
         <CartDrawer />
         <SizeChoiceDialog />
         <SearchModal />

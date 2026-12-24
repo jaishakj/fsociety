@@ -3,9 +3,7 @@ import { MapPin, MessageCircle, RotateCcw, Ruler, ShieldCheck, Truck, ZoomIn } f
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type TouchEvent } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
-import { DepthStackHero } from "@/components/hero/DepthStackHero";
 import { ProductDetailSkeleton } from "@/components/feedback/Skeleton";
-import { Magnetic } from "@/components/interactions/Magnetic";
 import { ProductGalleryLightbox } from "@/components/product/ProductGalleryLightbox";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { ProductSizePicker } from "@/components/product/ProductSizePicker";
@@ -13,7 +11,6 @@ import { SizeChartModal } from "@/components/product/SizeChartModal";
 import { HeartActionIcon, PlusMinusIcon } from "@/components/shared/MorphIcons";
 import { PageOverlay } from "@/components/shared/PageOverlay";
 import { PaymentBadges } from "@/components/shared/PaymentBadges";
-import { AmbientGlow } from "@/components/ui/AmbientGlow";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { StateMessage } from "@/components/ui/StateMessage";
@@ -218,11 +215,9 @@ export default function ProductPage() {
       animate={{ opacity: 1 }}
       transition={{ duration: reduceMotion ? 0.12 : 0.3 }}
     >
-      <AmbientGlow />
-
       <nav
         aria-label="Breadcrumb"
-        className="relative z-10 mt-4 flex min-w-0 flex-wrap items-center gap-2 text-xs text-[var(--color-steel)] sm:text-sm md:mt-6"
+        className="relative z-10 mt-4 flex min-w-0 flex-wrap items-center gap-2 text-xs text-[var(--color-steel)] sm:text-sm md:mt-5"
       >
         <Link to="/" data-cursor className="hover:text-[var(--color-paper)]">
           Home
@@ -241,7 +236,7 @@ export default function ProductPage() {
         <div
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="relative mx-auto aspect-[4/5] max-h-[68svh] overflow-hidden rounded-[28px] border border-white/10 bg-[var(--color-panel)]"
+          className="relative mx-auto aspect-[4/5] max-h-[42svh] w-full overflow-hidden rounded-2xl border border-white/10 bg-[var(--color-panel)]"
         >
           {activeImage ? (
             <button
@@ -263,63 +258,52 @@ export default function ProductPage() {
               Product image unavailable
             </div>
           )}
-          {product.images.length > 1 ? (
-            <span className="absolute bottom-3 left-3 rounded-full border border-white/10 bg-[var(--color-void)]/80 px-3 py-1.5 font-mono text-xs text-[var(--color-paper)] backdrop-blur">
-              {selectedIndex + 1} / {product.images.length}
-            </span>
-          ) : null}
           <button
             type="button"
-            data-cursor
             onClick={handleWishlistToggle}
             aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-            className="absolute right-3 top-3 flex min-h-12 min-w-12 items-center justify-center rounded-full border border-white/15 bg-[var(--color-void)]/80 text-[var(--color-paper)] backdrop-blur transition-colors hover:bg-[var(--color-panel)]"
+            className="absolute right-2.5 top-2.5 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur transition-colors hover:bg-black/75"
           >
-            <HeartActionIcon active={isWishlisted} size={18} />
+            <HeartActionIcon active={isWishlisted} size={16} />
           </button>
         </div>
 
+        {/* Compact swipe dots on mobile */}
         {product.images.length > 1 ? (
-          <div aria-label="Product photos" className="mobile-filter-scroll -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1">
+          <div aria-label="Product photo pagination" className="mt-2.5 flex items-center justify-center gap-1.5">
             {product.images.map((image, index) => (
               <button
                 key={image.id}
                 type="button"
-                data-cursor
                 aria-label={`Show image ${index + 1} of ${product.images.length}`}
                 aria-pressed={index === selectedIndex}
                 onClick={() => setSelectedIndex(index)}
-                className={`h-20 w-16 flex-none overflow-hidden rounded-xl border-2 bg-[var(--color-panel)] transition-colors ${
-                  index === selectedIndex ? "border-[var(--color-signal)]" : "border-white/10"
+                className={`h-2 rounded-full transition-all ${
+                  index === selectedIndex
+                    ? "w-5 bg-[var(--color-signal)]"
+                    : "w-2 bg-white/30"
                 }`}
-              >
-                <img src={image.url} alt="" className="h-full w-full object-cover object-center" />
-              </button>
+              />
             ))}
           </div>
         ) : null}
 
-        <div className="mt-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--color-signal)]">
+        <div className="mt-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-medium uppercase tracking-[0.08em] text-[var(--color-steel)]">
               {formatCategoryLabel(product.category.name)}
             </span>
             {lowStock ? <Chip>Only {product.stock} left</Chip> : null}
           </div>
-          <h1 className="mt-2 font-display text-3xl leading-tight text-[var(--color-paper)] sm:text-4xl">
+          <h1 className="mt-1 font-display text-2xl leading-tight text-[var(--color-paper)]">
             {product.name}
           </h1>
-          <p className="mt-2 font-mono text-lg text-[var(--color-paper)]">
+          <p className="mt-1 text-lg font-semibold tabular-nums text-[var(--color-paper)]">
             {formatINR(product.price)}
           </p>
-          {product.description ? (
-            <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-[var(--color-steel)]">
-              {product.description}
-            </p>
-          ) : null}
 
           {availableSizes.length > 0 ? (
-            <div className="mt-6 border-t border-white/10 pt-5">
+            <div className="mt-3">
               <ProductSizePicker
                 sizes={availableSizes}
                 value={selectedSize}
@@ -328,11 +312,10 @@ export default function ProductPage() {
               />
             </div>
           ) : (
-            <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-5">
+            <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-3">
               <span className="text-xs text-[var(--color-steel)]">{sizeProfile.fitType}</span>
               <button
                 type="button"
-                data-cursor
                 onClick={() => setSizeChartOpen(true)}
                 className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 px-3 text-xs text-[var(--color-paper)]"
               >
@@ -342,28 +325,43 @@ export default function ProductPage() {
             </div>
           )}
 
+          <div className="mt-3 flex items-center gap-2">
+            <Button
+              variant="primary"
+              disabled={outOfStock}
+              onClick={handleAddToBag}
+              className="flex-1"
+            >
+              {outOfStock ? "Out of stock" : added ? "Added to bag" : "Add to bag"}
+            </Button>
+          </div>
+
+          {product.description ? (
+            <p className="mt-5 whitespace-pre-line text-sm leading-relaxed text-[var(--color-steel)]">
+              {product.description}
+            </p>
+          ) : null}
+
           {!outOfStock ? (
             <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
               <span className="text-sm text-[var(--color-steel)]">Quantity</span>
-              <div className="flex items-center gap-1 rounded-full border border-white/10 bg-[var(--color-panel)] p-1">
+              <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-[var(--color-panel)] p-1">
                 <button
                   type="button"
-                  data-cursor
                   aria-label="Decrease quantity"
                   disabled={quantity <= 1}
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--color-steel)] transition-colors hover:bg-white/5 disabled:pointer-events-none disabled:opacity-30"
+                  className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-[var(--color-steel)] transition-colors hover:bg-white/5 disabled:pointer-events-none disabled:opacity-30"
                 >
                   <PlusMinusIcon minus size={14} />
                 </button>
                 <span className="font-mono w-8 text-center text-sm text-[var(--color-paper)]">{quantity}</span>
                 <button
                   type="button"
-                  data-cursor
                   aria-label="Increase quantity"
                   disabled={quantity >= product.stock}
                   onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
-                  className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-[var(--color-steel)] transition-colors hover:bg-white/5 disabled:pointer-events-none disabled:opacity-30"
+                  className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-[var(--color-steel)] transition-colors hover:bg-white/5 disabled:pointer-events-none disabled:opacity-30"
                 >
                   <PlusMinusIcon size={14} />
                 </button>
@@ -390,118 +388,193 @@ export default function ProductPage() {
         </div>
       </section>
 
-      <div className="hidden md:block">
-        <DepthStackHero
-          title={product.name}
-          subtitle={product.description ?? ""}
-          imageUrl={activeImage?.url ?? ""}
-          specs={[{ label: "Price", value: formatINR(product.price) }]}
-        />
-        {product.images.length > 1 ? (
-          <div className="relative z-10 mt-4 flex gap-3 overflow-x-auto">
-            {product.images.map((image, index) => (
+      {/* Desktop split gallery (58% width) + sticky buy panel in first viewport */}
+      <section aria-label={`${product.name} purchase details`} className="relative z-10 mt-5 hidden gap-8 md:grid md:grid-cols-12 md:items-start">
+        {/* Left gallery (>=55% width) with vertical thumbnail rail */}
+        <div className="flex gap-3 md:col-span-7">
+          {product.images.length > 1 ? (
+            <div aria-label="Product thumbnails" className="flex w-20 flex-none flex-col gap-2.5 overflow-y-auto">
+              {product.images.map((image, index) => (
+                <button
+                  key={image.id}
+                  type="button"
+                  aria-label={`Show image ${index + 1} of ${product.images.length}`}
+                  aria-pressed={index === selectedIndex}
+                  onClick={() => setSelectedIndex(index)}
+                  className={`aspect-[4/5] w-full overflow-hidden rounded-xl border-2 bg-[var(--color-panel)] transition-colors ${
+                    index === selectedIndex ? "border-[var(--color-signal)]" : "border-white/10 hover:border-white/30"
+                  }`}
+                >
+                  <img src={image.url} alt={image.alt ?? product.name} className="h-full w-full object-cover object-top" />
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          <div className="relative min-w-0 flex-1 overflow-hidden rounded-2xl border border-white/10 bg-[var(--color-panel)]">
+            {activeImage ? (
               <button
-                key={image.id}
                 type="button"
-                data-cursor
-                aria-label={`Show image ${index + 1} of ${product.images.length}`}
-                aria-pressed={index === selectedIndex}
-                onClick={() => setSelectedIndex(index)}
-                className={`flex-shrink-0 overflow-hidden rounded-xl border-2 transition-colors ${
-                  index === selectedIndex ? "border-[var(--color-signal)]" : "border-transparent"
-                }`}
+                onClick={() => setGalleryOpen(true)}
+                aria-label={`Zoom image of ${product.name}`}
+                className="block w-full"
               >
-                <img src={image.url} alt={image.alt ?? product.name} width={96} height={120} className="h-28 w-24 object-cover" />
+                <img
+                  src={activeImage.url}
+                  alt={activeImage.alt ?? product.name}
+                  className="max-h-[70vh] w-full object-contain object-center"
+                />
               </button>
-            ))}
-          </div>
-        ) : null}
-      </div>
-
-      {availableSizes.length > 0 ? (
-        <div className="relative z-10 mt-8 hidden rounded-2xl border border-white/10 bg-[var(--color-panel)] p-5 sm:p-6 md:block">
-          <ProductSizePicker
-            sizes={availableSizes}
-            value={selectedSize}
-            onChange={setSelectedSize}
-            onOpenSizeChart={() => setSizeChartOpen(true)}
-          />
-        </div>
-      ) : (
-        <div className="relative z-10 mt-8 hidden items-center justify-between rounded-2xl border border-white/10 bg-[var(--color-panel)] p-5 sm:p-6 md:flex">
-          <div>
-            <p className="text-sm text-[var(--color-paper)]">{sizeProfile.fitType}</p>
-            <p className="mt-1 text-xs text-[var(--color-steel)]">{sizeProfile.fabricStretch} · {sizeProfile.modelReference}</p>
-          </div>
-          <button
-            type="button"
-            data-cursor
-            onClick={() => setSizeChartOpen(true)}
-            className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/15 px-4 text-xs text-[var(--color-paper)] transition-colors hover:border-[var(--color-signal)] hover:text-[var(--color-signal)]"
-          >
-            <Ruler size={14} aria-hidden="true" />
-            <span>Size chart &amp; body anatomy</span>
-          </button>
-        </div>
-      )}
-
-      <div className="relative z-10 mt-10 hidden flex-wrap items-center gap-4 md:flex">
-        {!outOfStock ? (
-          <div className="flex items-center gap-3 rounded-full border border-white/10 bg-[var(--color-panel)] px-3 py-2">
+            ) : (
+              <div className="flex h-[520px] items-center justify-center px-6 text-center text-sm text-[var(--color-steel)]">
+                Product image unavailable
+              </div>
+            )}
             <button
               type="button"
-              data-cursor
-              aria-label="Decrease quantity"
-              disabled={quantity <= 1}
-              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              className="flex min-h-12 min-w-12 items-center justify-center rounded-full text-[var(--color-steel)] transition-colors hover:bg-white/5 disabled:pointer-events-none disabled:opacity-30"
+              onClick={() => setGalleryOpen(true)}
+              aria-label="Zoom gallery"
+              className="absolute bottom-3 right-3 inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-black/60 px-3 text-xs font-medium text-white backdrop-blur transition-colors hover:bg-black/80"
             >
-              <PlusMinusIcon minus size={14} />
-            </button>
-            <span className="font-mono w-6 text-center text-sm text-[var(--color-paper)]">{quantity}</span>
-            <button
-              type="button"
-              data-cursor
-              aria-label="Increase quantity"
-              disabled={quantity >= product.stock}
-              onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
-              className="flex min-h-12 min-w-12 items-center justify-center rounded-full text-[var(--color-steel)] transition-colors hover:bg-white/5 disabled:pointer-events-none disabled:opacity-30"
-            >
-              <PlusMinusIcon size={14} />
+              <ZoomIn size={14} aria-hidden="true" />
+              <span>Zoom</span>
             </button>
           </div>
-        ) : null}
+        </div>
 
-        <Magnetic>
-          <Button variant="primary" data-cursor disabled={outOfStock} onClick={handleAddToBag}>
-            {outOfStock ? "Out of stock" : added ? "Added to bag" : "Add to bag"}
-          </Button>
-        </Magnetic>
+        {/* Right sticky buy panel */}
+        <div className="md:sticky md:top-20 md:col-span-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-[var(--color-steel)]">
+              {formatCategoryLabel(product.category.name)}
+            </span>
+            {lowStock ? <Chip>Only {product.stock} left</Chip> : null}
+          </div>
 
-        <button
-          type="button"
-          data-cursor
-          onClick={handleWishlistToggle}
-          aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-          className="flex min-h-12 min-w-12 items-center justify-center rounded-full border border-white/10 bg-[var(--color-panel)] text-[var(--color-paper)] transition-colors hover:bg-white/5"
-        >
-          <HeartActionIcon active={isWishlisted} size={18} />
-        </button>
+          <h1 className="mt-2 font-display text-3xl leading-[1.08] text-[var(--color-paper)] lg:text-[36px]">
+            {product.name}
+          </h1>
 
-        <Chip>{formatCategoryLabel(product.category.name)}</Chip>
-        {lowStock ? <Chip>Only {product.stock} left</Chip> : null}
-        {product.images.length > 0 ? (
-          <button
-            type="button"
-            data-cursor
-            onClick={() => setGalleryOpen(true)}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/10 bg-[var(--color-panel)] px-4 text-xs text-[var(--color-steel)] transition-colors hover:border-white/25 hover:text-[var(--color-paper)]"
-          >
-            <ZoomIn size={14} aria-hidden="true" />
-            <span>Zoom gallery</span>
-          </button>
-        ) : null}
-      </div>
+          <p className="mt-3 text-xl font-semibold tabular-nums text-[var(--color-paper)]">
+            {formatINR(product.price)}
+          </p>
+
+          {availableSizes.length > 0 ? (
+            <div className="mt-5 border-t border-white/10 pt-4">
+              <ProductSizePicker
+                sizes={availableSizes}
+                value={selectedSize}
+                onChange={setSelectedSize}
+                onOpenSizeChart={() => setSizeChartOpen(true)}
+              />
+            </div>
+          ) : (
+            <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
+              <span className="text-sm text-[var(--color-steel)]">{sizeProfile.fitType}</span>
+              <button
+                type="button"
+                onClick={() => setSizeChartOpen(true)}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 px-3 text-xs text-[var(--color-paper)] transition-colors hover:border-white/35"
+              >
+                <Ruler size={13} aria-hidden="true" />
+                <span>Size chart</span>
+              </button>
+            </div>
+          )}
+
+          <div className="mt-5 flex items-center gap-2.5">
+            {!outOfStock ? (
+              <div className="flex h-12 items-center gap-1 rounded-xl border border-white/15 bg-[var(--color-panel)] px-1.5">
+                <button
+                  type="button"
+                  aria-label="Decrease quantity"
+                  disabled={quantity <= 1}
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--color-steel)] transition-colors hover:bg-white/10 disabled:pointer-events-none disabled:opacity-30"
+                >
+                  <PlusMinusIcon minus size={14} />
+                </button>
+                <span className="font-mono w-6 text-center text-sm text-[var(--color-paper)]">{quantity}</span>
+                <button
+                  type="button"
+                  aria-label="Increase quantity"
+                  disabled={quantity >= product.stock}
+                  onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
+                  className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--color-steel)] transition-colors hover:bg-white/10 disabled:pointer-events-none disabled:opacity-30"
+                >
+                  <PlusMinusIcon size={14} />
+                </button>
+              </div>
+            ) : null}
+
+            <Button
+              variant="primary"
+              disabled={outOfStock}
+              onClick={handleAddToBag}
+              className="flex-1"
+            >
+              {outOfStock ? "Out of stock" : added ? "Added to bag" : "Add to bag"}
+            </Button>
+
+            <button
+              type="button"
+              onClick={handleWishlistToggle}
+              aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-[var(--color-panel)] text-[var(--color-paper)] transition-colors hover:bg-white/10"
+            >
+              <HeartActionIcon active={isWishlisted} size={17} />
+            </button>
+          </div>
+
+          <p className="mt-4 text-xs leading-relaxed text-[var(--color-steel)]">
+            Free shipping over ₹1,999 · COD (+₹49) available ·{" "}
+            <Link to="/shipping" className="text-[var(--color-paper)] underline underline-offset-4 hover:text-[var(--color-signal)]">
+              Returns &amp; exchanges
+            </Link>
+          </p>
+
+          <div className="mt-3 flex items-center gap-2 rounded-xl border border-white/12 bg-[var(--color-panel)] px-3 focus-within:border-[var(--color-signal)]">
+            <MapPin size={14} className="shrink-0 text-[var(--color-steel)]" aria-hidden="true" />
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              aria-label="Check delivery pincode inline"
+              placeholder="PIN code for delivery date (e.g. 600001)"
+              value={pincode}
+              onChange={(e) => {
+                const normalized = normalizePincode(e.target.value);
+                setPincode(normalized);
+                try {
+                  if (normalized) {
+                    window.sessionStorage.setItem("fsociety.checked-pincode", normalized);
+                  } else {
+                    window.sessionStorage.removeItem("fsociety.checked-pincode");
+                  }
+                } catch {
+                  // Storage unavailable.
+                }
+              }}
+              className="h-10 w-full bg-transparent text-xs text-[var(--color-paper)] outline-none placeholder:text-[var(--color-steel)]"
+            />
+          </div>
+          {pincode.length > 0 && !pincodeEstimate ? (
+            <p role="alert" className="mt-1.5 text-xs text-[var(--color-signal)]">
+              Enter a valid 6-digit PIN.
+            </p>
+          ) : pincodeEstimate ? (
+            <p className="mt-1.5 text-xs text-[var(--color-paper)]">
+              {pincodeEstimate.windowLabel} · {pincodeEstimate.cityHint}
+            </p>
+          ) : null}
+
+          {product.description ? (
+            <p className="mt-5 border-t border-white/10 pt-4 text-sm leading-relaxed text-[var(--color-steel)]">
+              {product.description}
+            </p>
+          ) : null}
+        </div>
+      </section>
 
       {/* Buy-box summary: fit, fabric/care (when present in data), returns & payment methods */}
       <div className="relative z-10 mt-5 hidden flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[var(--color-panel)]/70 px-5 py-3.5 text-xs text-[var(--color-steel)] md:flex">

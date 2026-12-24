@@ -161,23 +161,22 @@ export function CartDrawer() {
                   initial={reduceMotion ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  transition={reduceMotion ? { duration: 0.12 } : { duration: 0.3, delay: 0.16 }}
-                  className="flex flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-white/10 px-6 py-10 text-center"
+                  transition={reduceMotion ? { duration: 0.12 } : { duration: 0.24 }}
+                  className="flex flex-col items-center justify-center gap-4 px-4 py-12 text-center"
                 >
                   <Mascot
                     directions="/mascot-directions.webp"
                     reactions="/mascot-reactions.webp"
-                    size={88}
+                    size={72}
                     label="FSOCIETY bag mascot"
                   />
-                  <p className="text-sm text-[var(--color-steel)]">Your bag is empty.</p>
+                  <p className="text-sm text-[var(--color-paper)]">Your bag is empty.</p>
                   <Link
                     to="/shop"
                     onClick={close}
-                    data-cursor
-                    className="text-sm text-[var(--color-signal)] underline underline-offset-4"
+                    className="inline-flex min-h-10 items-center justify-center rounded-full bg-[var(--color-signal)] px-5 text-sm font-semibold text-white transition-all hover:brightness-110"
                   >
-                    Find something to wear
+                    Shop the drop
                   </Link>
                 </motion.div>
               ) : null}
