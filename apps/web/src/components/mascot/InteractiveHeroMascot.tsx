@@ -542,13 +542,22 @@ export function InteractiveHeroMascot({
         ))}
       </div>
 
-      {/* Tailored Santa cap perched on left ear crown — both eyes, HOPE ear & shirt 100% clear */}
+      {/* Tailored Santa cap seated on flat head top between ears, drooping left so HOPE ear & both eyes stay 100% clear */}
       {isChristmasActive() && isAssetReady ? (
-        <SantaCap
-          size={78}
-          animated
-          className="absolute left-[34%] top-[6%] z-20 -translate-x-1/2 -rotate-[12deg] transition-transform duration-300 group-hover:-rotate-[16deg]"
-        />
+        <motion.div
+          key={`xmas-cap-${boopCount}`}
+          aria-hidden="true"
+          initial={false}
+          animate={
+            boopCount > 0
+              ? { y: [0, 3, -2, 0], rotate: [-14, -19, -10, -14] }
+              : { y: 0, rotate: -14 }
+          }
+          transition={{ duration: 0.45, ease: "easeOut" }}
+          className="pointer-events-none absolute left-[46%] top-[23%] z-20 w-[40%] origin-bottom -translate-x-1/2"
+        >
+          <SantaCap fluid droopLeft />
+        </motion.div>
       ) : null}
 
       <canvas

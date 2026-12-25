@@ -700,11 +700,20 @@ export function InteractiveRealityMascot({
       </div>
 
       {isChristmasActive() && isAssetReady ? (
-        <SantaCap
-          size={68}
-          animated
-          className="absolute left-[49%] top-[10%] z-20 -translate-x-1/2 -rotate-[10deg] transition-transform duration-300 group-hover:-rotate-[15deg]"
-        />
+        <motion.div
+          key={`reality-cap-${boopCount}`}
+          aria-hidden="true"
+          initial={false}
+          animate={
+            boopCount > 0
+              ? { y: [0, 3, -2, 0], rotate: [-12, -17, -8, -12] }
+              : { y: 0, rotate: -12 }
+          }
+          transition={{ duration: 0.45, ease: "easeOut" }}
+          className="pointer-events-none absolute left-[49%] top-[1%] z-20 w-[48%] origin-bottom -translate-x-1/2"
+        >
+          <SantaCap fluid droopLeft />
+        </motion.div>
       ) : null}
 
       <canvas

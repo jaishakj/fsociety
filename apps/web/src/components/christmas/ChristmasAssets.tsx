@@ -4,67 +4,115 @@ import { useState } from "react";
 import { CHRISTMAS_OFFER } from "@/config/christmasTheme";
 
 /**
- * Authored luxury Santa cap SVG (no clip-art, no generated faces).
- * Soft sculpted velvet cone, plush cream trim, subtle shadow, gentle pom.
+ * Authored luxury 3D-shaded Santa cap SVG (no clip-art, no generated faces).
+ * Includes soft contact shadow beneath brim so it sits naturally on glossy surfaces.
+ * Uses `fluid` mode when anchored with percentage widths on mascot containers.
  */
 export function SantaCap({
   className = "",
   size = 24,
   animated = false,
+  fluid = false,
+  droopLeft = false,
 }: {
   className?: string;
   size?: number;
   animated?: boolean;
+  fluid?: boolean;
+  droopLeft?: boolean;
 }) {
   return (
     <svg
-      width={size}
-      height={Math.round(size * 0.78)}
-      viewBox="0 0 64 50"
+      width={fluid ? "100%" : size}
+      height={fluid ? undefined : Math.round(size * 0.78)}
+      viewBox="0 0 96 74"
       fill="none"
       aria-hidden="true"
-      className={`pointer-events-none select-none ${animated ? "xmas-cap-wobble" : ""} ${className}`}
+      className={`pointer-events-none select-none block h-auto ${animated ? "xmas-cap-wobble" : ""} ${className}`}
     >
       <defs>
-        <linearGradient id="xmas-velvet" x1="12" y1="8" x2="46" y2="38" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#D93239" />
-          <stop offset="55%" stopColor="#C1272D" />
-          <stop offset="100%" stopColor="#7C1118" />
+        <linearGradient id="xmas-velvet" x1="22" y1="10" x2="68" y2="54" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#E0373E" />
+          <stop offset="48%" stopColor="#C1272D" />
+          <stop offset="100%" stopColor="#720F16" />
         </linearGradient>
-        <linearGradient id="xmas-fur" x1="8" y1="32" x2="48" y2="44" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFDF8" />
-          <stop offset="100%" stopColor="#EDE2D0" />
+        <linearGradient id="xmas-velvet-shadow" x1="60" y1="22" x2="80" y2="52" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#9A1B22" />
+          <stop offset="100%" stopColor="#5C0C12" />
         </linearGradient>
-        <filter id="xmas-cap-shadow" x="-15%" y="-15%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#000000" floodOpacity="0.32" />
+        <linearGradient id="xmas-fur" x1="16" y1="40" x2="72" y2="58" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="65%" stopColor="#FBF3E5" />
+          <stop offset="100%" stopColor="#DFD2BE" />
+        </linearGradient>
+        <radialGradient id="xmas-contact-shadow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#1A0506" stopOpacity="0.46" />
+          <stop offset="70%" stopColor="#1A0506" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#1A0506" stopOpacity="0" />
+        </radialGradient>
+        <filter id="xmas-cap-shadow" x="-15%" y="-15%" width="140%" height="145%">
+          <feDropShadow dx="0" dy="3" stdDeviation="2.4" floodColor="#140405" floodOpacity="0.32" />
         </filter>
       </defs>
-      <g filter="url(#xmas-cap-shadow)">
-        {/* Folded red velvet cone */}
-        <path
-          d="M11 35 C12 17, 25 6, 40 10 C48 12, 53 19, 55 28 C51 24, 46 23, 41 25 C43 29, 44 33, 44 35 Z"
-          fill="url(#xmas-velvet)"
-        />
-        {/* Subtle fold crease highlight */}
-        <path
-          d="M18 30 C21 18, 30 12, 41 14"
-          stroke="#FFF8EC"
-          strokeOpacity="0.24"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-        {/* Plush cream fur brim */}
-        <rect x="6" y="31" width="42" height="12" rx="6" fill="url(#xmas-fur)" />
-        {/* Soft highlight on brim */}
-        <path
-          d="M12 34.5 H41"
-          stroke="#FFFFFF"
-          strokeOpacity="0.7"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-        />
-        {/* Pom-pom */}
-        <circle cx="55.5" cy="29.5" r="5.5" fill="url(#xmas-fur)" />
+
+      <g transform={droopLeft ? "translate(96,0) scale(-1,1)" : undefined}>
+        {/* Soft contact shadow directly under brim on head top */}
+        <ellipse cx="44" cy="54.5" rx="31" ry="6.2" fill="url(#xmas-contact-shadow)" />
+
+        <g filter="url(#xmas-cap-shadow)">
+          {/* Main red velvet cone seated on head */}
+          <path
+            d="M17 47 C19 21, 36 8, 56 12 C69 14.5, 76 26, 78 44 C73 36, 67 34, 61 36 C63 40, 64 44, 64 47 Z"
+            fill="url(#xmas-velvet)"
+            stroke="#5C0C12"
+            strokeOpacity="0.22"
+            strokeWidth="1"
+          />
+          {/* Draped tail shading */}
+          <path
+            d="M61 15 C71 19, 77 30, 79 47 C74 44, 69 40, 65 34 C66 26, 64 20, 61 15 Z"
+            fill="url(#xmas-velvet-shadow)"
+            opacity="0.45"
+          />
+          {/* Soft studio top-left specular highlight */}
+          <path
+            d="M27 38 C30 22, 41 15, 55 17"
+            stroke="#FFF8EC"
+            strokeOpacity="0.32"
+            strokeWidth="2.4"
+            strokeLinecap="round"
+          />
+          {/* Plush rounded cream-white fur brim */}
+          <rect
+            x="12"
+            y="41.5"
+            width="57"
+            height="14.5"
+            rx="7.25"
+            fill="url(#xmas-fur)"
+            stroke="#D6C7B2"
+            strokeOpacity="0.45"
+            strokeWidth="0.9"
+          />
+          {/* Soft fur top sheen */}
+          <path
+            d="M20 45.5 H58"
+            stroke="#FFFFFF"
+            strokeOpacity="0.78"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          {/* Hanging pom-pom */}
+          <circle
+            cx="79"
+            cy="49"
+            r="8.5"
+            fill="url(#xmas-fur)"
+            stroke="#D6C7B2"
+            strokeOpacity="0.4"
+            strokeWidth="0.9"
+          />
+        </g>
       </g>
     </svg>
   );

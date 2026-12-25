@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 
+import { SantaCap } from "@/components/christmas/ChristmasAssets";
+import { isChristmasActive } from "@/config/christmasTheme";
+
 const DIRECTIONS = [
   "up-left",
   "up",
@@ -308,6 +311,24 @@ export function Mascot(props: MascotProps) {
             />
           ))}
         </span>
+
+        {isChristmasActive() ? (
+          <span
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              left: "48%",
+              top: "14%",
+              width: "44%",
+              transform: "translateX(-50%) rotate(-14deg)",
+              transformOrigin: "bottom center",
+              pointerEvents: "none",
+              zIndex: 4,
+            }}
+          >
+            <SantaCap fluid droopLeft />
+          </span>
+        ) : null}
       </span>
     </button>
   );
