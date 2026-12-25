@@ -10,7 +10,15 @@ import { useCartStore } from "@/stores/cartStore";
 import { useWishlistStore } from "@/stores/wishlistStore";
 import type { Product } from "@/types/product";
 
-export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
+export function ProductCard({
+  product,
+  priority = false,
+  ribbon,
+}: {
+  product: Product;
+  priority?: boolean;
+  ribbon?: string;
+}) {
   const isWishlisted = useWishlistStore((state) => state.has(product.id));
   const toggleWishlist = useWishlistStore((state) => state.toggle);
   const addItem = useCartStore((state) => state.addItem);
@@ -58,6 +66,12 @@ export function ProductCard({ product, priority = false }: { product: Product; p
             />
           ) : null}
         </Link>
+
+        {ribbon ? (
+          <span className="pointer-events-none absolute left-2.5 top-2.5 z-10 rounded-md border border-[#D4A017]/80 bg-[#5E0F18]/90 px-2 py-0.5 font-mono text-xs font-medium text-[#FFE08A] shadow-sm backdrop-blur-sm">
+            {ribbon}
+          </span>
+        ) : null}
 
         {/* Compact 36px circle wishlist control */}
         <button

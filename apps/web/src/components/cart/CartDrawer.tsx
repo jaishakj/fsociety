@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import { layoutTransition } from "@/animations/presets";
+import { SnowflakeIcon } from "@/components/christmas/ChristmasAssets";
 import { Mascot } from "@/components/mascot/Mascot";
 import { AnimatedNumber } from "@/components/feedback/AnimatedNumber";
 import { PlusMinusIcon } from "@/components/shared/MorphIcons";
 import { Button } from "@/components/ui/Button";
 import { handleDialogKeyDown, useDialogFocusRestore } from "@/components/ui/dialogKeyboard";
+import { CHRISTMAS_OFFER, isChristmasActive } from "@/config/christmasTheme";
 import { validatePromoApi } from "@/lib/ordersApi";
 import { computeCheckoutTotals, formatINR, validatePromoLocally } from "@/lib/pricing";
 import { productUsesApparelSizes } from "@/lib/productSizing";
@@ -150,6 +152,22 @@ export function CartDrawer() {
                   transition={reduceMotion ? { duration: 0.01 } : layoutTransition}
                 />
               </div>
+              {isChristmasActive() ? (
+                <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#D4A017]">
+                  <SnowflakeIcon size={12} className="shrink-0" />
+                  {promoCode ? (
+                    <span>Christmas offer applied ({promoCode})</span>
+                  ) : totalPrice < CHRISTMAS_OFFER.minOrderINR ? (
+                    <span>
+                      Add {formatINR(CHRISTMAS_OFFER.minOrderINR - totalPrice)} more to unlock Christmas ₹{CHRISTMAS_OFFER.discountINR} off
+                    </span>
+                  ) : (
+                    <span>
+                      Use code {CHRISTMAS_OFFER.code} for ₹{CHRISTMAS_OFFER.discountINR} off
+                    </span>
+                  )}
+                </p>
+              ) : null}
             </div>
           ) : null}
 

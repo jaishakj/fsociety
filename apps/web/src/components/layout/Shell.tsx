@@ -13,16 +13,29 @@ import { IntroShowreel } from "@/components/layout/IntroShowreel";
 import { SizeChoiceDialog } from "@/components/cart/SizeChoiceDialog";
 import { NavBar } from "@/components/layout/NavBar";
 import { SearchModal } from "@/components/search/SearchModal";
+import { SnowfallCanvas } from "@/components/christmas/SnowfallCanvas";
 import { FallingLeavesField } from "@/components/ui/FallingLeavesField";
 import { FireflyField } from "@/components/ui/FireflyField";
+import { isChristmasActive } from "@/config/christmasTheme";
 
 function isAtmosphericRoute(pathname: string): boolean {
   return pathname === "/" || pathname.startsWith("/reality");
 }
 
+function isSnowRoute(pathname: string): boolean {
+  return (
+    pathname === "/" ||
+    pathname === "/shop" ||
+    pathname.startsWith("/product/") ||
+    pathname.startsWith("/reality")
+  );
+}
+
 export function Shell() {
   const { pathname } = useLocation();
   const atmospheric = isAtmosphericRoute(pathname);
+  const christmas = isChristmasActive();
+  const showSnow = christmas && isSnowRoute(pathname);
 
   useEffect(() => {
     document.body.classList.toggle("cursor-default", !atmospheric);
@@ -30,6 +43,17 @@ export function Shell() {
       document.body.classList.remove("cursor-default");
     };
   }, [atmospheric]);
+
+  useEffect(() => {
+    if (christmas) {
+      document.documentElement.dataset.christmas = "true";
+    } else {
+      delete document.documentElement.dataset.christmas;
+    }
+    return () => {
+      delete document.documentElement.dataset.christmas;
+    };
+  }, [christmas]);
 
   return (
     <ParticleBurstProvider>
@@ -39,6 +63,7 @@ export function Shell() {
         }`}
       >
         {atmospheric ? <div aria-hidden="true" className="solar-atmosphere" /> : null}
+        {showSnow ? <SnowfallCanvas /> : null}
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>

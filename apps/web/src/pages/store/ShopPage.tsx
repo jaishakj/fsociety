@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
+import { ChristmasOfferStrip } from "@/components/christmas/ChristmasAssets";
 import { FilterRail, type ExtendedShopFilters } from "@/components/product/FilterRail";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { AnimatedNumber } from "@/components/feedback/AnimatedNumber";
@@ -8,6 +9,7 @@ import { ProductGridSkeleton } from "@/components/feedback/Skeleton";
 import { AmbientGlow } from "@/components/ui/AmbientGlow";
 import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
+import { isChristmasActive } from "@/config/christmasTheme";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useCategories, useProducts } from "@/hooks/useProducts";
 import { resolveCategorySlugAlias } from "@/lib/categoryLabels";
@@ -144,6 +146,8 @@ export default function ShopPage() {
           </button>
         ) : null}
       </div>
+
+      {isChristmasActive() ? <ChristmasOfferStrip /> : null}
 
       <div className="relative z-10 mt-6">
         <FilterRail categories={categories ?? []} filters={filters} onChange={updateFilters} />

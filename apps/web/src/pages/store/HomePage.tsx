@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
+import { ChristmasDivider } from "@/components/christmas/ChristmasAssets";
 import { ProductGridSkeleton } from "@/components/feedback/Skeleton";
 import { DepthStackHero } from "@/components/hero/DepthStackHero";
 import { ProductShowcaseSlider } from "@/components/home/ProductShowcaseSlider";
@@ -11,6 +12,7 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { AmbientGlow } from "@/components/ui/AmbientGlow";
 import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
+import { isChristmasActive } from "@/config/christmasTheme";
 import { useCategories, useProducts } from "@/hooks/useProducts";
 import { formatCategoryLabel } from "@/lib/categoryLabels";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -96,6 +98,31 @@ export default function HomePage() {
       .filter((tile) => tile.count > 0 && Boolean(tile.image));
   }, [categories, products]);
 
+  const christmas = isChristmasActive();
+  const christmasEdit = useMemo(() => {
+    if (!christmas) return [];
+    const inStock = products.filter((p) => p.stock > 0);
+    const preferredPatterns = [
+      /red polka ruffle romper/i,
+      /teal butterfly bow skirt/i,
+      /navy ruffle halter maxi/i,
+      /\b(red|crimson|maroon|scarlet|ruby|emerald|green|teal|gold|golden|velvet|satin|party|sequin|wine)\b/i,
+    ];
+    const picked: Product[] = [];
+    const seen = new Set<string>();
+    for (const pattern of preferredPatterns) {
+      for (const item of inStock) {
+        if (picked.length >= 4) break;
+        if (seen.has(item.id)) continue;
+        if (pattern.test(`${item.name} ${item.description ?? ""}`)) {
+          picked.push(item);
+          seen.add(item.id);
+        }
+      }
+    }
+    return picked;
+  }, [christmas, products]);
+
   const pieceCount = data?.total ?? products.length;
 
   return (
@@ -165,6 +192,33 @@ export default function HomePage() {
           <p className="text-sm text-[var(--color-steel)]">{categoriesLoading ? "Loading categories…" : categoriesError ? "Categories are temporarily unavailable." : "Categories will appear here as the collection grows."}</p>
         )}
       </section>
+
+      {christmas && christmasEdit.length > 0 ? (
+        <section className="relative z-10 mt-20">
+          <ChristmasDivider className="mb-8" />
+          <div className="mb-7 flex items-end justify-between gap-4">
+            <div>
+              <p className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#D4A017]">
+                Festive curation · In stock
+              </p>
+              <h2 className="mt-2 font-display text-3xl text-[var(--color-paper)] sm:text-[40px]">
+                The Christmas Edit
+              </h2>
+            </div>
+            <Link
+              to="/shop?in_stock=1"
+              className="shrink-0 text-sm font-medium text-[var(--color-paper)] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A017]"
+            >
+              View all <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-5 lg:grid-cols-4">
+            {christmasEdit.map((product) => (
+              <ProductCard key={product.id} product={product} ribbon="Christmas Edit" />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {sareeCategory && sareesForVisit.length > 0 ? (
         <ProductSection eyebrow="The saree edit" title="Timeless drapes. Contemporary attitude." products={sareesForVisit} href={`/shop?category=${encodeURIComponent(sareeCategory.slug)}`} linkLabel="View the edit" />

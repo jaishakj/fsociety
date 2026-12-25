@@ -1,11 +1,14 @@
 import { Instagram, Mail, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { SantaCap } from "@/components/christmas/ChristmasAssets";
 import { Mascot } from "@/components/mascot/Mascot";
 import { PaymentBadges } from "@/components/shared/PaymentBadges";
+import { isChristmasActive } from "@/config/christmasTheme";
 import { storeMeta } from "@/config/storeMeta";
 
 export function Footer() {
+  const christmas = isChristmasActive();
   return (
     <footer className="mx-auto mt-24 max-w-6xl border-t border-white/10 px-6 py-12 text-sm text-[var(--color-steel)]">
       <div className="grid grid-cols-2 gap-8 md:grid-cols-5">
@@ -18,7 +21,16 @@ export function Footer() {
               label="FSOCIETY footer mascot"
             />
             <div>
-              <span className="font-display text-lg text-[var(--color-paper)]">FSOCIETY</span>
+              <span className="group relative inline-block font-display text-lg text-[var(--color-paper)]">
+                {christmas ? (
+                  <SantaCap
+                    size={16}
+                    animated
+                    className="absolute -left-1.5 -top-2.5 -rotate-12"
+                  />
+                ) : null}
+                FSOCIETY
+              </span>
               <p className="mt-1 text-xs">Dresses built for the person who refuses to blend in.</p>
             </div>
           </div>

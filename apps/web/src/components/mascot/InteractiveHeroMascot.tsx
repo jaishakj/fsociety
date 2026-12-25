@@ -1,7 +1,9 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { SantaCap, SnowflakeIcon } from "@/components/christmas/ChristmasAssets";
 import { type MascotReactionMode } from "@/components/mascot/mascotPhysics";
+import { isChristmasActive } from "@/config/christmasTheme";
 import {
   createGlowSprite,
   preloadImageAsset,
@@ -523,7 +525,11 @@ export function InteractiveHeroMascot({
             transition={{ duration: 0.85, ease: "easeOut" }}
             className="absolute text-sm font-bold"
           >
-            {p.type === "heart" ? (
+            {isChristmasActive() && p.type !== "dizzy" ? (
+              <span className="inline-flex text-[#FFF8EC] drop-shadow-[0_0_8px_rgba(255,248,236,0.9)]">
+                <SnowflakeIcon size={p.type === "heart" ? 16 : 13} />
+              </span>
+            ) : p.type === "heart" ? (
               <span className="text-[#ffe600] drop-shadow-[0_0_8px_#ffe600]">♥</span>
             ) : p.type === "star" ? (
               <span className="text-yellow-300 drop-shadow-[0_0_10px_gold]">★</span>
@@ -535,6 +541,15 @@ export function InteractiveHeroMascot({
           </motion.div>
         ))}
       </div>
+
+      {/* Tailored Santa cap perched on left ear crown — both eyes, HOPE ear & shirt 100% clear */}
+      {isChristmasActive() && isAssetReady ? (
+        <SantaCap
+          size={78}
+          animated
+          className="absolute left-[34%] top-[6%] z-20 -translate-x-1/2 -rotate-[12deg] transition-transform duration-300 group-hover:-rotate-[16deg]"
+        />
+      ) : null}
 
       <canvas
         ref={canvasRef}

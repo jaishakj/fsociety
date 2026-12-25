@@ -3,6 +3,7 @@ import { MapPin, MessageCircle, RotateCcw, Ruler, ShieldCheck, Truck, ZoomIn } f
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type TouchEvent } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
+import { SnowflakeIcon } from "@/components/christmas/ChristmasAssets";
 import { ProductDetailSkeleton } from "@/components/feedback/Skeleton";
 import { ProductGalleryLightbox } from "@/components/product/ProductGalleryLightbox";
 import { ProductGrid } from "@/components/product/ProductGrid";
@@ -14,6 +15,7 @@ import { PaymentBadges } from "@/components/shared/PaymentBadges";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { StateMessage } from "@/components/ui/StateMessage";
+import { CHRISTMAS_OFFER, isChristmasActive } from "@/config/christmasTheme";
 import { storeMeta } from "@/config/storeMeta";
 import { useParticleBurst } from "@/components/feedback/ParticleBurst";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -301,6 +303,14 @@ export default function ProductPage() {
           <p className="mt-1 text-lg font-semibold tabular-nums text-[var(--color-paper)]">
             {formatINR(product.price)}
           </p>
+          {isChristmasActive() ? (
+            <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-[#D4A017]">
+              <SnowflakeIcon size={12} className="shrink-0" />
+              <span>
+                Christmas offer: ₹{CHRISTMAS_OFFER.discountINR} off ₹{CHRISTMAS_OFFER.minOrderINR}+ with {CHRISTMAS_OFFER.code}
+              </span>
+            </p>
+          ) : null}
 
           {availableSizes.length > 0 ? (
             <div className="mt-3">
@@ -458,6 +468,14 @@ export default function ProductPage() {
           <p className="mt-3 text-xl font-semibold tabular-nums text-[var(--color-paper)]">
             {formatINR(product.price)}
           </p>
+          {isChristmasActive() ? (
+            <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-[#D4A017]">
+              <SnowflakeIcon size={12} className="shrink-0" />
+              <span>
+                Christmas offer: ₹{CHRISTMAS_OFFER.discountINR} off ₹{CHRISTMAS_OFFER.minOrderINR}+ with {CHRISTMAS_OFFER.code}
+              </span>
+            </p>
+          ) : null}
 
           {availableSizes.length > 0 ? (
             <div className="mt-5 border-t border-white/10 pt-4">

@@ -319,3 +319,53 @@
 [data-theme="light"] .product-card-image {
   filter: saturate(0.96);
 }
+
+/*
+ * Christmas Theme Layer — strictly scoped under [data-christmas="true"].
+ * Setting CHRISTMAS_THEME = false removes every single accent and animation cleanly.
+ */
+[data-christmas="true"] {
+  --xmas-red: #C1272D;
+  --xmas-burgundy: #5E0F18;
+  --xmas-pine: #14532D;
+  --xmas-gold: #D4A017;
+  --xmas-snow: #FFF8EC;
+}
+
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+@keyframes xmas-swing {
+  0%, 100% { transform: rotate(-2.2deg); }
+  50% { transform: rotate(2.2deg); }
+}
+
+@keyframes xmas-cap-hop {
+  0%, 100% { transform: rotate(0deg); }
+  30% { transform: rotate(-8deg) translateY(-1px); }
+  65% { transform: rotate(5deg); }
+}
+
+.xmas-bulb {
+  animation: xmas-twinkle 3.4s ease-in-out infinite;
+}
+
+.xmas-tag-swing {
+  animation: xmas-swing 4.6s ease-in-out infinite;
+}
+
+.group:hover .xmas-cap-wobble,
+.xmas-cap-wobble:hover {
+  animation: xmas-cap-hop 0.65s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb,
+  .xmas-tag-swing,
+  .group:hover .xmas-cap-wobble,
+  .xmas-cap-wobble:hover {
+    animation: none !important;
+  }
+}

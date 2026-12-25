@@ -8,8 +8,10 @@ import { useSearchStore } from "@/stores/searchStore";
 import { useWishlistStore } from "@/stores/wishlistStore";
 import { handleDialogKeyDown, useDialogFocusRestore } from "@/components/ui/dialogKeyboard";
 import { useCustomerAuth } from "@/auth/customerAuth";
+import { SantaCap } from "@/components/christmas/ChristmasAssets";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { MenuIcon } from "@/components/shared/MorphIcons";
+import { isChristmasActive } from "@/config/christmasTheme";
 
 const NAV_LINKS = [
   { to: "/", label: "Home" },
@@ -65,6 +67,7 @@ export function NavBar() {
   }, []);
 
   const glassClass = `osklen-glass${scrolled ? " osklen-glass--scrolled" : ""}`;
+  const christmas = isChristmasActive();
 
   return (
     <>
@@ -74,8 +77,15 @@ export function NavBar() {
           <Link
             to="/"
             data-cursor
-            className="shrink-0 whitespace-nowrap px-1 py-1.5 font-display text-sm font-semibold tracking-tight text-[var(--glass-ink)] sm:text-[15px]"
+            className="group relative shrink-0 whitespace-nowrap px-1 py-1.5 font-display text-sm font-semibold tracking-tight text-[var(--glass-ink)] sm:text-[15px]"
           >
+            {christmas ? (
+              <SantaCap
+                size={18}
+                animated
+                className="absolute -left-1 -top-2 -rotate-12"
+              />
+            ) : null}
             FSOCIETY
           </Link>
 
