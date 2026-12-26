@@ -29,7 +29,7 @@ export const CHRISTMAS_OFFER = {
 export const CHRISTMAS_TITLE_SUFFIX = " · Christmas Edit";
 export const CHRISTMAS_FAVICON_PATH = "/favicon-christmas.svg";
 export const DEFAULT_FAVICON_PATH = "/favicon.svg";
-export const CHRISTMAS_OG_IMAGE_PATH = "/og-christmas.svg";
+export const CHRISTMAS_OG_IMAGE_PATH = "/og-christmas.png";
 
 export function isChristmasActive(now: Date = new Date()): boolean {
   if (!CHRISTMAS_THEME) return false;

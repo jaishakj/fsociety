@@ -31,7 +31,7 @@ export function usePageMeta(
     document.title = resolvedTitle;
 
     const url = `${window.location.origin}${path}`;
-    const defaultOg = christmas ? CHRISTMAS_OG_IMAGE_PATH : "/hero-model.png";
+    const defaultOg = christmas ? CHRISTMAS_OG_IMAGE_PATH : "/og-default.png";
     const ogImage = image
       ? image.startsWith("http")
         ? image
@@ -50,10 +50,14 @@ export function usePageMeta(
     setMeta("property", "og:type", type === "product" ? "product" : type === "article" ? "article" : "website");
     setMeta("property", "og:url", url);
     setMeta("property", "og:image", ogImage);
+    setMeta("property", "og:image:width", "1200");
+    setMeta("property", "og:image:height", "630");
+    setMeta("property", "og:image:alt", resolvedTitle);
     setMeta("name", "twitter:card", "summary_large_image");
     setMeta("name", "twitter:title", resolvedTitle);
     setMeta("name", "twitter:description", description);
     setMeta("name", "twitter:image", ogImage);
+    setMeta("name", "twitter:image:alt", resolvedTitle);
     if (type === "product" && priceAmount) {
       setMeta("property", "product:price:amount", priceAmount);
       setMeta("property", "product:price:currency", priceCurrency || "INR");

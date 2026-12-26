@@ -761,7 +761,7 @@ export function ProductShowcaseSlider({
                   getOrCreateCardRef(virtualIndex).bottomScrim = el;
                 }}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-black/92 via-black/52 to-transparent"
+                className="scrim-eased-bottom pointer-events-none absolute inset-x-0 bottom-0 h-[68%]"
               />
 
               {/* Top-left category label + top-right price (crossfades out when elaborated) */}

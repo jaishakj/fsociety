@@ -170,7 +170,7 @@ export default function HomePage() {
                 ) : null}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/82 via-black/32 to-transparent"
+                  className="scrim-eased-bottom pointer-events-none absolute inset-x-0 bottom-0 h-[70%]"
                 />
                 <div className="relative z-10 flex w-full items-end justify-between gap-3">
                   <div>
@@ -199,7 +199,7 @@ export default function HomePage() {
           <div className="mb-7 flex items-end justify-between gap-4">
             <div>
               <p className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#D4A017]">
-                Festive curation · In stock
+                Festive picks · In stock now
               </p>
               <h2 className="mt-2 font-display text-3xl text-[var(--color-paper)] sm:text-[40px]">
                 The Christmas Edit

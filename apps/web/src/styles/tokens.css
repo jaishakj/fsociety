@@ -22,6 +22,11 @@
 :root {
   --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring-soft: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Hue-tinted shadows on colored oxblood backdrop (never dead neutral black) */
+  --shadow-tint: 34 4 6;
+  --shadow-card: 0 12px 32px -16px rgb(var(--shadow-tint) / 0.62);
+  --shadow-elevated: 0 28px 72px -22px rgb(var(--shadow-tint) / 0.78);
+  --shadow-cta: 0 10px 26px -10px rgb(198 34 26 / 0.58), inset 0 1px 0 rgb(255 245 238 / 0.28);
   --glass-bg: rgb(241 229 224 / 0.78);
   --glass-bg-scrolled: rgb(245 236 232 / 0.96);
   --glass-border: rgb(255 245 240 / 0.55);
@@ -43,6 +48,7 @@
   --color-steel: #b8b6b0;
   --color-signal: #ff5449;
   --color-signal-dim: #3d1c1a;
+  --shadow-tint: 10 10 12;
   --glass-bg: rgb(28 28 32 / 0.82);
   --glass-bg-scrolled: rgb(26 26 30 / 0.96);
   --glass-border: rgb(255 255 255 / 0.12);
@@ -130,13 +136,13 @@
   color: var(--glass-ink);
   backdrop-filter: blur(18px) saturate(155%);
   -webkit-backdrop-filter: blur(18px) saturate(155%);
-  box-shadow: 0 6px 24px -8px rgb(0 0 0 / 0.28);
+  box-shadow: var(--shadow-card);
   transition: background-color 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
 }
 
 .osklen-glass--scrolled {
   background: var(--glass-bg-scrolled);
-  box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.42);
+  box-shadow: var(--shadow-elevated);
 }
 
 .osklen-hero-card {
@@ -145,10 +151,34 @@
     linear-gradient(180deg, rgb(66 6 5 / 0.58) 0%, rgb(30 5 6 / 0.68) 100%);
   border-color: rgb(255 210 185 / 0.2);
   box-shadow:
-    0 28px 80px -24px rgb(0 0 0 / 0.68),
+    var(--shadow-elevated),
     inset 0 1px 0 rgb(255 232 216 / 0.18);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+}
+
+/* Smooth 5-stop cubic-eased scrims — zero visible gradient edge or banding */
+.scrim-eased-bottom {
+  background: linear-gradient(
+    to top,
+    rgb(var(--shadow-tint) / 0.9) 0%,
+    rgb(var(--shadow-tint) / 0.68) 26%,
+    rgb(var(--shadow-tint) / 0.36) 52%,
+    rgb(var(--shadow-tint) / 0.1) 78%,
+    rgb(var(--shadow-tint) / 0) 100%
+  );
+}
+
+/* Optical negative-margin highlight so background pills stick out cleanly without shifting text alignment */
+.highlight-outset {
+  display: inline-block;
+  margin-inline: -0.35em;
+  padding-inline: 0.35em;
+}
+
+/* Isolate overlapping fade groups so translucent children fade cleanly together without double-alpha seams */
+.fade-group {
+  isolation: isolate;
 }
 
 /*

@@ -1,8 +1,8 @@
 import { Pause, Play } from "lucide-react";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
-const FIREFLIES = Array.from({ length: 18 }, (_, index) => ({
-  x: 4 + ((index * 47) % 92),
+const FIREFLIES = Array.from({ length: 14 }, (_, index) => ({
+  x: 4 + ((index * 53) % 92),
   y: 5 + ((index * 61) % 88),
   driftX: ((index * 17) % 65) - 32,
   driftY: ((index * 29) % 55) - 27,
@@ -13,11 +13,26 @@ const FIREFLIES = Array.from({ length: 18 }, (_, index) => ({
 }));
 
 export function FireflyField() {
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const [tabHidden, setTabHidden] = useState(
+    () => typeof document !== "undefined" && document.hidden,
+  );
+
+  useEffect(() => {
+    const onVis = () => setTabHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  const isPaused = paused || tabHidden;
 
   return (
     <>
-      <div className={`firefly-field${paused ? " firefly-field--paused" : ""}`} aria-hidden="true">
+      <div className={`firefly-field${isPaused ? " firefly-field--paused" : ""}`} aria-hidden="true">
         {FIREFLIES.map((firefly, index) => (
           <span
             key={index}
@@ -40,7 +55,7 @@ export function FireflyField() {
       <button
         type="button"
         className="firefly-toggle"
-        onClick={() => setPaused((isPaused) => !isPaused)}
+        onClick={() => setPaused((p) => !p)}
         aria-label={paused ? "Resume firefly animation" : "Pause firefly animation"}
         title={paused ? "Resume firefly animation" : "Pause firefly animation"}
       >

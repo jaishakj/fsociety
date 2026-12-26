@@ -297,7 +297,7 @@ export function CartDrawer() {
 
             {savedForLater.length > 0 ? (
               <div className="mt-8 border-t border-white/10 pt-5">
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--color-steel)]">
+                <p className="font-mono text-xs uppercase tracking-[0.12em] text-[var(--color-steel)]">
                   Saved for later ({savedForLater.length})
                 </p>
                 <ul className="mt-3 space-y-3">
@@ -319,14 +319,14 @@ export function CartDrawer() {
                       )}
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-xs text-[var(--color-paper)]">{saved.name}</p>
-                        <p className="font-mono text-[11px] text-[var(--color-steel)]">
+                        <p className="font-mono text-xs text-[var(--color-steel)]">
                           {formatINR(saved.price)} {saved.size ? `· ${saved.size}` : ""}
                         </p>
                         <button
                           type="button"
                           data-cursor
                           onClick={() => moveToBag(saved.id)}
-                          className="mt-1 text-[11px] text-[var(--color-signal)] underline underline-offset-2"
+                          className="mt-1 whitespace-nowrap text-xs text-[var(--color-signal)] underline underline-offset-2"
                         >
                           Move to bag
                         </button>
@@ -362,7 +362,7 @@ export function CartDrawer() {
                       setPromoCode(null);
                       setPromoFeedback(null);
                     }}
-                    className="text-[11px] text-[var(--color-steel)] underline hover:text-[var(--color-paper)]"
+                    className="whitespace-nowrap text-xs text-[var(--color-steel)] underline hover:text-[var(--color-paper)]"
                   >
                     Remove
                   </button>
@@ -378,7 +378,7 @@ export function CartDrawer() {
                       setPromoFeedback(null);
                     }}
                     placeholder="Promo code"
-                    className="min-h-10 flex-1 rounded-xl border border-white/10 bg-[var(--color-void)] px-3 text-xs uppercase text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
+                    className="min-h-10 flex-1 rounded-xl border border-white/10 bg-[var(--color-void)] px-3 text-xs uppercase text-[var(--color-paper)] focus-visible:border-[var(--color-signal)]"
                   />
                   <Button
                     type="submit"
@@ -392,9 +392,9 @@ export function CartDrawer() {
               )}
 
               {promoRemovedNotice ? (
-                <p className="text-[11px] text-[var(--color-signal)]">{promoRemovedNotice}</p>
+                <p className="text-xs text-[var(--color-signal)]">{promoRemovedNotice}</p>
               ) : promoFeedback ? (
-                <p className="text-[11px] text-[var(--color-steel)]">{promoFeedback}</p>
+                <p className="text-xs text-[var(--color-steel)]">{promoFeedback}</p>
               ) : null}
 
               <div className="flex items-center justify-between text-xs text-[var(--color-steel)]">

@@ -492,7 +492,7 @@ export function InteractiveHeroMascot({
         />
       ) : null}
 
-      <div className="pointer-events-none absolute -top-8 z-30 flex items-center gap-1.5 rounded-full border border-white/10 bg-black/70 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-[var(--color-signal)] backdrop-blur transition-transform duration-300 group-hover:scale-105">
+      <div className="pointer-events-none absolute -top-8 z-30 flex items-center gap-1.5 rounded-full border border-white/10 bg-black/70 px-3 py-1 font-mono text-xs uppercase tracking-wider text-[var(--color-signal)] backdrop-blur transition-transform duration-300 group-hover:scale-105">
         <span className="inline-block h-1.5 w-1.5 animate-ping rounded-full bg-[var(--color-signal)]" />
         <span>{boopCount === 0 ? "Click to Boop" : `Booped ${boopCount}x`}</span>
       </div>

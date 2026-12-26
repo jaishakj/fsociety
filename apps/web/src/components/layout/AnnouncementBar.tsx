@@ -33,7 +33,7 @@ export function AnnouncementBar() {
       {christmas ? (
         <p className="inline-flex items-center justify-center gap-2 text-center font-medium leading-snug tracking-wide">
           <SnowflakeIcon size={12} className="hidden shrink-0 text-[#D4A017] sm:inline" />
-          <span className="max-sm:text-[11px]">{CHRISTMAS_OFFER.announcementText}</span>
+          <span className="text-xs">{CHRISTMAS_OFFER.announcementText}</span>
           <SnowflakeIcon size={12} className="hidden shrink-0 text-[#D4A017] sm:inline" />
         </p>
       ) : (

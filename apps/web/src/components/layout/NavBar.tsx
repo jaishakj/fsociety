@@ -71,7 +71,7 @@ export function NavBar() {
 
   return (
     <>
-      <header className="pointer-events-none sticky top-3 z-40 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-2 sm:px-2">
+      <header className="pointer-events-none sticky top-3 z-40 mx-auto flex w-full max-w-6xl items-center justify-between gap-2">
         {/* Left split frosted capsule: brand + primary nav (with Reality one click away) */}
         <div className={`pointer-events-auto flex min-w-0 items-center gap-1 rounded-lg px-2.5 py-1 sm:px-3 ${glassClass}`}>
           <Link

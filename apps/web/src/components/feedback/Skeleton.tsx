@@ -6,7 +6,7 @@ export function Skeleton({ className }: { className?: string }) {
 
 export function ProductCardSkeleton() {
   return (
-    <div className="rounded-3xl border border-white/10 bg-[var(--color-panel)] p-3 sm:p-4">
+    <div className="rounded-2xl border border-white/10 bg-[var(--color-panel)] p-3 sm:p-4">
       <Skeleton className="aspect-[3/4] w-full rounded-2xl" />
       <div className="mt-3 flex items-center justify-between gap-3 sm:mt-4">
         <Skeleton className="h-4 w-2/3 max-w-40" />

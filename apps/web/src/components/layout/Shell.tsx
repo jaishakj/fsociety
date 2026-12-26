@@ -58,7 +58,7 @@ export function Shell() {
   return (
     <ParticleBurstProvider>
       <div
-        className={`relative isolate min-h-screen px-4 pb-4 pt-3 ${
+        className={`relative isolate min-h-[100svh] px-4 pb-4 pt-3 ${
           atmospheric ? "bg-transparent" : "surface-calm"
         }`}
       >
