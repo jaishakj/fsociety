@@ -1,16 +1,14 @@
 import { Instagram, Mail, Phone } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import { SantaCap } from "@/components/christmas/ChristmasAssets";
 import { Mascot } from "@/components/mascot/Mascot";
 import { PaymentBadges } from "@/components/shared/PaymentBadges";
-import { isChristmasActive } from "@/config/christmasTheme";
 import { storeMeta } from "@/config/storeMeta";
 
 export function Footer() {
-  const christmas = isChristmasActive();
   return (
-    <footer className="mx-auto mt-24 max-w-6xl border-t border-white/10 px-6 py-12 text-sm text-[var(--color-steel)]">
+    <footer className="mt-24 border-t border-[var(--border)] bg-[var(--bg-raised)] text-sm text-[var(--text-muted)]">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <div className="grid grid-cols-2 gap-8 md:grid-cols-5">
         <div className="col-span-2 md:col-span-1">
           <div className="flex items-center gap-3">
@@ -21,16 +19,7 @@ export function Footer() {
               label="FSOCIETY footer mascot"
             />
             <div>
-              <span className="group relative inline-block font-display text-lg text-[var(--color-paper)]">
-                {christmas ? (
-                  <SantaCap
-                    size={16}
-                    animated
-                    className="absolute -left-1.5 -top-2.5 -rotate-12"
-                  />
-                ) : null}
-                FSOCIETY
-              </span>
+              <span className="font-display text-lg text-[var(--text)]">FSOCIETY</span>
               <p className="mt-1 text-xs">Dresses built for the person who refuses to blend in.</p>
             </div>
           </div>
@@ -156,9 +145,10 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="mt-10 flex flex-col gap-4 border-t border-white/10 pt-6 text-xs sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-10 flex flex-col gap-4 border-t border-[var(--border)] pt-6 text-xs sm:flex-row sm:items-center sm:justify-between">
         <span>&copy; {new Date().getFullYear()} FSOCIETY. All rights reserved.</span>
         <PaymentBadges compact />
+      </div>
       </div>
     </footer>
   );

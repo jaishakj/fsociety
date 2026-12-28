@@ -13,11 +13,11 @@ import type { Product } from "@/types/product";
 export function ProductCard({
   product,
   priority = false,
-  ribbon,
+  badge,
 }: {
   product: Product;
   priority?: boolean;
-  ribbon?: string;
+  badge?: string;
 }) {
   const isWishlisted = useWishlistStore((state) => state.has(product.id));
   const toggleWishlist = useWishlistStore((state) => state.toggle);
@@ -45,8 +45,8 @@ export function ProductCard({
   const productPath = `/product/${toCleanSlug(product.slug || product.name)}`;
 
   return (
-    <article className="product-card group relative flex min-w-0 flex-col rounded-2xl border border-white/10 bg-[var(--color-panel)] p-3 transition-colors duration-200 hover:border-white/20">
-      <div className="relative aspect-[3/4] overflow-hidden rounded-xl bg-black/25">
+    <article className="product-card group relative flex min-w-0 flex-col rounded-[4px] border border-[var(--border)] bg-[var(--surface)] p-3 transition-colors duration-150 hover:border-[var(--border-strong)]">
+      <div className="relative aspect-[3/4] overflow-hidden rounded-[2px] bg-[var(--bg-raised)]">
         <Link
           to={productPath}
           state={{ productPreview: product }}
@@ -67,30 +67,28 @@ export function ProductCard({
           ) : null}
         </Link>
 
-        {ribbon ? (
-          <span className="pointer-events-none absolute left-2.5 top-2.5 z-10 rounded-md border border-[#D4A017]/80 bg-[#5E0F18]/90 px-2 py-0.5 font-mono text-xs font-medium text-[#FFE08A] shadow-sm backdrop-blur-sm">
-            {ribbon}
+        {badge ? (
+          <span className="pointer-events-none absolute left-2 top-2 z-10 rounded-[2px] bg-[var(--inverse-bg)] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--inverse-text)]">
+            {badge}
           </span>
         ) : null}
 
-        {/* Compact 36px circle wishlist control */}
         <button
           type="button"
           onClick={onWishlistClick}
           aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
           aria-pressed={isWishlisted}
-          className={`absolute right-2.5 top-2.5 z-10 flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-md transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)] ${
+          className={`absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-[2px] border transition-colors ${
             isWishlisted
-              ? "border-[var(--color-signal)] bg-[var(--color-signal)] text-white"
-              : "border-white/25 bg-black/45 text-white hover:bg-black/65"
+              ? "border-[var(--inverse-bg)] bg-[var(--inverse-bg)] text-[var(--inverse-text)]"
+              : "border-[var(--border-strong)] bg-black/60 text-[#F5F5F2] hover:bg-black/80"
           }`}
         >
-          <Heart size={15} className={isWishlisted ? "fill-current" : ""} aria-hidden="true" />
+          <Heart size={14} className={isWishlisted ? "fill-current" : ""} aria-hidden="true" />
         </button>
 
-        {/* Quick add: always visible as a small button on mobile, hover/focus only on desktop */}
         {product.stock <= 0 ? (
-          <span className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-full border border-white/20 bg-black/70 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
+          <span className="pointer-events-none absolute bottom-2 left-2 rounded-[2px] border border-[var(--border-strong)] bg-black/80 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#F5F5F2]">
             Out of stock
           </span>
         ) : (
@@ -98,9 +96,9 @@ export function ProductCard({
             type="button"
             onClick={onQuickAdd}
             aria-label={`Quick add ${product.name}`}
-            className="absolute bottom-2.5 right-2.5 z-10 inline-flex h-9 items-center gap-1.5 rounded-full border border-white/20 bg-black/70 px-3 text-xs font-medium text-white backdrop-blur-md transition-all duration-200 hover:border-white/40 hover:bg-black/85 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)] md:translate-y-1 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100"
+            className="absolute bottom-2 right-2 z-10 inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-[var(--inverse-bg)] bg-[var(--inverse-bg)] px-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--inverse-text)] transition-all duration-150 hover:opacity-90 focus-visible:opacity-100 md:translate-y-1 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100"
           >
-            <ShoppingBag size={13} aria-hidden="true" />
+            <ShoppingBag size={12} aria-hidden="true" />
             <span>{quickAdded ? "Added" : "Add"}</span>
           </button>
         )}
@@ -109,15 +107,15 @@ export function ProductCard({
       <Link
         to={productPath}
         state={{ productPreview: product }}
-        className="mt-3 flex min-w-0 flex-1 flex-col justify-between gap-1.5 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)]"
+        className="mt-3 flex min-w-0 flex-1 flex-col justify-between gap-1"
       >
-        <span className="text-xs font-medium text-[var(--color-steel)]">
+        <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--text-faint)]">
           {formatCategoryLabel(product.category.name)}
         </span>
-        <h3 className="line-clamp-2 min-w-0 text-sm font-medium leading-snug text-[var(--color-paper)]">
+        <h3 className="line-clamp-2 min-w-0 text-sm font-medium leading-snug text-[var(--text)]">
           {product.name}
         </h3>
-        <span className="mt-0.5 text-base font-semibold tabular-nums text-[var(--color-paper)]">
+        <span className="mt-0.5 font-mono text-sm font-medium text-[var(--text)]">
           {formatINR(product.price)}
         </span>
       </Link>

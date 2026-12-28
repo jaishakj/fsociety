@@ -1,11 +1,9 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import { ChristmasOfferTag, HeroStringLights } from "@/components/christmas/ChristmasAssets";
 import { InteractiveHeroMascot } from "@/components/mascot/InteractiveHeroMascot";
 import { InteractiveRealityMascot } from "@/components/mascot/InteractiveRealityMascot";
 import { Button } from "@/components/ui/Button";
-import { isChristmasActive } from "@/config/christmasTheme";
 import gsap from "gsap";
 import { useEffect, useRef } from "react";
 
@@ -93,20 +91,13 @@ export function DepthStackHero({
   const isHeroMascot = imageUrl === "/hero-model.png";
   const isRealityMascot = imageUrl === "/reality-hero.jpg";
   const isMascotHero = isHeroMascot || isRealityMascot;
-  const christmas = isChristmasActive();
 
   return (
     <section
       ref={containerRef}
-      className={`relative mt-3 ${isMascotHero ? "osklen-hero-card md:py-24 " : "overflow-hidden border-white/10 bg-[var(--color-panel)] md:py-20 "}rounded-[28px] border px-5 py-7 sm:mt-6 sm:px-8 sm:py-10 md:rounded-[32px] md:px-14`}
+      className={`hud-frame relative mt-4 ${isMascotHero ? "hero-dot-grid md:py-24 " : "overflow-hidden md:py-20 "}rounded-[4px] border border-[var(--border)] bg-[var(--bg-raised)] px-5 py-8 sm:mt-6 sm:px-8 sm:py-10 md:px-14`}
       style={{ perspective: "1000px" }}
     >
-      {christmas && isMascotHero ? <HeroStringLights /> : null}
-      {christmas && isHeroMascot ? (
-        <div className="absolute left-1/2 top-0 z-30 hidden -translate-x-1/2 lg:block">
-          <ChristmasOfferTag />
-        </div>
-      ) : null}
       <div
         ref={textRef}
         aria-hidden="true"
@@ -124,10 +115,7 @@ export function DepthStackHero({
             <div className="mt-6 flex flex-wrap items-center gap-3">
               {cta ? (
                 <Link to={cta.to} data-cursor>
-                  <Button
-                    variant="primary"
-                    className={`gap-2 ${christmas && isHeroMascot ? "border-t border-[#D4A017]/80" : ""}`}
-                  >
+                  <Button variant="primary" className="gap-2">
                     <span>{cta.label}</span>
                     <ArrowUpRight size={16} aria-hidden="true" />
                   </Button>

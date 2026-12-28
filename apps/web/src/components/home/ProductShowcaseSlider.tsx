@@ -621,7 +621,7 @@ export function ProductShowcaseSlider({
             </div>
 
             {canNavigate ? (
-              <div className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/12 bg-[var(--color-panel)]/90 p-1 backdrop-blur sm:hidden">
+              <div className="inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-[var(--border)] bg-[var(--surface)] p-1 sm:hidden">
                 <button
                   type="button"
                   data-cursor
@@ -648,7 +648,7 @@ export function ProductShowcaseSlider({
         {/* Compact Plasma-style prev/next controls — subtly glow when edge-drifting */}
         {canNavigate ? (
           <div className="hidden items-center gap-2 self-end sm:flex">
-            <div className="inline-flex items-center gap-1 rounded-full border border-white/12 bg-[var(--color-panel)]/90 p-1 backdrop-blur">
+            <div className="inline-flex items-center gap-1 rounded-[4px] border border-[var(--border)] bg-[var(--surface)] p-1">
               <button
                 type="button"
                 data-cursor
@@ -717,7 +717,7 @@ export function ProductShowcaseSlider({
                 const refs = getOrCreateCardRef(virtualIndex);
                 refs.root = el;
               }}
-              className="group absolute left-0 top-0 cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-[var(--color-panel)] will-change-[transform,width]"
+              className="group absolute left-0 top-0 cursor-pointer overflow-hidden rounded-[4px] border border-[var(--border)] bg-[var(--surface)] will-change-[transform,width]"
               onPointerEnter={() => {
                 if (!canUseHoverPointer() || reduceMotion) return;
                 hoveredVirtualRef.current = virtualIndex;
@@ -751,10 +751,11 @@ export function ProductShowcaseSlider({
                 <div className="h-full w-full bg-[var(--color-panel)]" />
               )}
 
-              {/* Legibility scrims */}
+              {/* Subtle neutral black scrim ONLY where top text overlays photo */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/70 via-black/25 to-transparent"
+                className="pointer-events-none absolute inset-x-0 top-0 h-24"
+                style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0) 100%)" }}
               />
               <div
                 ref={(el) => {

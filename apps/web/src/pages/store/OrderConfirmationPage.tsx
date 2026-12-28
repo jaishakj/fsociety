@@ -83,12 +83,7 @@ export default function OrderConfirmationPage() {
 
   return (
     <div className="relative mx-auto max-w-4xl py-10 pb-24">
-      <div
-        className="pointer-events-none absolute -top-16 left-1/3 h-[360px] w-[360px] rounded-full blur-3xl"
-        style={{ background: "var(--color-signal-dim)", opacity: 0.3 }}
-      />
-
-      <div className="relative z-10 rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6 sm:p-10">
+      <div className="relative z-10 rounded-[4px] border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-10">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-6">
           <div className="flex items-start gap-4">
             <Mascot

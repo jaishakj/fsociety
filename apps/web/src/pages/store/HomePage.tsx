@@ -3,16 +3,13 @@ import { ArrowUpRight } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { ChristmasDivider } from "@/components/christmas/ChristmasAssets";
 import { ProductGridSkeleton } from "@/components/feedback/Skeleton";
 import { DepthStackHero } from "@/components/hero/DepthStackHero";
 import { ProductShowcaseSlider } from "@/components/home/ProductShowcaseSlider";
 import { Magnetic } from "@/components/interactions/Magnetic";
 import { ProductCard } from "@/components/product/ProductCard";
-import { AmbientGlow } from "@/components/ui/AmbientGlow";
 import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
-import { isChristmasActive } from "@/config/christmasTheme";
 import { useCategories, useProducts } from "@/hooks/useProducts";
 import { formatCategoryLabel } from "@/lib/categoryLabels";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -98,15 +95,13 @@ export default function HomePage() {
       .filter((tile) => tile.count > 0 && Boolean(tile.image));
   }, [categories, products]);
 
-  const christmas = isChristmasActive();
-  const christmasEdit = useMemo(() => {
-    if (!christmas) return [];
+  const theEdit = useMemo(() => {
     const inStock = products.filter((p) => p.stock > 0);
     const preferredPatterns = [
       /red polka ruffle romper/i,
       /teal butterfly bow skirt/i,
       /navy ruffle halter maxi/i,
-      /\b(red|crimson|maroon|scarlet|ruby|emerald|green|teal|gold|golden|velvet|satin|party|sequin|wine)\b/i,
+      /\b(satin|silk|velvet|co-ord|maxi|corset|ruffle)\b/i,
     ];
     const picked: Product[] = [];
     const seen = new Set<string>();
@@ -121,13 +116,12 @@ export default function HomePage() {
       }
     }
     return picked;
-  }, [christmas, products]);
+  }, [products]);
 
   const pieceCount = data?.total ?? products.length;
 
   return (
     <div className="relative pb-24">
-      <AmbientGlow />
 
       <DepthStackHero
         eyebrow="New Collection"
@@ -143,13 +137,13 @@ export default function HomePage() {
         ]}
       />
 
-      <section className="relative z-10 mt-20">
+      <section className="relative z-10 mt-20 border-t border-[var(--border)] pt-10">
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-[var(--color-steel)]">Find your edit</p>
-            <h2 className="mt-2 font-display text-3xl text-[var(--color-paper)] sm:text-[40px]">Shop by category</h2>
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--text-faint)]">01 / Categories</p>
+            <h2 className="mt-2 font-display text-3xl text-[var(--text)] sm:text-[40px]">Shop by category</h2>
           </div>
-          <Link to="/shop" className="shrink-0 text-sm font-medium text-[var(--color-paper)] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)]">All styles <span aria-hidden="true">↗</span></Link>
+          <Link to="/shop" className="shrink-0 whitespace-nowrap text-xs font-medium uppercase tracking-[0.12em] text-[var(--text-muted)] underline-offset-4 hover:text-[var(--text)] hover:underline">All styles ↗</Link>
         </div>
         {categoryTiles.length ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -157,7 +151,7 @@ export default function HomePage() {
               <Link
                 key={tile.id}
                 to={`/shop?category=${encodeURIComponent(tile.slug)}`}
-                className="group relative flex aspect-[4/3] items-end overflow-hidden rounded-2xl border border-white/15 bg-[var(--color-panel)] p-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)]"
+                className="group relative flex aspect-[4/3] items-end overflow-hidden rounded-[4px] border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--border-strong)]"
               >
                 {tile.image ? (
                   <img
@@ -170,51 +164,50 @@ export default function HomePage() {
                 ) : null}
                 <div
                   aria-hidden="true"
-                  className="scrim-eased-bottom pointer-events-none absolute inset-x-0 bottom-0 h-[70%]"
+                  className="scrim-eased-bottom pointer-events-none absolute inset-x-0 bottom-0 h-[65%]"
                 />
                 <div className="relative z-10 flex w-full items-end justify-between gap-3">
                   <div>
-                    <h3 className="text-xl font-semibold tracking-[-0.015em] text-white">
+                    <h3 className="text-lg font-medium tracking-[-0.015em] text-[#F5F5F2]">
                       {tile.name}
                     </h3>
-                    <p className="mt-0.5 text-sm font-medium tabular-nums text-white/90">
+                    <p className="mt-0.5 font-mono text-xs text-[#A8A8A3]">
                       {tile.count} {tile.count === 1 ? "piece" : "pieces"}
                     </p>
                   </div>
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/30 bg-black/35 text-white backdrop-blur-sm transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
-                    <ArrowUpRight size={16} aria-hidden="true" />
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-white/25 bg-black/55 text-[#F5F5F2] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
+                    <ArrowUpRight size={14} aria-hidden="true" />
                   </span>
                 </div>
               </Link>
             ))}
           </div>
         ) : (
-          <p className="text-sm text-[var(--color-steel)]">{categoriesLoading ? "Loading categories…" : categoriesError ? "Categories are temporarily unavailable." : "Categories will appear here as the collection grows."}</p>
+          <p className="text-sm text-[var(--text-muted)]">{categoriesLoading ? "Loading categories…" : categoriesError ? "Categories are temporarily unavailable." : "Categories will appear here as the collection grows."}</p>
         )}
       </section>
 
-      {christmas && christmasEdit.length > 0 ? (
-        <section className="relative z-10 mt-20">
-          <ChristmasDivider className="mb-8" />
+      {theEdit.length > 0 ? (
+        <section className="relative z-10 mt-20 border-t border-[var(--border)] pt-10">
           <div className="mb-7 flex items-end justify-between gap-4">
             <div>
-              <p className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#D4A017]">
-                Festive picks · In stock now
+              <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--text-faint)]">
+                02 / The Edit
               </p>
-              <h2 className="mt-2 font-display text-3xl text-[var(--color-paper)] sm:text-[40px]">
-                The Christmas Edit
+              <h2 className="mt-2 font-display text-3xl text-[var(--text)] sm:text-[40px]">
+                The Edit
               </h2>
             </div>
             <Link
               to="/shop?in_stock=1"
-              className="shrink-0 text-sm font-medium text-[var(--color-paper)] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A017]"
+              className="shrink-0 whitespace-nowrap text-xs font-medium uppercase tracking-[0.12em] text-[var(--text-muted)] underline-offset-4 hover:text-[var(--text)] hover:underline"
             >
-              View all <span aria-hidden="true">↗</span>
+              View all ↗
             </Link>
           </div>
           <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-5 lg:grid-cols-4">
-            {christmasEdit.map((product) => (
-              <ProductCard key={product.id} product={product} ribbon="Christmas Edit" />
+            {theEdit.map((product) => (
+              <ProductCard key={product.id} product={product} />
             ))}
           </div>
         </section>
@@ -239,12 +232,12 @@ export default function HomePage() {
         />
       ) : null}
 
-      <section className="relative z-10 mt-20 grid overflow-hidden rounded-3xl bg-[var(--color-signal)] text-[var(--color-void)] md:grid-cols-[1fr_auto] md:items-end">
+      <section className="relative z-10 mt-20 grid overflow-hidden rounded-[4px] border border-[var(--editorial-border)] bg-[var(--editorial-bg)] text-[var(--editorial-text)] md:grid-cols-[1fr_auto] md:items-end">
         <div className="p-7 sm:p-10">
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.12em]">Wear your own point of view</p>
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--editorial-muted)]">03 / Point of view</p>
           <h2 className="mt-4 max-w-2xl font-display text-3xl leading-tight sm:text-5xl">A little less expected. A lot more you.</h2>
         </div>
-        <Link to="/shop" className="mx-7 mb-7 inline-flex items-center gap-2 self-end text-sm font-semibold underline decoration-current/40 underline-offset-4 transition-opacity hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-void)] sm:mx-10 sm:mb-10">
+        <Link to="/shop" className="mx-7 mb-7 inline-flex items-center gap-2 self-end whitespace-nowrap text-sm font-medium underline decoration-current/40 underline-offset-4 transition-opacity hover:opacity-70 sm:mx-10 sm:mb-10">
           Explore the collection <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
       </section>

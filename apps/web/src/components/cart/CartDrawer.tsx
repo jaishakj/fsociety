@@ -4,13 +4,11 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
 import { layoutTransition } from "@/animations/presets";
-import { SnowflakeIcon } from "@/components/christmas/ChristmasAssets";
 import { Mascot } from "@/components/mascot/Mascot";
 import { AnimatedNumber } from "@/components/feedback/AnimatedNumber";
 import { PlusMinusIcon } from "@/components/shared/MorphIcons";
 import { Button } from "@/components/ui/Button";
 import { handleDialogKeyDown, useDialogFocusRestore } from "@/components/ui/dialogKeyboard";
-import { CHRISTMAS_OFFER, isChristmasActive } from "@/config/christmasTheme";
 import { validatePromoApi } from "@/lib/ordersApi";
 import { computeCheckoutTotals, formatINR, validatePromoLocally } from "@/lib/pricing";
 import { productUsesApparelSizes } from "@/lib/productSizing";
@@ -92,7 +90,7 @@ export function CartDrawer() {
       {isOpen ? (
         <motion.div
           key="cart-backdrop"
-          className="apple-glass-backdrop fixed inset-0 z-[997]"
+          className="mono-backdrop fixed inset-0 z-[997]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -108,7 +106,7 @@ export function CartDrawer() {
           aria-modal="true"
           aria-labelledby="bag-title"
           onKeyDown={(event) => handleDialogKeyDown(event, close)}
-          className="apple-glass-drawer fixed inset-y-0 right-0 z-[998] flex w-full max-w-sm flex-col overflow-y-auto p-6"
+          className="mono-surface-drawer fixed inset-y-0 right-0 z-[998] flex w-full max-w-sm flex-col overflow-y-auto p-6"
           initial={reduceMotion ? { opacity: 0 } : { x: "100%" }}
           animate={reduceMotion ? { opacity: 1 } : { x: 0 }}
           exit={reduceMotion ? { opacity: 0 } : { x: "100%" }}
@@ -152,22 +150,15 @@ export function CartDrawer() {
                   transition={reduceMotion ? { duration: 0.01 } : layoutTransition}
                 />
               </div>
-              {isChristmasActive() ? (
-                <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#D4A017]">
-                  <SnowflakeIcon size={12} className="shrink-0" />
-                  {promoCode ? (
-                    <span>Christmas offer applied ({promoCode})</span>
-                  ) : totalPrice < CHRISTMAS_OFFER.minOrderINR ? (
-                    <span>
-                      Add {formatINR(CHRISTMAS_OFFER.minOrderINR - totalPrice)} more to unlock Christmas ₹{CHRISTMAS_OFFER.discountINR} off
-                    </span>
-                  ) : (
-                    <span>
-                      Use code {CHRISTMAS_OFFER.code} for ₹{CHRISTMAS_OFFER.discountINR} off
-                    </span>
-                  )}
-                </p>
-              ) : null}
+              <p className="mt-2 font-mono text-xs text-[var(--text-muted)]">
+                {promoCode ? (
+                  <span>Promo applied ({promoCode})</span>
+                ) : totalPrice < 699 ? (
+                  <span>Add {formatINR(699 - totalPrice)} more to unlock ₹69 off with SEIICHI69</span>
+                ) : (
+                  <span>Use code SEIICHI69 for ₹69 off</span>
+                )}
+              </p>
             </div>
           ) : null}
 

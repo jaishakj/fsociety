@@ -20,11 +20,6 @@ export default function AboutPage() {
 
   return (
     <div className="relative mx-auto max-w-4xl py-12 pb-24 sm:py-16">
-      <div
-        className="pointer-events-none absolute -top-20 left-1/4 h-[380px] w-[380px] rounded-full blur-3xl"
-        style={{ background: "var(--color-signal-dim)", opacity: 0.3 }}
-      />
-
       <div className="relative z-10">
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--color-signal)]">
           FSOCIETY / OUR STORY

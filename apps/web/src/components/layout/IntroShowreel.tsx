@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { SantaCap } from "@/components/christmas/ChristmasAssets";
-import { SnowfallCanvas } from "@/components/christmas/SnowfallCanvas";
 import { TypeGardenEngine } from "@/components/layout/typeGardenEngine";
-import { isChristmasActive } from "@/config/christmasTheme";
 
 const INTRO_SEEN_KEY = "fsociety-garden-intro-seen";
 const INTRO_TEXT = "Fsociety";
@@ -369,9 +366,6 @@ export function IntroShowreel() {
       onClick={handleStageClick}
     >
       <canvas ref={canvasRef} className="tg-intro-canvas" />
-      {isChristmasActive() ? (
-        <SnowfallCanvas className="pointer-events-none absolute inset-0 z-[2]" />
-      ) : null}
       <input
         ref={inputRef}
         className="tg-intro-input"
@@ -385,12 +379,7 @@ export function IntroShowreel() {
       <header className="tg-intro-header">
         <div className="tg-intro-brand">
           <img className="tg-intro-mark" src="/favicon.svg" alt="" />
-          <span className="tg-intro-wordmark relative inline-block">
-            {isChristmasActive() ? (
-              <SantaCap size={18} className="absolute -left-2 -top-2.5 -rotate-12" />
-            ) : null}
-            FSOCIETY
-          </span>
+          <span className="tg-intro-wordmark">FSOCIETY</span>
         </div>
 
         <button

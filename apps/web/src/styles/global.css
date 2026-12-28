@@ -28,10 +28,32 @@ body,
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Global accessible focus ring — never suppress keyboard focus visibility */
+/* Global accessible focus ring — crisp monochrome 2px solid off-white */
 :focus-visible {
-  outline: 2px solid var(--color-signal);
+  outline: 2px solid var(--text);
   outline-offset: 2px;
+}
+
+/* Monochrome text selection */
+::selection {
+  background: var(--inverse-bg);
+  color: var(--inverse-text);
+}
+
+/* Neutral scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
 }
 
 /* Hang opening/closing quote marks optically outside the text column */
@@ -413,8 +435,8 @@ a {
 .skeleton {
   position: relative;
   overflow: hidden;
-  border-radius: 0.75rem;
-  background: color-mix(in srgb, var(--color-steel) 14%, transparent);
+  border-radius: var(--radius-card);
+  background: var(--surface-2);
 }
 
 .skeleton::after {
@@ -422,12 +444,7 @@ a {
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--color-paper) 9%, transparent),
-    transparent
-  );
+  background: rgba(255, 255, 255, 0.05);
   animation: skeleton-shimmer 1.5s ease-in-out infinite;
 }
 
@@ -530,19 +547,19 @@ kbd {
 }
 
 .cursor-dot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   transform: translate(-50%, -50%);
   border-radius: 999px;
-  background: var(--color-signal);
+  background: var(--text);
 }
 
 .cursor-ring {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   transform: translate(-50%, -50%);
   border-radius: 999px;
-  border: 1px solid var(--color-steel);
+  border: 1px solid var(--border-strong);
   transition:
     transform 0.2s var(--ease-out-soft),
     border-color 0.2s,

@@ -504,11 +504,6 @@ export default function CheckoutPage() {
 
   return (
     <div className="relative py-10 pb-24">
-      <div
-        className="pointer-events-none absolute -top-20 left-1/4 h-[420px] w-[420px] rounded-full blur-3xl"
-        style={{ background: "var(--color-signal-dim)", opacity: 0.35 }}
-      />
-
       <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-signal)]">

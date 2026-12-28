@@ -21,26 +21,26 @@ export function ConsentBanner() {
       {!consent.decided ? (
         <motion.aside
           aria-label="Privacy and personalization preferences"
-          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
+          initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+          exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
           transition={reduceMotion ? { duration: 0.12 } : enterTransition}
-          className="apple-glass-pill fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-6xl rounded-2xl px-4 py-3 text-xs text-[var(--color-steel)] sm:inset-x-5 sm:bottom-4 sm:px-5"
+          className="mono-surface-bar fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-6xl rounded-[4px] px-4 py-3 text-xs text-[var(--text-muted)] sm:inset-x-6 sm:bottom-4"
         >
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div className="space-y-1">
-              <p className="leading-relaxed text-[var(--color-paper)]">
+              <p className="leading-relaxed text-[var(--text)]">
                 Essential browser storage keeps your bag and wishlist working.{" "}
                 <Link to="/privacy-policy" className="underline underline-offset-2">
                   Privacy Policy
                 </Link>
               </p>
-              <label className="inline-flex cursor-pointer items-center gap-2 text-[var(--color-steel)]">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-[var(--text-muted)]">
                 <input
                   type="checkbox"
                   checked={personalizeChecked}
                   onChange={(e) => setPersonalizeChecked(e.target.checked)}
-                  className="h-3.5 w-3.5 accent-[var(--color-signal)]"
+                  className="h-3.5 w-3.5 accent-[var(--text)]"
                 />
                 <span>Remember viewed styles for personalized suggestions</span>
               </label>
@@ -49,17 +49,15 @@ export function ConsentBanner() {
             <div className="flex shrink-0 flex-wrap items-center gap-2">
               <button
                 type="button"
-                data-cursor
                 onClick={() =>
                   setConsent({ decided: true, functional: true, personalization: false })
                 }
-                className="min-h-9 rounded-full border border-white/20 bg-white/[0.06] px-3.5 text-xs font-medium text-[var(--color-paper)] transition-colors hover:bg-white/[0.12]"
+                className="min-h-9 whitespace-nowrap rounded-[4px] border border-[var(--border-strong)] bg-transparent px-3.5 text-xs font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-2)]"
               >
                 Essential only
               </button>
               <button
                 type="button"
-                data-cursor
                 onClick={() =>
                   setConsent({
                     decided: true,
@@ -67,7 +65,7 @@ export function ConsentBanner() {
                     personalization: personalizeChecked,
                   })
                 }
-                className="min-h-9 rounded-full bg-[var(--color-signal)] px-4 text-xs font-semibold text-[#fff8f6] shadow-[0_6px_18px_-6px_rgba(255,69,58,0.6),inset_0_1px_0_rgba(255,255,255,0.28)] transition-all hover:brightness-110"
+                className="min-h-9 whitespace-nowrap rounded-[4px] bg-[var(--inverse-bg)] px-4 text-xs font-medium text-[var(--inverse-text)] transition-opacity hover:opacity-90"
               >
                 Save preferences
               </button>

@@ -1,9 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { SantaCap, SnowflakeIcon } from "@/components/christmas/ChristmasAssets";
 import { type MascotReactionMode } from "@/components/mascot/mascotPhysics";
-import { isChristmasActive } from "@/config/christmasTheme";
 import {
   createGlowSprite,
   preloadImageAsset,
@@ -649,8 +647,8 @@ export function InteractiveRealityMascot({
         />
       ) : null}
 
-      <div className="pointer-events-none absolute -top-8 z-30 flex items-center gap-1.5 rounded-full border border-white/10 bg-black/70 px-3 py-1 font-mono text-xs uppercase tracking-wider text-[var(--color-signal)] backdrop-blur transition-transform duration-300 group-hover:scale-105">
-        <span className="inline-block h-1.5 w-1.5 animate-ping rounded-full bg-[var(--color-signal)]" />
+      <div className="pointer-events-none absolute -top-8 z-30 flex items-center gap-1.5 rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface-2)] px-2.5 py-1 font-mono text-xs uppercase tracking-[0.12em] text-[var(--text)] transition-transform duration-300 group-hover:scale-105">
+        <span className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--text)]" />
         <span>{boopCount === 0 ? "Click to Boop" : `Booped ${boopCount}x`}</span>
       </div>
 
@@ -682,39 +680,18 @@ export function InteractiveRealityMascot({
             transition={{ duration: 0.85, ease: "easeOut" }}
             className="absolute text-sm font-bold"
           >
-            {isChristmasActive() && p.type !== "dizzy" ? (
-              <span className="inline-flex text-[#FFF8EC] drop-shadow-[0_0_8px_rgba(255,248,236,0.9)]">
-                <SnowflakeIcon size={p.type === "heart" ? 16 : 13} />
-              </span>
-            ) : p.type === "heart" ? (
-              <span className="text-pink-400 drop-shadow-[0_0_8px_#ff6699]">♥</span>
+            {p.type === "heart" ? (
+              <span className="text-[var(--text)]">♥</span>
             ) : p.type === "star" ? (
-              <span className="text-yellow-300 drop-shadow-[0_0_10px_gold]">★</span>
+              <span className="text-[var(--text)]">★</span>
             ) : p.type === "dizzy" ? (
-              <span className="text-cyan-400 font-mono">@</span>
+              <span className="font-mono text-[var(--text-muted)]">@</span>
             ) : (
-              <span className="text-white drop-shadow-[0_0_6px_white]">✦</span>
+              <span className="text-[var(--text)]">✦</span>
             )}
           </motion.div>
         ))}
       </div>
-
-      {isChristmasActive() && isAssetReady ? (
-        <motion.div
-          key={`reality-cap-${boopCount}`}
-          aria-hidden="true"
-          initial={false}
-          animate={
-            boopCount > 0
-              ? { y: [0, 3, -2, 0], rotate: [-12, -17, -8, -12] }
-              : { y: 0, rotate: -12 }
-          }
-          transition={{ duration: 0.45, ease: "easeOut" }}
-          className="pointer-events-none absolute left-[49%] top-[1%] z-20 w-[48%] origin-bottom -translate-x-1/2"
-        >
-          <SantaCap fluid droopLeft />
-        </motion.div>
-      ) : null}
 
       <canvas
         ref={canvasRef}

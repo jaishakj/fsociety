@@ -1,15 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
-import { ChristmasOfferStrip } from "@/components/christmas/ChristmasAssets";
 import { FilterRail, type ExtendedShopFilters } from "@/components/product/FilterRail";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { AnimatedNumber } from "@/components/feedback/AnimatedNumber";
 import { ProductGridSkeleton } from "@/components/feedback/Skeleton";
-import { AmbientGlow } from "@/components/ui/AmbientGlow";
 import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
-import { isChristmasActive } from "@/config/christmasTheme";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useCategories, useProducts } from "@/hooks/useProducts";
 import { resolveCategorySlugAlias } from "@/lib/categoryLabels";
@@ -117,7 +114,6 @@ export default function ShopPage() {
 
   return (
     <div className="relative py-10 pb-24">
-      <AmbientGlow />
 
       <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -147,7 +143,9 @@ export default function ShopPage() {
         ) : null}
       </div>
 
-      {isChristmasActive() ? <ChristmasOfferStrip /> : null}
+      <div className="relative z-10 mt-5 flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-[var(--border)] bg-[var(--bg-raised)] px-4 py-2 font-mono text-xs text-[var(--text-muted)]">
+        <span>SEIICHI69 for ₹69 off ₹699+ · Free shipping over ₹1,999 · COD available</span>
+      </div>
 
       <div className="relative z-10 mt-6">
         <FilterRail categories={categories ?? []} filters={filters} onChange={updateFilters} />

@@ -8,10 +8,8 @@ import { useSearchStore } from "@/stores/searchStore";
 import { useWishlistStore } from "@/stores/wishlistStore";
 import { handleDialogKeyDown, useDialogFocusRestore } from "@/components/ui/dialogKeyboard";
 import { useCustomerAuth } from "@/auth/customerAuth";
-import { SantaCap } from "@/components/christmas/ChristmasAssets";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { MenuIcon } from "@/components/shared/MorphIcons";
-import { isChristmasActive } from "@/config/christmasTheme";
 
 const NAV_LINKS = [
   { to: "/", label: "Home" },
@@ -60,138 +58,122 @@ export function NavBar() {
   }, [location.pathname, location.search]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
+    const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const glassClass = `osklen-glass${scrolled ? " osklen-glass--scrolled" : ""}`;
-  const christmas = isChristmasActive();
-
   return (
     <>
-      <header className="pointer-events-none sticky top-3 z-40 mx-auto flex w-full max-w-6xl items-center justify-between gap-2">
-        {/* Left split frosted capsule: brand + primary nav (with Reality one click away) */}
-        <div className={`pointer-events-auto flex min-w-0 items-center gap-1 rounded-lg px-2.5 py-1 sm:px-3 ${glassClass}`}>
-          <Link
-            to="/"
-            data-cursor
-            className="group relative shrink-0 whitespace-nowrap px-1 py-1.5 font-display text-sm font-semibold tracking-tight text-[var(--glass-ink)] sm:text-[15px]"
-          >
-            {christmas ? (
-              <SantaCap
-                size={18}
-                animated
-                className="absolute -left-1 -top-2 -rotate-12"
-              />
-            ) : null}
-            FSOCIETY
-          </Link>
+      <header
+        className={`sticky top-0 z-40 border-b border-[var(--border)] transition-colors duration-150 ${
+          scrolled ? "bg-[var(--bg-raised)]" : "bg-[var(--bg)]"
+        }`}
+      >
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-6">
+            <Link
+              to="/"
+              data-cursor
+              className="shrink-0 whitespace-nowrap font-display text-lg font-semibold tracking-tight text-[var(--text)]"
+            >
+              FSOCIETY
+            </Link>
 
-          <span aria-hidden="true" className="mx-1.5 hidden h-3.5 w-px bg-[var(--glass-ink)]/20 lg:inline-block" />
+            <nav aria-label="Primary navigation" className="hidden items-center gap-4 text-xs font-medium lg:flex">
+              {NAV_LINKS.filter((link) => link.label !== "Wishlist").map((link) => {
+                const active = isNavLinkActive(link.to, location.pathname, location.search);
+                return (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    data-cursor
+                    className={`whitespace-nowrap py-1 transition-colors ${
+                      active
+                        ? "text-[var(--text)] underline decoration-1 underline-offset-[6px]"
+                        : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
 
-          <nav aria-label="Primary navigation" className="hidden items-center gap-0.5 text-[12px] font-medium lg:flex xl:gap-1">
-            {NAV_LINKS.filter((link) => link.label !== "Wishlist").map((link) => {
-              const active = isNavLinkActive(link.to, location.pathname, location.search);
-              return (
-                <Link
-                  key={link.to}
-                  to={link.to}
-                  data-cursor
-                  className={`whitespace-nowrap rounded-md px-2 py-1.5 transition-colors hover:bg-[var(--glass-hover)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)] xl:px-2.5 ${
-                    active
-                      ? "bg-[var(--glass-active)] text-[var(--glass-ink)]"
-                      : "text-[var(--glass-ink)]/78 hover:text-[var(--glass-ink)]"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              data-cursor
+              aria-label="Search"
+              onClick={openSearch}
+              className="flex h-9 items-center justify-center rounded-[4px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)] max-lg:w-9 lg:w-36 lg:justify-between lg:px-3 xl:w-44"
+            >
+              <span className="hidden text-xs lg:inline">Search</span>
+              <Search size={14} aria-hidden="true" />
+            </button>
 
-        {/* Right split frosted controls: Search bar + Account + Wishlist + Theme + Bag */}
-        <div className="pointer-events-auto flex shrink-0 items-center gap-1.5">
-          {/* Search pill — full input look on desktop, compact icon button on mobile */}
-          <button
-            type="button"
-            data-cursor
-            aria-label="Search"
-            onClick={openSearch}
-            className={`flex h-9 items-center justify-center rounded-lg text-[var(--glass-ink)] transition-colors hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)] max-lg:w-9 lg:w-36 lg:justify-between lg:px-3 xl:w-48 ${glassClass}`}
-          >
-            <span className="hidden text-[12px] font-medium text-[var(--glass-ink)]/75 lg:inline">
-              Search
-            </span>
-            <Search size={15} aria-hidden="true" />
-          </button>
+            <Link
+              to={customerAuth.isSignedIn ? "/account" : "/sign-in"}
+              data-cursor
+              aria-label={customerAuth.isSignedIn ? "Your account" : "Sign in or create an account"}
+              title={customerAuth.isSignedIn ? "Your account" : "Sign in"}
+              className="hidden h-9 w-9 items-center justify-center rounded-[4px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)] sm:flex"
+            >
+              <UserRound size={15} aria-hidden="true" />
+            </Link>
 
-          {/* Account chip */}
-          <Link
-            to={customerAuth.isSignedIn ? "/account" : "/sign-in"}
-            data-cursor
-            aria-label={customerAuth.isSignedIn ? "Your account" : "Sign in or create an account"}
-            title={customerAuth.isSignedIn ? "Your account" : "Sign in"}
-            className={`hidden h-9 w-9 items-center justify-center rounded-lg text-[var(--glass-ink)] transition-colors hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)] sm:flex ${glassClass}`}
-          >
-            <UserRound size={15} aria-hidden="true" />
-          </Link>
+            <Link
+              to="/wishlist"
+              data-cursor
+              aria-label="Wishlist"
+              className="relative flex h-9 w-9 items-center justify-center rounded-[4px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)] max-[359px]:hidden"
+            >
+              <Heart size={15} aria-hidden="true" />
+              {wishlistCount > 0 ? (
+                <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--inverse-bg)] px-1 font-mono text-[10px] font-semibold leading-none text-[var(--inverse-text)]">
+                  {wishlistCount}
+                </span>
+              ) : null}
+            </Link>
 
-          {/* Wishlist chip */}
-          <Link
-            to="/wishlist"
-            data-cursor
-            aria-label="Wishlist"
-            className={`relative flex h-9 w-9 items-center justify-center rounded-lg text-[var(--glass-ink)] transition-colors hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)] max-[359px]:hidden ${glassClass}`}
-          >
-            <Heart size={15} aria-hidden="true" />
-            {wishlistCount > 0 ? (
-              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--color-signal)] px-1 text-xs font-semibold tabular-nums text-white">
-                {wishlistCount}
-              </span>
-            ) : null}
-          </Link>
+            <ThemeToggle
+              iconSize={15}
+              className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-[4px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+            />
 
-          {/* Theme toggle chip */}
-          <ThemeToggle
-            iconSize={15}
-            className={`relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg text-[var(--glass-ink)] transition-colors hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)] ${glassClass}`}
-          />
+            <button
+              type="button"
+              data-cursor
+              aria-label="Bag"
+              onClick={toggleCart}
+              className="relative flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-[4px] border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-medium text-[var(--text)] transition-colors hover:border-[var(--border-strong)] sm:px-3"
+            >
+              <span className="hidden sm:inline">Bag</span>
+              <ShoppingBag size={14} aria-hidden="true" />
+              {cartCount > 0 ? (
+                <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--inverse-bg)] px-1 font-mono text-[10px] font-semibold leading-none text-[var(--inverse-text)]">
+                  {cartCount}
+                </span>
+              ) : null}
+            </button>
 
-          {/* Bag pill */}
-          <button
-            type="button"
-            data-cursor
-            aria-label="Bag"
-            onClick={toggleCart}
-            className={`relative flex h-9 items-center justify-center gap-1.5 rounded-lg px-2.5 text-[12px] font-medium text-[var(--glass-ink)] transition-colors hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)] sm:px-3 ${glassClass}`}
-          >
-            <span className="hidden sm:inline">Bag</span>
-            <ShoppingBag size={15} aria-hidden="true" />
-            {cartCount > 0 ? (
-              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--color-signal)] px-1 text-xs font-semibold tabular-nums text-white">
-                {cartCount}
-              </span>
-            ) : null}
-          </button>
-
-          {/* Mobile menu chip */}
-          <button
-            type="button"
-            data-cursor
-            aria-label="Menu"
-            aria-expanded={mobileOpen}
-            aria-controls="mobile-navigation-dialog"
-            onClick={() => {
-              navigatingCloseRef.current = false;
-              setMobileOpen((prev) => !prev);
-            }}
-            className={`flex h-9 w-9 items-center justify-center rounded-lg text-[var(--glass-ink)] transition-colors hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)] lg:hidden ${glassClass}`}
-          >
-            <MenuIcon open={mobileOpen} size={16} />
-          </button>
+            <button
+              type="button"
+              data-cursor
+              aria-label="Menu"
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-navigation-dialog"
+              onClick={() => {
+                navigatingCloseRef.current = false;
+                setMobileOpen((prev) => !prev);
+              }}
+              className="flex h-9 w-9 items-center justify-center rounded-[4px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[var(--border-strong)] lg:hidden"
+            >
+              <MenuIcon open={mobileOpen} size={16} />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -199,7 +181,7 @@ export function NavBar() {
         {mobileOpen ? (
           <motion.div
             key="mobile-nav-backdrop"
-            className="apple-glass-backdrop fixed inset-0 z-[997] lg:hidden"
+            className="mono-backdrop fixed inset-0 z-[997] lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -216,31 +198,36 @@ export function NavBar() {
             aria-modal="true"
             aria-label="Mobile navigation"
             onKeyDown={(event) => handleDialogKeyDown(event, () => setMobileOpen(false))}
-            className="apple-glass-modal fixed inset-x-4 top-4 z-[998] rounded-3xl p-6 lg:hidden"
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
+            className="mono-surface-modal fixed inset-x-4 top-4 z-[998] rounded-[4px] p-6 lg:hidden"
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
             animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
-            transition={reduceMotion ? { duration: 0.12 } : { type: "spring", bounce: 0, duration: 0.3 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
+            transition={reduceMotion ? { duration: 0.12 } : { duration: 0.2 }}
           >
-            <div className="flex items-center justify-between">
-              <span className="font-display text-lg text-[var(--color-paper)]">FSOCIETY</span>
-              <button data-cursor aria-label="Close menu" onClick={() => setMobileOpen(false)} className="flex min-h-12 min-w-12 items-center justify-center rounded-full text-[var(--color-steel)] hover:bg-white/5">
-                <MenuIcon open size={20} />
+            <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
+              <span className="font-display text-lg text-[var(--text)]">FSOCIETY</span>
+              <button
+                aria-label="Close menu"
+                onClick={() => setMobileOpen(false)}
+                className="flex h-9 w-9 items-center justify-center rounded-[4px] border border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+              >
+                <MenuIcon open size={18} />
               </button>
             </div>
-            <nav className="mt-6 flex flex-col gap-2">
+            <nav className="mt-5 flex flex-col gap-1">
               {NAV_LINKS.map((link) => {
                 const active = isNavLinkActive(link.to, location.pathname, location.search);
                 return (
                   <Link
                     key={link.to}
                     to={link.to}
-                    data-cursor
                     onClick={() => {
                       navigatingCloseRef.current = true;
                       setMobileOpen(false);
                     }}
-                    className={`flex min-h-11 items-center font-display text-xl transition-colors ${active ? "text-[var(--color-signal)]" : "text-[var(--color-paper)]"}`}
+                    className={`flex min-h-11 items-center border-b border-[var(--border)]/60 font-display text-xl transition-colors ${
+                      active ? "text-[var(--text)]" : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                    }`}
                   >
                     {link.label}
                   </Link>
@@ -248,12 +235,15 @@ export function NavBar() {
               })}
               <NavLink
                 to={customerAuth.isSignedIn ? "/account" : "/sign-in"}
-                data-cursor
                 onClick={() => {
                   navigatingCloseRef.current = true;
                   setMobileOpen(false);
                 }}
-                className={({ isActive }) => `flex min-h-12 items-center font-display text-2xl transition-colors ${isActive ? "text-[var(--color-signal)]" : "text-[var(--color-paper)]"}`}
+                className={({ isActive }) =>
+                  `flex min-h-11 items-center font-display text-xl transition-colors ${
+                    isActive ? "text-[var(--text)]" : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                  }`
+                }
               >
                 {customerAuth.isSignedIn ? "Account" : "Sign in"}
               </NavLink>

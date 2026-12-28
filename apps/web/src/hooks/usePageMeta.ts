@@ -1,13 +1,5 @@
 import { useLayoutEffect } from "react";
 
-import {
-  CHRISTMAS_FAVICON_PATH,
-  CHRISTMAS_OG_IMAGE_PATH,
-  DEFAULT_FAVICON_PATH,
-  formatChristmasPageTitle,
-  isChristmasActive,
-} from "@/config/christmasTheme";
-
 interface PageMetaOptions {
   image?: string | null;
   type?: "website" | "product" | "article";
@@ -26,38 +18,35 @@ export function usePageMeta(
   const serializedJsonLd = jsonLd ? JSON.stringify(jsonLd) : "";
 
   useLayoutEffect(() => {
-    const christmas = isChristmasActive();
-    const resolvedTitle = formatChristmasPageTitle(title);
-    document.title = resolvedTitle;
+    document.title = title;
 
     const url = `${window.location.origin}${path}`;
-    const defaultOg = christmas ? CHRISTMAS_OG_IMAGE_PATH : "/og-default.png";
     const ogImage = image
       ? image.startsWith("http")
         ? image
         : `${window.location.origin}${image}`
-      : `${window.location.origin}${defaultOg}`;
+      : `${window.location.origin}/og-default.png`;
 
     const svgIcon = document.querySelector<HTMLLinkElement>('link[rel="icon"][type="image/svg+xml"]');
     if (svgIcon) {
-      svgIcon.href = christmas ? CHRISTMAS_FAVICON_PATH : DEFAULT_FAVICON_PATH;
+      svgIcon.href = "/favicon.svg";
     }
 
     setMeta("name", "description", description);
     setMeta("property", "og:site_name", "FSOCIETY");
-    setMeta("property", "og:title", resolvedTitle);
+    setMeta("property", "og:title", title);
     setMeta("property", "og:description", description);
     setMeta("property", "og:type", type === "product" ? "product" : type === "article" ? "article" : "website");
     setMeta("property", "og:url", url);
     setMeta("property", "og:image", ogImage);
     setMeta("property", "og:image:width", "1200");
     setMeta("property", "og:image:height", "630");
-    setMeta("property", "og:image:alt", resolvedTitle);
+    setMeta("property", "og:image:alt", title);
     setMeta("name", "twitter:card", "summary_large_image");
-    setMeta("name", "twitter:title", resolvedTitle);
+    setMeta("name", "twitter:title", title);
     setMeta("name", "twitter:description", description);
     setMeta("name", "twitter:image", ogImage);
-    setMeta("name", "twitter:image:alt", resolvedTitle);
+    setMeta("name", "twitter:image:alt", title);
     if (type === "product" && priceAmount) {
       setMeta("property", "product:price:amount", priceAmount);
       setMeta("property", "product:price:currency", priceCurrency || "INR");

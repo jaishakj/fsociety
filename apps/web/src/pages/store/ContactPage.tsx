@@ -13,11 +13,6 @@ export default function ContactPage() {
 
   return (
     <div className="relative mx-auto max-w-4xl py-12 pb-24 sm:py-16">
-      <div
-        className="pointer-events-none absolute -top-16 right-1/4 h-[360px] w-[360px] rounded-full blur-3xl"
-        style={{ background: "var(--color-signal-dim)", opacity: 0.3 }}
-      />
-
       <div className="relative z-10">
         <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--color-signal)]">
           FSOCIETY / CUSTOMER CARE
