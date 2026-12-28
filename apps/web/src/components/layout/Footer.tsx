@@ -7,7 +7,7 @@ import { storeMeta } from "@/config/storeMeta";
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-[var(--border)] bg-[var(--bg-raised)] text-sm text-[var(--text-muted)]">
+    <footer className="section-ink mt-24 border-t border-[var(--ink-line)] text-sm text-[var(--ink-muted)]">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       <div className="grid grid-cols-2 gap-8 md:grid-cols-5">
         <div className="col-span-2 md:col-span-1">
@@ -19,7 +19,10 @@ export function Footer() {
               label="FSOCIETY footer mascot"
             />
             <div>
-              <span className="font-display text-lg text-[var(--text)]">FSOCIETY</span>
+              <span className="inline-flex items-center gap-1 font-display text-lg text-[#F0EDE1]">
+                <span>FSOCIETY</span>
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--orange)]" />
+              </span>
               <p className="mt-1 text-xs">Dresses built for the person who refuses to blend in.</p>
             </div>
           </div>

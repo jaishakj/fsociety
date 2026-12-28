@@ -146,11 +146,11 @@ export function SearchModal() {
           </div>
 
           {intent.tags.length > 0 && debouncedQuery.trim().length > 1 ? (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[var(--color-void)] px-3 py-2 text-xs">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-3 py-2 text-xs">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--color-steel)]">Understood:</span>
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--muted)]">Understood:</span>
                 {intent.tags.map((tag) => (
-                  <span key={tag} className="rounded-full bg-[var(--color-signal)]/15 px-2.5 py-0.5 text-[11px] text-[var(--color-signal)]">
+                  <span key={tag} className="rounded-[4px] bg-[var(--orange-tint)] px-2 py-0.5 text-[11px] font-medium text-[var(--orange-deep)]">
                     {tag}
                   </span>
                 ))}
@@ -301,7 +301,7 @@ export function SearchModal() {
                           <div className="h-12 w-10 rounded-lg bg-black/40" />
                         )}
                         <span className="flex-1 text-sm text-[var(--color-paper)]">{product.name}</span>
-                        <span className="font-mono text-xs text-[var(--color-signal)]">
+                        <span className="font-mono text-xs font-semibold tabular-nums text-[var(--ink)]">
                           {formatINR(product.price)}
                         </span>
                       </Link>

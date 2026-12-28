@@ -28,32 +28,32 @@ body,
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Global accessible focus ring — crisp monochrome 2px solid off-white */
+/* Global accessible focus ring — crisp 2px solid orange with 2px offset */
 :focus-visible {
-  outline: 2px solid var(--text);
+  outline: 2px solid var(--orange);
   outline-offset: 2px;
 }
 
-/* Monochrome text selection */
+/* Specimen orange text selection */
 ::selection {
-  background: var(--inverse-bg);
-  color: var(--inverse-text);
+  background: var(--orange);
+  color: #f7f4ea;
 }
 
-/* Neutral scrollbar */
+/* Muted scrollbar on paper ground */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: var(--bg);
+  background: var(--paper);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
-  border-radius: 2px;
+  background: var(--muted);
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--ink-soft);
 }
 
 /* Hang opening/closing quote marks optically outside the text column */
@@ -128,10 +128,10 @@ body.cursor-default select {
   min-height: 100dvh;
   overflow: hidden;
   isolation: isolate;
-  background: #000000;
-  color: #ffffff;
+  background: #171512;
+  color: #f0ede1;
   cursor: text;
-  font-family: "DM Mono", ui-monospace, monospace;
+  font-family: var(--font-mono);
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -267,7 +267,7 @@ body.cursor-default select {
   display: block;
   width: 100%;
   height: 100%;
-  background: #ff1400;
+  background: #ff4d14;
   transform: scaleX(0);
   transform-origin: left center;
 }
@@ -436,7 +436,7 @@ a {
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-card);
-  background: var(--surface-2);
+  background: var(--paper-sunk);
 }
 
 .skeleton::after {
@@ -444,7 +444,7 @@ a {
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.35);
   animation: skeleton-shimmer 1.5s ease-in-out infinite;
 }
 
@@ -463,7 +463,6 @@ a {
   height: var(--particle-size);
   border-radius: 999px;
   background: var(--particle-color);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--particle-color) 55%, transparent);
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
@@ -547,11 +546,11 @@ kbd {
 }
 
 .cursor-dot {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   transform: translate(-50%, -50%);
   border-radius: 999px;
-  background: var(--text);
+  background: var(--ink);
 }
 
 .cursor-ring {
@@ -559,7 +558,7 @@ kbd {
   height: 32px;
   transform: translate(-50%, -50%);
   border-radius: 999px;
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid var(--orange);
   transition:
     transform 0.2s var(--ease-out-soft),
     border-color 0.2s,
@@ -578,9 +577,9 @@ kbd {
   left: 1rem;
   z-index: 1300;
   padding: 0.65rem 1.1rem;
-  border-radius: 999px;
-  background: var(--color-signal);
-  color: var(--color-void);
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--paper);
   font-size: 0.75rem;
   font-weight: 600;
   transition: top 160ms var(--ease-out-soft);

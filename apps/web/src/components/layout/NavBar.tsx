@@ -9,6 +9,7 @@ import { useWishlistStore } from "@/stores/wishlistStore";
 import { handleDialogKeyDown, useDialogFocusRestore } from "@/components/ui/dialogKeyboard";
 import { useCustomerAuth } from "@/auth/customerAuth";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { MotionNumber } from "@/components/motion/MotionNumber";
 import { MenuIcon } from "@/components/shared/MorphIcons";
 
 const NAV_LINKS = [
@@ -43,7 +44,6 @@ export function NavBar() {
   const reduceMotion = useReducedMotion();
   const customerAuth = useCustomerAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const navigatingCloseRef = useRef(false);
   const location = useLocation();
 
@@ -57,28 +57,18 @@ export function NavBar() {
     setMobileOpen(false);
   }, [location.pathname, location.search]);
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   return (
     <>
-      <header
-        className={`sticky top-0 z-40 border-b border-[var(--border)] transition-colors duration-150 ${
-          scrolled ? "bg-[var(--bg-raised)]" : "bg-[var(--bg)]"
-        }`}
-      >
+      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--paper)]">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-6">
             <Link
               to="/"
               data-cursor
-              className="shrink-0 whitespace-nowrap font-display text-lg font-semibold tracking-tight text-[var(--text)]"
+              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-display text-lg font-semibold tracking-tight text-[var(--ink)]"
             >
-              FSOCIETY
+              <span>FSOCIETY</span>
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--orange)]" />
             </Link>
 
             <nav aria-label="Primary navigation" className="hidden items-center gap-4 text-xs font-medium lg:flex">
@@ -89,10 +79,10 @@ export function NavBar() {
                     key={link.to}
                     to={link.to}
                     data-cursor
-                    className={`whitespace-nowrap py-1 transition-colors ${
+                    className={`relative whitespace-nowrap py-1 transition-colors ${
                       active
-                        ? "text-[var(--text)] underline decoration-1 underline-offset-[6px]"
-                        : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                        ? "text-[var(--ink)] after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[2px] after:bg-[var(--orange)]"
+                        : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
                     }`}
                   >
                     {link.label}
@@ -108,7 +98,7 @@ export function NavBar() {
               data-cursor
               aria-label="Search"
               onClick={openSearch}
-              className="flex h-9 items-center justify-center rounded-[4px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)] max-lg:w-9 lg:w-36 lg:justify-between lg:px-3 xl:w-44"
+              className="flex h-9 items-center justify-center rounded-[6px] border border-[var(--border)] bg-[var(--paper-raised)] text-[var(--ink-soft)] transition-colors hover:border-[var(--ink-soft)] hover:text-[var(--ink)] max-lg:w-9 lg:w-36 lg:justify-between lg:px-3 xl:w-44"
             >
               <span className="hidden text-xs lg:inline">Search</span>
               <Search size={14} aria-hidden="true" />
@@ -119,7 +109,7 @@ export function NavBar() {
               data-cursor
               aria-label={customerAuth.isSignedIn ? "Your account" : "Sign in or create an account"}
               title={customerAuth.isSignedIn ? "Your account" : "Sign in"}
-              className="hidden h-9 w-9 items-center justify-center rounded-[4px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)] sm:flex"
+              className="hidden h-9 w-9 items-center justify-center rounded-[6px] border border-[var(--border)] bg-[var(--paper-raised)] text-[var(--ink-soft)] transition-colors hover:border-[var(--ink-soft)] hover:text-[var(--ink)] sm:flex"
             >
               <UserRound size={15} aria-hidden="true" />
             </Link>
@@ -128,19 +118,19 @@ export function NavBar() {
               to="/wishlist"
               data-cursor
               aria-label="Wishlist"
-              className="relative flex h-9 w-9 items-center justify-center rounded-[4px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)] max-[359px]:hidden"
+              className="relative flex h-9 w-9 items-center justify-center rounded-[6px] border border-[var(--border)] bg-[var(--paper-raised)] text-[var(--ink-soft)] transition-colors hover:border-[var(--ink-soft)] hover:text-[var(--ink)] max-[359px]:hidden"
             >
               <Heart size={15} aria-hidden="true" />
               {wishlistCount > 0 ? (
-                <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--inverse-bg)] px-1 font-mono text-[10px] font-semibold leading-none text-[var(--inverse-text)]">
-                  {wishlistCount}
+                <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--ink)] px-1 font-mono text-[10px] font-semibold leading-none text-[var(--paper)]">
+                  <MotionNumber value={wishlistCount} variant="badge" grouping={false} />
                 </span>
               ) : null}
             </Link>
 
             <ThemeToggle
               iconSize={15}
-              className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-[4px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+              className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-[6px] border border-[var(--border)] bg-[var(--paper-raised)] text-[var(--ink-soft)] transition-colors hover:border-[var(--ink-soft)] hover:text-[var(--ink)]"
             />
 
             <button
@@ -148,13 +138,13 @@ export function NavBar() {
               data-cursor
               aria-label="Bag"
               onClick={toggleCart}
-              className="relative flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-[4px] border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-medium text-[var(--text)] transition-colors hover:border-[var(--border-strong)] sm:px-3"
+              className="relative flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[var(--border)] bg-[var(--paper-raised)] px-2.5 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink-soft)] sm:px-3"
             >
               <span className="hidden sm:inline">Bag</span>
               <ShoppingBag size={14} aria-hidden="true" />
               {cartCount > 0 ? (
-                <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--inverse-bg)] px-1 font-mono text-[10px] font-semibold leading-none text-[var(--inverse-text)]">
-                  {cartCount}
+                <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--orange)] px-1 font-mono text-[10px] font-semibold leading-none text-[#F7F4EA]">
+                  <MotionNumber value={cartCount} variant="badge" grouping={false} />
                 </span>
               ) : null}
             </button>
@@ -169,7 +159,7 @@ export function NavBar() {
                 navigatingCloseRef.current = false;
                 setMobileOpen((prev) => !prev);
               }}
-              className="flex h-9 w-9 items-center justify-center rounded-[4px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[var(--border-strong)] lg:hidden"
+              className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-[var(--border)] bg-[var(--paper-raised)] text-[var(--ink)] transition-colors hover:border-[var(--ink-soft)] lg:hidden"
             >
               <MenuIcon open={mobileOpen} size={16} />
             </button>
@@ -198,18 +188,21 @@ export function NavBar() {
             aria-modal="true"
             aria-label="Mobile navigation"
             onKeyDown={(event) => handleDialogKeyDown(event, () => setMobileOpen(false))}
-            className="mono-surface-modal fixed inset-x-4 top-4 z-[998] rounded-[4px] p-6 lg:hidden"
+            className="mono-surface-modal fixed inset-x-4 top-4 z-[998] rounded-[6px] p-6 lg:hidden"
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
             animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
             transition={reduceMotion ? { duration: 0.12 } : { duration: 0.2 }}
           >
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
-              <span className="font-display text-lg text-[var(--text)]">FSOCIETY</span>
+              <span className="inline-flex items-center gap-1 font-display text-lg text-[var(--ink)]">
+                <span>FSOCIETY</span>
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--orange)]" />
+              </span>
               <button
                 aria-label="Close menu"
                 onClick={() => setMobileOpen(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-[4px] border border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
+                className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-[var(--border)] text-[var(--ink-soft)] hover:border-[var(--ink-soft)] hover:text-[var(--ink)]"
               >
                 <MenuIcon open size={18} />
               </button>
@@ -225,8 +218,8 @@ export function NavBar() {
                       navigatingCloseRef.current = true;
                       setMobileOpen(false);
                     }}
-                    className={`flex min-h-11 items-center border-b border-[var(--border)]/60 font-display text-xl transition-colors ${
-                      active ? "text-[var(--text)]" : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                    className={`flex min-h-11 items-center border-b border-[var(--border)]/70 font-display text-xl transition-colors ${
+                      active ? "text-[var(--orange-deep)]" : "text-[var(--ink)] hover:text-[var(--orange-deep)]"
                     }`}
                   >
                     {link.label}
@@ -241,7 +234,7 @@ export function NavBar() {
                 }}
                 className={({ isActive }) =>
                   `flex min-h-11 items-center font-display text-xl transition-colors ${
-                    isActive ? "text-[var(--text)]" : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                    isActive ? "text-[var(--orange-deep)]" : "text-[var(--ink)]"
                   }`
                 }
               >

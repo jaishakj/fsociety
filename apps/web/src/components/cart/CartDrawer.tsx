@@ -3,9 +3,8 @@ import { Bookmark, Tag, Truck, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
-import { layoutTransition } from "@/animations/presets";
+import { MotionNumber, MotionProgress } from "@/components/motion/MotionNumber";
 import { Mascot } from "@/components/mascot/Mascot";
-import { AnimatedNumber } from "@/components/feedback/AnimatedNumber";
 import { PlusMinusIcon } from "@/components/shared/MorphIcons";
 import { Button } from "@/components/ui/Button";
 import { handleDialogKeyDown, useDialogFocusRestore } from "@/components/ui/dialogKeyboard";
@@ -127,36 +126,35 @@ export function CartDrawer() {
           </div>
 
           {items.length > 0 ? (
-            <div className="mt-4 rounded-2xl border border-white/10 bg-[var(--color-void)] p-3">
+            <div className="mt-4 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] p-3">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 text-[var(--color-paper)]">
-                  <Truck size={13} className="text-[var(--color-signal)]" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 text-[var(--ink)]">
+                  <Truck size={13} className="text-[var(--orange-deep)]" aria-hidden="true" />
                   {totals.remainingForFreeShipping <= 0 ? (
                     "Free shipping unlocked"
                   ) : (
                     <>
                       Add{" "}
-                      <AnimatedNumber value={totals.remainingForFreeShipping} decimals={0} prefix="₹" />{" "}
+                      <MotionNumber value={totals.remainingForFreeShipping} variant="digit-roll" prefix="₹" />{" "}
                       more for free shipping
                     </>
                   )}
                 </span>
               </div>
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10" aria-hidden="true">
-                <motion.div
-                  className="h-full origin-left rounded-full bg-[var(--color-signal)]"
-                  initial={false}
-                  animate={{ scaleX: totals.freeShippingProgress }}
-                  transition={reduceMotion ? { duration: 0.01 } : layoutTransition}
-                />
-              </div>
-              <p className="mt-2 font-mono text-xs text-[var(--text-muted)]">
+              <MotionProgress
+                progress={totals.freeShippingProgress}
+                label="Free shipping progress"
+                className="mt-2"
+              />
+              <p className="mt-2 font-mono text-xs text-[var(--ink-soft)]">
                 {promoCode ? (
-                  <span>Promo applied ({promoCode})</span>
+                  <span className="inline-flex items-center rounded-[4px] bg-[var(--orange-tint)] px-2 py-0.5 font-medium text-[var(--orange-deep)]">
+                    Promo applied ({promoCode})
+                  </span>
                 ) : totalPrice < 699 ? (
-                  <span>Add {formatINR(699 - totalPrice)} more to unlock ₹69 off with SEIICHI69</span>
+                  <span>Add {formatINR(699 - totalPrice)} more to unlock ₹69 off with <strong className="text-[var(--orange-deep)]">SEIICHI69</strong></span>
                 ) : (
-                  <span>Use code SEIICHI69 for ₹69 off</span>
+                  <span>Use code <strong className="text-[var(--orange-deep)]">SEIICHI69</strong> for ₹69 off</span>
                 )}
               </p>
             </div>
@@ -183,7 +181,7 @@ export function CartDrawer() {
                   <Link
                     to="/shop"
                     onClick={close}
-                    className="inline-flex min-h-10 items-center justify-center rounded-full bg-[var(--color-signal)] px-5 text-sm font-semibold text-white transition-all hover:brightness-110"
+                    className="inline-flex min-h-10 items-center justify-center rounded-[6px] bg-[var(--ink)] px-5 text-sm font-semibold text-[var(--paper)] transition-colors hover:bg-[var(--ink-soft)]"
                   >
                     Shop the drop
                   </Link>
@@ -341,10 +339,10 @@ export function CartDrawer() {
           {items.length > 0 ? (
             <div className="mt-6 space-y-2 border-t border-white/10 pt-4">
               {totals.appliedPromoCode ? (
-                <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[var(--color-void)] px-3 py-2 text-xs">
-                  <span className="inline-flex items-center gap-1.5 text-[var(--color-paper)]">
-                    <Tag size={12} className="text-[var(--color-signal)]" aria-hidden="true" />
-                    Code <strong className="font-mono">{totals.appliedPromoCode}</strong>
+                <div className="flex items-center justify-between rounded-[6px] border border-[var(--orange)]/30 bg-[var(--orange-tint)] px-3 py-2 text-xs">
+                  <span className="inline-flex items-center gap-1.5 text-[var(--ink)]">
+                    <Tag size={12} className="text-[var(--orange-deep)]" aria-hidden="true" />
+                    Code <strong className="font-mono text-[var(--orange-deep)]">{totals.appliedPromoCode}</strong>
                   </span>
                   <button
                     type="button"
@@ -353,7 +351,7 @@ export function CartDrawer() {
                       setPromoCode(null);
                       setPromoFeedback(null);
                     }}
-                    className="whitespace-nowrap text-xs text-[var(--color-steel)] underline hover:text-[var(--color-paper)]"
+                    className="whitespace-nowrap text-xs text-[var(--ink-soft)] underline hover:text-[var(--ink)]"
                   >
                     Remove
                   </button>
@@ -369,7 +367,7 @@ export function CartDrawer() {
                       setPromoFeedback(null);
                     }}
                     placeholder="Promo code"
-                    className="min-h-10 flex-1 rounded-xl border border-white/10 bg-[var(--color-void)] px-3 text-xs uppercase text-[var(--color-paper)] focus-visible:border-[var(--color-signal)]"
+                    className="min-h-10 flex-1 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-3 font-mono text-xs uppercase text-[var(--ink)] placeholder:text-[var(--muted)] focus-visible:border-[var(--orange)]"
                   />
                   <Button
                     type="submit"
@@ -388,23 +386,23 @@ export function CartDrawer() {
                 <p className="text-xs text-[var(--color-steel)]">{promoFeedback}</p>
               ) : null}
 
-              <div className="flex items-center justify-between text-xs text-[var(--color-steel)]">
+              <div className="flex items-center justify-between text-xs text-[var(--muted)]">
                 <span>Subtotal</span>
-                <AnimatedNumber value={totals.subtotal} decimals={0} prefix="₹" />
+                <MotionNumber value={totals.subtotal} variant="digit-roll" prefix="₹" className="font-mono text-[var(--ink)]" />
               </div>
               {totals.discount > 0 ? (
-                <div className="flex items-center justify-between text-xs text-[var(--color-signal)]">
+                <div className="flex items-center justify-between text-xs text-[var(--orange-deep)]">
                   <span>Promo ({totals.appliedPromoCode})</span>
-                  <span>−{formatINR(totals.discount)}</span>
+                  <span className="font-mono">−{formatINR(totals.discount)}</span>
                 </div>
               ) : null}
-              <div className="flex items-center justify-between text-xs text-[var(--color-steel)]">
+              <div className="flex items-center justify-between text-xs text-[var(--muted)]">
                 <span>Shipping</span>
-                <span>{totals.shippingFee === 0 ? "Free" : formatINR(totals.shippingFee)}</span>
+                <span className="font-mono">{totals.shippingFee === 0 ? "Free" : formatINR(totals.shippingFee)}</span>
               </div>
-              <div className="flex items-center justify-between border-t border-white/10 pt-2 text-sm text-[var(--color-paper)]">
+              <div className="flex items-center justify-between border-t border-[var(--line)] pt-2 text-sm font-medium text-[var(--ink)]">
                 <span>Estimated total</span>
-                <AnimatedNumber value={totals.grandTotal} decimals={0} prefix="₹" />
+                <MotionNumber value={totals.grandTotal} variant="digit-roll" prefix="₹" className="font-mono text-base font-semibold" />
               </div>
               <Link
                 to="/checkout"

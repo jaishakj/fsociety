@@ -1,11 +1,12 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { InteractiveHeroMascot } from "@/components/mascot/InteractiveHeroMascot";
 import { InteractiveRealityMascot } from "@/components/mascot/InteractiveRealityMascot";
+import { MotionNumber } from "@/components/motion/MotionNumber";
 import { Button } from "@/components/ui/Button";
 import gsap from "gsap";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface DepthStackHeroProps {
   eyebrow?: string;
@@ -16,6 +17,8 @@ interface DepthStackHeroProps {
   specs?: { label: string; value: string }[];
   cta?: { label: string; to: string };
   secondaryCta?: { label: string; to: string };
+  offerCode?: string;
+  offerSummary?: string;
 }
 
 export function DepthStackHero({
@@ -27,10 +30,24 @@ export function DepthStackHero({
   specs = [],
   cta,
   secondaryCta,
+  offerCode,
+  offerSummary,
 }: DepthStackHeroProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyOffer = async () => {
+    if (!offerCode) return;
+    try {
+      await navigator.clipboard.writeText(offerCode);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   useEffect(() => {
     const container = containerRef.current;
@@ -95,7 +112,7 @@ export function DepthStackHero({
   return (
     <section
       ref={containerRef}
-      className={`hud-frame relative mt-4 ${isMascotHero ? "hero-dot-grid md:py-24 " : "overflow-hidden md:py-20 "}rounded-[4px] border border-[var(--border)] bg-[var(--bg-raised)] px-5 py-8 sm:mt-6 sm:px-8 sm:py-10 md:px-14`}
+      className={`section-ink hud-frame relative mt-4 ${isMascotHero ? "md:py-24 " : "overflow-hidden md:py-20 "}rounded-[6px] border border-[var(--ink-line)] px-5 py-8 sm:mt-6 sm:px-8 sm:py-10 md:px-14`}
       style={{ perspective: "1000px" }}
     >
       <div
@@ -115,7 +132,7 @@ export function DepthStackHero({
             <div className="mt-6 flex flex-wrap items-center gap-3">
               {cta ? (
                 <Link to={cta.to} data-cursor>
-                  <Button variant="primary" className="gap-2">
+                  <Button variant="heat" className="gap-2">
                     <span>{cta.label}</span>
                     <ArrowUpRight size={16} aria-hidden="true" />
                   </Button>
@@ -125,12 +142,32 @@ export function DepthStackHero({
                 <Link
                   to={secondaryCta.to}
                   data-cursor
-                  className="inline-flex min-h-12 items-center rounded-full border border-white/15 px-5 text-xs font-medium text-[var(--color-paper)] transition-colors hover:bg-white/5"
+                  className="inline-flex min-h-11 items-center rounded-[6px] border border-white/25 px-5 text-sm font-medium text-[var(--color-paper)] transition-colors hover:border-[#F0EDE1] hover:bg-white/10"
                 >
                   {secondaryCta.label}
                 </Link>
               ) : null}
             </div>
+          ) : null}
+          {offerCode ? (
+            <button
+              type="button"
+              onClick={handleCopyOffer}
+              aria-label={`Copy promo code ${offerCode}`}
+              className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-[6px] border border-[var(--orange)]/45 bg-[#2B1810] px-3 py-1.5 font-mono text-xs text-[#F0EDE1] transition-transform hover:scale-[1.01] active:scale-[0.98]"
+            >
+              <span className="inline-flex items-center gap-1 font-semibold text-[var(--orange)]">
+                {copied ? (
+                  <>
+                    <Check size={12} aria-hidden="true" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <span>{offerCode}</span>
+                )}
+              </span>
+              {offerSummary ? <span className="text-[#D9D2C2]">{offerSummary}</span> : null}
+            </button>
           ) : null}
         </div>
       </div>
@@ -171,14 +208,24 @@ export function DepthStackHero({
 
       {specs.length > 0 ? (
         <div className="relative z-10 mt-5 flex flex-wrap gap-2 sm:mt-8 sm:gap-3">
-          {specs.map((spec) => (
-            <span
-              key={spec.label}
-              className="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-xs text-[var(--color-steel)]"
-            >
-              {spec.label}: <span className="text-[var(--color-paper)]">{spec.value}</span>
-            </span>
-          ))}
+          {specs.map((spec) => {
+            const numeric = /^\d+$/.test(spec.value) ? Number(spec.value) : null;
+            return (
+              <span
+                key={spec.label}
+                className="rounded-[6px] border border-white/15 bg-black/35 px-3 py-1 font-mono text-xs text-[#A79F8F]"
+              >
+                {spec.label}:{" "}
+                <span className="border-b border-[var(--orange)] pb-[1px] font-medium text-[#F0EDE1]">
+                  {numeric !== null ? (
+                    <MotionNumber value={numeric} variant="count-up" grouping={false} />
+                  ) : (
+                    spec.value
+                  )}
+                </span>
+              </span>
+            );
+          })}
         </div>
       ) : null}
     </section>

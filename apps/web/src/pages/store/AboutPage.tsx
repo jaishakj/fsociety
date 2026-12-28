@@ -32,7 +32,7 @@ export default function AboutPage() {
         </p>
 
         <div className="mt-10 grid gap-5 sm:grid-cols-3">
-          <div className="rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6">
+          <div className="rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
             <MapPin size={18} className="text-[var(--color-signal)]" aria-hidden="true" />
             <h2 className="mt-4 font-display text-lg text-[var(--color-paper)]">Chennai dispatch</h2>
             <p className="mt-2 text-xs leading-relaxed text-[var(--color-steel)]">
@@ -40,7 +40,7 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6">
+          <div className="rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
             <Ruler size={18} className="text-[var(--color-signal)]" aria-hidden="true" />
             <h2 className="mt-4 font-display text-lg text-[var(--color-paper)]">Anatomical sizing</h2>
             <p className="mt-2 text-xs leading-relaxed text-[var(--color-steel)]">
@@ -48,7 +48,7 @@ export default function AboutPage() {
             </p>
           </div>
 
-          <div className="rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6">
+          <div className="rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
             <ShieldCheck size={18} className="text-[var(--color-signal)]" aria-hidden="true" />
             <h2 className="mt-4 font-display text-lg text-[var(--color-paper)]">Upfront totals</h2>
             <p className="mt-2 text-xs leading-relaxed text-[var(--color-steel)]">
@@ -57,7 +57,7 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <section className="mt-10 rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6 sm:p-8">
+        <section className="mt-10 rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--color-signal)]">
@@ -75,14 +75,14 @@ export default function AboutPage() {
               <Link
                 to="/reality"
                 data-cursor
-                className="inline-flex min-h-12 items-center gap-1.5 rounded-full border border-white/15 px-5 text-xs text-[var(--color-steel)] hover:bg-white/5 hover:text-[var(--color-paper)]"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-[6px] border border-[var(--line)] px-5 text-xs font-medium text-[var(--ink-soft)] hover:border-[var(--ink-soft)] hover:text-[var(--ink)]"
               >
                 Explore Reality <ArrowUpRight size={14} aria-hidden="true" />
               </Link>
               <Link
                 to="/contact"
                 data-cursor
-                className="inline-flex min-h-12 items-center gap-1.5 rounded-full border border-white/15 px-5 text-xs text-[var(--color-paper)] hover:bg-white/5"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-[6px] border border-[var(--line)] px-5 text-xs font-medium text-[var(--ink)] hover:border-[var(--ink-soft)]"
               >
                 Contact us <ArrowUpRight size={14} aria-hidden="true" />
               </Link>

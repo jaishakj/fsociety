@@ -1,130 +1,156 @@
 @import "tailwindcss";
 
 @theme {
-  /* Core monochrome design tokens */
-  --color-void: #0a0a0a;
-  --color-bg-raised: #111111;
-  --color-panel: #161616;
-  --color-surface-2: #1d1d1d;
-  --color-paper: #f5f5f2;
-  --color-steel: #a8a8a3;
-  --color-faint: #73736e;
-  --color-signal: #f5f5f2;
-  --color-signal-dim: #1d1d1d;
+  /* Core Paper / Ink / Orange specimen palette */
+  --color-void: #f0ede1;
+  --color-bg-raised: #f7f4ea;
+  --color-panel: #f7f4ea;
+  --color-surface-2: #e7e1d2;
+  --color-paper: #171512;
+  --color-steel: #7c7668;
+  --color-faint: #7c7668;
+  --color-signal: #d63d0b;
+  --color-signal-dim: #ffe7db;
 
-  /* Radius discipline: sharp HUD geometry (4px cards/inputs/buttons, 2px badges/tags) */
-  --radius-card: 4px;
-  --radius-input: 4px;
-  --radius-badge: 2px;
-  --radius-pill: 4px;
+  /* Radius discipline: 6px cards & inputs, 999px small count badges & stepper pills */
+  --radius-card: 6px;
+  --radius-input: 6px;
+  --radius-badge: 999px;
+  --radius-pill: 999px;
 
-  /* Typography: one editorial display face, one clean sans, one mono for prices/SKUs/HUD meta */
+  /* Typography: strong grotesque/editorial display, clean UI sans, mono for meta & numbers */
   --font-display: "Canela", "Cormorant Garamond", Georgia, serif;
   --font-body: "Graphik", "Maison Neue", "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "Maison Neue Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root {
-  --bg: #0a0a0a;
-  --bg-raised: #111111;
-  --surface: #161616;
-  --surface-2: #1d1d1d;
-  --border: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.22);
-  --text: #f5f5f2;
-  --text-muted: #a8a8a3;
-  --text-faint: #73736e;
-  --inverse-bg: #f5f5f2;
-  --inverse-text: #0a0a0a;
+  /* Exact sampled reel tokens */
+  --paper: #f0ede1;
+  --paper-raised: #f7f4ea;
+  --paper-sunk: #e7e1d2;
+  --ink: #171512;
+  --ink-soft: #3b372f;
+  --muted: #7c7668;
+  --line: #d9d2c2;
+  --orange: #ff4d14;
+  --orange-deep: #d63d0b;
+  --orange-tint: #ffe7db;
 
-  /* Light editorial panel (used sparingly on one homepage band and Reality accents) */
-  --editorial-bg: #f2f1ec;
-  --editorial-text: #111111;
-  --editorial-muted: #5c5c58;
-  --editorial-border: rgba(0, 0, 0, 0.12);
+  /* Ink section tokens */
+  --ink-bg: #171512;
+  --ink-text: #f0ede1;
+  --ink-muted: #a79f8f;
+  --ink-line: rgba(240, 237, 225, 0.16);
 
-  /* Neutral short shadows — zero coloured shadows or outer glows */
-  --shadow-elevated: 0 18px 40px rgba(0, 0, 0, 0.45);
-  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.28);
+  /* Semantic aliases mapped cleanly so every existing page snaps to Paper / Ink / Orange */
+  --bg: var(--paper);
+  --bg-raised: var(--paper-raised);
+  --surface: var(--paper-raised);
+  --surface-2: var(--paper-sunk);
+  --border: var(--line);
+  --border-strong: var(--ink-soft);
+  --text: var(--ink);
+  --text-muted: var(--muted);
+  --text-faint: var(--muted);
+  --inverse-bg: var(--ink);
+  --inverse-text: var(--paper);
 
-  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Warm neutral shadows — zero coloured shadows or outer glow */
+  --shadow-elevated: 0 16px 36px rgba(23, 21, 18, 0.14);
+  --shadow-card: 0 6px 20px rgba(23, 21, 18, 0.08);
+
+  --ease-out-soft: cubic-bezier(0.215, 0.61, 0.355, 1);
   --ease-spring-soft: cubic-bezier(0.34, 1.56, 0.64, 1);
-  color-scheme: dark;
-}
-
-/*
- * Light theme option — neutral architectural stone/paper inversion, zero colour gradients.
- */
-[data-theme="light"] {
-  --bg: #f2f1ec;
-  --bg-raised: #eae8e1;
-  --surface: #f9f8f4;
-  --surface-2: #ffffff;
-  --border: rgba(0, 0, 0, 0.12);
-  --border-strong: rgba(0, 0, 0, 0.28);
-  --text: #111111;
-  --text-muted: #5c5c58;
-  --text-faint: #73736e;
-  --inverse-bg: #111111;
-  --inverse-text: #f5f5f2;
-
-  --color-void: #f2f1ec;
-  --color-bg-raised: #eae8e1;
-  --color-panel: #f9f8f4;
-  --color-surface-2: #ffffff;
-  --color-paper: #111111;
-  --color-steel: #5c5c58;
-  --color-faint: #73736e;
-  --color-signal: #111111;
-  --color-signal-dim: #eae8e1;
   color-scheme: light;
 }
 
-/* Flat elevated overlay & drawer surfaces (sharp hairline border, short neutral shadow) */
+/* Optional dark ink theme toggle */
+[data-theme="dark"] {
+  --bg: #171512;
+  --bg-raised: #1e1b17;
+  --surface: #221f1a;
+  --surface-2: #2b2721;
+  --border: rgba(240, 237, 225, 0.16);
+  --border-strong: rgba(240, 237, 225, 0.34);
+  --text: #f0ede1;
+  --text-muted: #a79f8f;
+  --text-faint: #a79f8f;
+  --inverse-bg: #f0ede1;
+  --inverse-text: #171512;
+
+  --color-void: #171512;
+  --color-bg-raised: #1e1b17;
+  --color-panel: #221f1a;
+  --color-surface-2: #2b2721;
+  --color-paper: #f0ede1;
+  --color-steel: #a79f8f;
+  --color-faint: #a79f8f;
+  --color-signal: #ff4d14;
+  --color-signal-dim: #3b2016;
+  color-scheme: dark;
+}
+
+/* Dark ink editorial bands (Hero, Reality header, Footer) */
+.section-ink {
+  --bg: #171512;
+  --bg-raised: #1e1b17;
+  --surface: #221f1a;
+  --surface-2: #2b2721;
+  --border: rgba(240, 237, 225, 0.16);
+  --border-strong: rgba(240, 237, 225, 0.32);
+  --text: #f0ede1;
+  --text-muted: #a79f8f;
+  --text-faint: #a79f8f;
+  --color-paper: #f0ede1;
+  --color-steel: #a79f8f;
+  --color-signal: #ff4d14;
+  background-color: #171512;
+  color: #f0ede1;
+}
+
+/* Elevated flat drawer / modal surfaces on Paper */
 .mono-backdrop {
-  background: rgba(0, 0, 0, 0.72);
+  background: rgba(23, 21, 18, 0.48);
 }
 
 .mono-surface-modal {
-  background: var(--surface-2);
-  border: 1px solid var(--border-strong);
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
   box-shadow: var(--shadow-elevated);
 }
 
 .mono-surface-drawer {
-  background: var(--surface-2);
-  border-left: 1px solid var(--border-strong);
-  box-shadow: -18px 0 40px rgba(0, 0, 0, 0.45);
+  background: var(--paper-raised);
+  border-left: 1px solid var(--line);
+  box-shadow: -16px 0 36px rgba(23, 21, 18, 0.16);
 }
 
 .mono-surface-bar {
-  background: var(--bg-raised);
-  border: 1px solid var(--border-strong);
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--ink-line);
   box-shadow: var(--shadow-elevated);
+}
+
+[data-theme="dark"] .mono-surface-modal,
+[data-theme="dark"] .mono-surface-drawer {
+  background: #221f1a;
+  border-color: rgba(240, 237, 225, 0.16);
 }
 
 /* Permitted functional neutral-black photo scrim ONLY where text overlays photography */
 .scrim-eased-bottom {
   background: linear-gradient(
     to top,
-    rgba(0, 0, 0, 0.84) 0%,
-    rgba(0, 0, 0, 0.56) 32%,
-    rgba(0, 0, 0, 0.22) 64%,
-    rgba(0, 0, 0, 0) 100%
+    rgba(23, 21, 18, 0.84) 0%,
+    rgba(23, 21, 18, 0.56) 32%,
+    rgba(23, 21, 18, 0.22) 64%,
+    rgba(23, 21, 18, 0) 100%
   );
 }
 
-/* Subtle faint monochrome dot texture for hero depth without colour or gradient */
-.hero-dot-grid {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-[data-theme="light"] .hero-dot-grid {
-  background-image: radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px);
-}
-
-/* Subtle 1px HUD corner ticks — used strictly on Hero and Reality panels */
+/* Flat specimen hairline border helper (light on paper, translucent on ink) */
 .hud-frame {
   position: relative;
 }
@@ -133,93 +159,52 @@
 .hud-frame::after {
   content: "";
   position: absolute;
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   pointer-events: none;
   z-index: 15;
-  border-color: var(--border-strong);
 }
 
 .hud-frame::before {
   top: -1px;
   left: -1px;
-  border-top: 1px solid var(--border-strong);
-  border-left: 1px solid var(--border-strong);
+  border-top: 2px solid var(--orange);
+  border-left: 2px solid var(--orange);
 }
 
 .hud-frame::after {
   bottom: -1px;
   right: -1px;
-  border-bottom: 1px solid var(--border-strong);
-  border-right: 1px solid var(--border-strong);
+  border-bottom: 2px solid var(--orange);
+  border-right: 2px solid var(--orange);
 }
 
-/* Isolate overlapping fade groups so translucent children fade cleanly together */
-.fade-group {
-  isolation: isolate;
+/* Remap hard-coded dark-mode Tailwind translucent utilities cleanly on Paper ground */
+.border-white\/10,
+.border-white\/12 {
+  border-color: var(--border);
 }
 
-/* Invert hard-coded Tailwind translucent utilities in light theme */
-[data-theme="light"] .border-white\/10 {
-  border-color: rgba(0, 0, 0, 0.1);
+.border-white\/15,
+.border-white\/20,
+.border-white\/25 {
+  border-color: var(--border);
 }
 
-[data-theme="light"] .border-white\/12 {
-  border-color: rgba(0, 0, 0, 0.12);
+.bg-white\/5,
+.bg-white\/10,
+.bg-white\/\[0\.03\],
+.bg-white\/\[0\.06\] {
+  background-color: var(--surface-2);
 }
 
-[data-theme="light"] .border-white\/15 {
-  border-color: rgba(0, 0, 0, 0.15);
+.hover\:bg-white\/5:hover,
+.hover\:bg-white\/\[0\.03\]:hover,
+.hover\:bg-white\/\[0\.06\]:hover {
+  background-color: var(--surface-2);
 }
 
-[data-theme="light"] .border-white\/20 {
-  border-color: rgba(0, 0, 0, 0.2);
-}
-
-[data-theme="light"] .border-white\/25 {
-  border-color: rgba(0, 0, 0, 0.24);
-}
-
-[data-theme="light"] .bg-white\/5 {
-  background-color: rgba(0, 0, 0, 0.05);
-}
-
-[data-theme="light"] .bg-white\/10 {
-  background-color: rgba(0, 0, 0, 0.08);
-}
-
-[data-theme="light"] .bg-white\/\[0\.03\] {
-  background-color: rgba(0, 0, 0, 0.03);
-}
-
-[data-theme="light"] .bg-white\/\[0\.06\] {
-  background-color: rgba(0, 0, 0, 0.06);
-}
-
-[data-theme="light"] .hover\:bg-white\/5:hover {
-  background-color: rgba(0, 0, 0, 0.06);
-}
-
-[data-theme="light"] .hover\:bg-white\/\[0\.03\]:hover {
-  background-color: rgba(0, 0, 0, 0.04);
-}
-
-[data-theme="light"] .hover\:bg-white\/\[0\.06\]:hover {
-  background-color: rgba(0, 0, 0, 0.07);
-}
-
-[data-theme="light"] .bg-black\/30 {
-  background-color: rgba(0, 0, 0, 0.06);
-}
-
-[data-theme="light"] .bg-black\/40 {
-  background-color: rgba(0, 0, 0, 0.08);
-}
-
-[data-theme="light"] .text-white {
-  color: var(--text);
-}
-
-[data-theme="light"] .hover\:text-white:hover {
-  color: var(--text);
+.bg-black\/30,
+.bg-black\/40 {
+  background-color: var(--surface-2);
 }

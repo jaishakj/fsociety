@@ -13,7 +13,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { useCustomerAuth } from "@/auth/customerAuth";
 import { getShippingProfile, type ShippingProfile } from "@/auth/shippingProfile";
-import { AnimatedNumber } from "@/components/feedback/AnimatedNumber";
+import { MotionNumber } from "@/components/motion/MotionNumber";
 import { PaymentBadges } from "@/components/shared/PaymentBadges";
 import { Button } from "@/components/ui/Button";
 import { extractApiErrorMessage } from "@/lib/apiError";
@@ -506,10 +506,10 @@ export default function CheckoutPage() {
     <div className="relative py-10 pb-24">
       <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--color-signal)]">
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--orange-deep)]">
             {customerAuth.isSignedIn ? "Signed-in checkout" : "Guest & Express checkout"}
           </p>
-          <h1 className="mt-2 font-display text-4xl text-[var(--color-paper)]">Checkout</h1>
+          <h1 className="mt-2 font-display text-4xl text-[var(--ink)]">Checkout</h1>
         </div>
         {!customerAuth.isSignedIn ? (
           <Link
@@ -571,10 +571,10 @@ export default function CheckoutPage() {
           ) : null}
 
           {/* Streamlined Single-Page Shipping Form */}
-          <section className="rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6">
-            <h2 className="font-display text-lg text-[var(--color-paper)]">Delivery address</h2>
+          <section className="rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
+            <h2 className="font-display text-lg text-[var(--ink)]">Delivery address</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              <label className="grid gap-1.5 text-xs text-[var(--color-steel)] sm:col-span-2">
+              <label className="grid gap-1.5 text-xs text-[var(--muted)] sm:col-span-2">
                 Recipient full name *
                 <input
                   type="text"
@@ -585,14 +585,14 @@ export default function CheckoutPage() {
                   placeholder="Full name for delivery"
                   aria-invalid={Boolean(fieldErrors.recipient_name)}
                   aria-describedby={fieldErrors.recipient_name ? "checkout-err-recipient" : undefined}
-                  className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
+                  className="min-h-11 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-3.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--orange)]"
                 />
                 {fieldErrors.recipient_name ? (
-                  <span id="checkout-err-recipient" role="alert" className="text-[11px] text-[var(--color-signal)]">{fieldErrors.recipient_name}</span>
+                  <span id="checkout-err-recipient" role="alert" className="text-[11px] font-medium text-[var(--orange-deep)]">{fieldErrors.recipient_name}</span>
                 ) : null}
               </label>
 
-              <label className="grid gap-1.5 text-xs text-[var(--color-steel)]">
+              <label className="grid gap-1.5 text-xs text-[var(--muted)]">
                 Contact email *
                 <input
                   type="email"
@@ -603,14 +603,14 @@ export default function CheckoutPage() {
                   placeholder="you@example.com"
                   aria-invalid={Boolean(fieldErrors.email)}
                   aria-describedby={fieldErrors.email ? "checkout-err-email" : undefined}
-                  className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
+                  className="min-h-11 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-3.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--orange)]"
                 />
                 {fieldErrors.email ? (
-                  <span id="checkout-err-email" role="alert" className="text-[11px] text-[var(--color-signal)]">{fieldErrors.email}</span>
+                  <span id="checkout-err-email" role="alert" className="text-[11px] font-medium text-[var(--orange-deep)]">{fieldErrors.email}</span>
                 ) : null}
               </label>
 
-              <label className="grid gap-1.5 text-xs text-[var(--color-steel)]">
+              <label className="grid gap-1.5 text-xs text-[var(--muted)]">
                 Mobile number *
                 <input
                   type="tel"
@@ -621,14 +621,14 @@ export default function CheckoutPage() {
                   placeholder="+91 98..."
                   aria-invalid={Boolean(fieldErrors.phone_number)}
                   aria-describedby={fieldErrors.phone_number ? "checkout-err-phone" : undefined}
-                  className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
+                  className="min-h-11 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-3.5 font-mono text-sm text-[var(--ink)] outline-none focus:border-[var(--orange)]"
                 />
                 {fieldErrors.phone_number ? (
-                  <span id="checkout-err-phone" role="alert" className="text-[11px] text-[var(--color-signal)]">{fieldErrors.phone_number}</span>
+                  <span id="checkout-err-phone" role="alert" className="text-[11px] font-medium text-[var(--orange-deep)]">{fieldErrors.phone_number}</span>
                 ) : null}
               </label>
 
-              <label className="grid gap-1.5 text-xs text-[var(--color-steel)]">
+              <label className="grid gap-1.5 text-xs text-[var(--muted)]">
                 PIN code (6 digits) *
                 <input
                   type="text"
@@ -641,14 +641,14 @@ export default function CheckoutPage() {
                   placeholder="600001"
                   aria-invalid={Boolean(fieldErrors.postal_code)}
                   aria-describedby={fieldErrors.postal_code ? "checkout-err-pincode" : undefined}
-                  className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 font-mono text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
+                  className="min-h-11 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-3.5 font-mono text-sm text-[var(--ink)] outline-none focus:border-[var(--orange)]"
                 />
                 {fieldErrors.postal_code ? (
-                  <span id="checkout-err-pincode" role="alert" className="text-[11px] text-[var(--color-signal)]">{fieldErrors.postal_code}</span>
+                  <span id="checkout-err-pincode" role="alert" className="text-[11px] font-medium text-[var(--orange-deep)]">{fieldErrors.postal_code}</span>
                 ) : null}
               </label>
 
-              <label className="grid gap-1.5 text-xs text-[var(--color-steel)]">
+              <label className="grid gap-1.5 text-xs text-[var(--muted)]">
                 City / town *
                 <input
                   type="text"
@@ -659,14 +659,14 @@ export default function CheckoutPage() {
                   placeholder={pincodeCheck?.cityHint ?? "Chennai"}
                   aria-invalid={Boolean(fieldErrors.city)}
                   aria-describedby={fieldErrors.city ? "checkout-err-city" : undefined}
-                  className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
+                  className="min-h-11 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-3.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--orange)]"
                 />
                 {fieldErrors.city ? (
-                  <span id="checkout-err-city" role="alert" className="text-[11px] text-[var(--color-signal)]">{fieldErrors.city}</span>
+                  <span id="checkout-err-city" role="alert" className="text-[11px] font-medium text-[var(--orange-deep)]">{fieldErrors.city}</span>
                 ) : null}
               </label>
 
-              <label className="grid gap-1.5 text-xs text-[var(--color-steel)] sm:col-span-2">
+              <label className="grid gap-1.5 text-xs text-[var(--muted)] sm:col-span-2">
                 Street address *
                 <input
                   type="text"
@@ -677,14 +677,14 @@ export default function CheckoutPage() {
                   placeholder="House/Flat no., Building, Street"
                   aria-invalid={Boolean(fieldErrors.address_line_1)}
                   aria-describedby={fieldErrors.address_line_1 ? "checkout-err-address1" : undefined}
-                  className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
+                  className="min-h-11 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-3.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--orange)]"
                 />
                 {fieldErrors.address_line_1 ? (
-                  <span id="checkout-err-address1" role="alert" className="text-[11px] text-[var(--color-signal)]">{fieldErrors.address_line_1}</span>
+                  <span id="checkout-err-address1" role="alert" className="text-[11px] font-medium text-[var(--orange-deep)]">{fieldErrors.address_line_1}</span>
                 ) : null}
               </label>
 
-              <label className="grid gap-1.5 text-xs text-[var(--color-steel)] sm:col-span-2">
+              <label className="grid gap-1.5 text-xs text-[var(--muted)] sm:col-span-2">
                 Landmark / Apartment details (optional)
                 <input
                   type="text"
@@ -692,11 +692,11 @@ export default function CheckoutPage() {
                   value={shipping.address_line_2 ?? ""}
                   onChange={(e) => updateField("address_line_2", e.target.value)}
                   placeholder="Near landmark, floor, gate code"
-                  className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
+                  className="min-h-11 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-3.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--orange)]"
                 />
               </label>
 
-              <label className="grid gap-1.5 text-xs text-[var(--color-steel)]">
+              <label className="grid gap-1.5 text-xs text-[var(--muted)]">
                 State / Region *
                 <input
                   type="text"
@@ -707,38 +707,38 @@ export default function CheckoutPage() {
                   placeholder="Tamil Nadu"
                   aria-invalid={Boolean(fieldErrors.state_or_region)}
                   aria-describedby={fieldErrors.state_or_region ? "checkout-err-state" : undefined}
-                  className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
+                  className="min-h-11 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-3.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--orange)]"
                 />
                 {fieldErrors.state_or_region ? (
-                  <span id="checkout-err-state" role="alert" className="text-[11px] text-[var(--color-signal)]">{fieldErrors.state_or_region}</span>
+                  <span id="checkout-err-state" role="alert" className="text-[11px] font-medium text-[var(--orange-deep)]">{fieldErrors.state_or_region}</span>
                 ) : null}
               </label>
 
-              <label className="grid gap-1.5 text-xs text-[var(--color-steel)]">
+              <label className="grid gap-1.5 text-xs text-[var(--muted)]">
                 Country
                 <input
                   type="text"
                   autoComplete="country-name"
                   value={shipping.country}
                   onChange={(e) => updateField("country", e.target.value)}
-                  className="min-h-11 rounded-xl border border-white/10 bg-[var(--color-void)] px-3.5 text-sm text-[var(--color-paper)] outline-none focus:border-[var(--color-signal)]"
+                  className="min-h-11 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-3.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--orange)]"
                 />
               </label>
             </div>
 
             {pincodeCheck ? (
-              <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-white/10 bg-[var(--color-void)] px-4 py-3 text-xs text-[var(--color-paper)]">
-                <MapPin size={14} className="text-[var(--color-signal)]" aria-hidden="true" />
+              <div className="mt-4 flex flex-wrap items-center gap-3 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-4 py-3 text-xs text-[var(--ink)]">
+                <MapPin size={14} className="text-[var(--orange-deep)]" aria-hidden="true" />
                 <span>{pincodeCheck.windowLabel}</span>
-                <span className="text-[var(--color-steel)]">· {pincodeCheck.regionLabel}</span>
+                <span className="text-[var(--muted)]">· {pincodeCheck.regionLabel}</span>
               </div>
             ) : null}
           </section>
 
           {/* Transparent Payment Selection */}
-          <section className="rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6">
-            <h2 className="font-display text-lg text-[var(--color-paper)]">Payment preference</h2>
-            <p className="mt-1 text-xs text-[var(--color-steel)]">
+          <section className="rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
+            <h2 className="font-display text-lg text-[var(--ink)]">Payment preference</h2>
+            <p className="mt-1 text-xs text-[var(--muted)]">
               All charges are displayed upfront with no hidden fees.
             </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -747,18 +747,18 @@ export default function CheckoutPage() {
                 data-cursor
                 aria-pressed={activePaymentMethod === "prepaid"}
                 onClick={() => setPaymentMethod("prepaid")}
-                className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition-colors ${
+                className={`flex items-start gap-3 rounded-[6px] border p-4 text-left transition-colors ${
                   activePaymentMethod === "prepaid"
-                    ? "border-[var(--color-signal)] bg-[var(--color-signal)]/10"
-                    : "border-white/10 bg-[var(--color-void)] hover:border-white/25"
+                    ? "border-[var(--orange)] bg-[var(--orange-tint)]"
+                    : "border-[var(--line)] bg-[var(--paper)] hover:border-[var(--ink-soft)]"
                 }`}
               >
-                <ShieldCheck size={18} className="mt-0.5 shrink-0 text-[var(--color-signal)]" />
+                <ShieldCheck size={18} className="mt-0.5 shrink-0 text-[var(--orange-deep)]" />
                 <div>
-                  <span className="block text-sm font-medium text-[var(--color-paper)]">
+                  <span className="block text-sm font-medium text-[var(--ink)]">
                     UPI / Card / NetBanking (Prepaid)
                   </span>
-                  <span className="mt-1 block text-xs text-[var(--color-steel)]">
+                  <span className="mt-1 block text-xs text-[var(--muted)]">
                     Priority dispatch · Zero COD fee
                   </span>
                 </div>
@@ -770,18 +770,18 @@ export default function CheckoutPage() {
                 disabled={!codAllowed}
                 aria-pressed={activePaymentMethod === "cod"}
                 onClick={() => setPaymentMethod("cod")}
-                className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition-colors disabled:opacity-45 ${
+                className={`flex items-start gap-3 rounded-[6px] border p-4 text-left transition-colors disabled:opacity-45 ${
                   activePaymentMethod === "cod"
-                    ? "border-[var(--color-signal)] bg-[var(--color-signal)]/10"
-                    : "border-white/10 bg-[var(--color-void)] hover:border-white/25"
+                    ? "border-[var(--orange)] bg-[var(--orange-tint)]"
+                    : "border-[var(--line)] bg-[var(--paper)] hover:border-[var(--ink-soft)]"
                 }`}
               >
-                <Wallet size={18} className="mt-0.5 shrink-0 text-[var(--color-steel)]" />
+                <Wallet size={18} className="mt-0.5 shrink-0 text-[var(--ink-soft)]" />
                 <div>
-                  <span className="block text-sm font-medium text-[var(--color-paper)]">
+                  <span className="block text-sm font-medium text-[var(--ink)]">
                     Cash on Delivery
                   </span>
-                  <span className="mt-1 block text-xs text-[var(--color-steel)]">
+                  <span className="mt-1 block text-xs text-[var(--muted)]">
                     {codAllowed
                       ? `+₹${COD_VERIFICATION_FEE_INR} COD handling fee (OTP verify at door)`
                       : "Unavailable for this pincode"}
@@ -794,8 +794,8 @@ export default function CheckoutPage() {
 
         {/* Right: Order Summary & Place Order */}
         <div className="space-y-6">
-          <section className="rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6">
-            <h2 className="font-display text-lg text-[var(--color-paper)]">Order summary</h2>
+          <section className="rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
+            <h2 className="font-display text-lg text-[var(--ink)]">Order summary</h2>
             <ul className="mt-6 space-y-4">
               {items.map((item) => (
                 <li key={item.id} className="flex items-center gap-4">
@@ -880,37 +880,37 @@ export default function CheckoutPage() {
               ) : null}
             </div>
 
-            <div className="mt-6 space-y-2 border-t border-white/10 pt-4 text-xs">
-              <div className="flex items-center justify-between text-[var(--color-steel)]">
+            <div className="mt-6 space-y-2 border-t border-[var(--line)] pt-4 text-xs">
+              <div className="flex items-center justify-between text-[var(--muted)]">
                 <span>Subtotal</span>
-                <AnimatedNumber value={totals.subtotal} decimals={0} prefix="₹" />
+                <MotionNumber value={totals.subtotal} variant="digit-roll" prefix="₹" className="font-mono text-[var(--ink)]" />
               </div>
               {totals.discount > 0 ? (
-                <div className="flex items-center justify-between text-[var(--color-signal)]">
+                <div className="flex items-center justify-between text-[var(--orange-deep)]">
                   <span>Promo ({totals.appliedPromoCode})</span>
-                  <span>−{formatINR(totals.discount)}</span>
+                  <span className="font-mono">−{formatINR(totals.discount)}</span>
                 </div>
               ) : null}
-              <div className="flex items-center justify-between text-[var(--color-steel)]">
+              <div className="flex items-center justify-between text-[var(--muted)]">
                 <span className="inline-flex items-center gap-1.5">
                   <Truck size={12} aria-hidden="true" /> Shipping
                 </span>
-                <span>
+                <span className="font-mono">
                   {totals.shippingFee === 0
                     ? `Free (orders ₹${FREE_SHIPPING_THRESHOLD_INR.toLocaleString("en-IN")}+)`
                     : formatINR(totals.shippingFee)}
                 </span>
               </div>
               {totals.codFee > 0 ? (
-                <div className="flex items-center justify-between text-[var(--color-steel)]">
+                <div className="flex items-center justify-between text-[var(--muted)]">
                   <span>COD verification &amp; handling</span>
-                  <span>{formatINR(totals.codFee)}</span>
+                  <span className="font-mono">{formatINR(totals.codFee)}</span>
                 </div>
               ) : null}
-              <div className="flex items-center justify-between border-t border-white/10 pt-3 text-base font-medium">
-                <span className="text-[var(--color-paper)]">Order total</span>
-                <span className="font-mono text-lg text-[var(--color-signal)]">
-                  <AnimatedNumber value={totals.grandTotal} decimals={0} prefix="₹" />
+              <div className="flex items-center justify-between border-t border-[var(--line)] pt-3 text-base font-medium">
+                <span className="text-[var(--ink)]">Order total</span>
+                <span className="font-mono text-lg font-semibold text-[var(--ink)]">
+                  <MotionNumber value={totals.grandTotal} variant="digit-roll" prefix="₹" />
                 </span>
               </div>
             </div>
@@ -918,9 +918,9 @@ export default function CheckoutPage() {
             {submitError ? (
               <div
                 role="alert"
-                className="mt-5 flex items-start gap-2.5 rounded-2xl border border-[var(--color-signal)]/40 bg-[var(--color-signal)]/10 p-3.5 text-xs text-[var(--color-paper)]"
+                className="mt-5 flex items-start gap-2.5 rounded-[6px] border border-[var(--orange)]/40 bg-[var(--orange-tint)] p-3.5 text-xs text-[var(--ink)]"
               >
-                <AlertCircle size={16} className="mt-0.5 shrink-0 text-[var(--color-signal)]" aria-hidden="true" />
+                <AlertCircle size={16} className="mt-0.5 shrink-0 text-[var(--orange-deep)]" aria-hidden="true" />
                 <div className="flex-1">
                   <p>{submitError}</p>
                 </div>
@@ -930,7 +930,7 @@ export default function CheckoutPage() {
             <div className="mt-6 space-y-3">
               <Button
                 type="submit"
-                variant="primary"
+                variant="heat"
                 disabled={isSubmitting}
                 className="w-full"
               >

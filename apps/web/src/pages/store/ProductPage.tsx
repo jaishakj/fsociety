@@ -301,7 +301,7 @@ export default function ProductPage() {
           <p className="mt-1 font-mono text-lg font-medium text-[var(--text)]">
             {formatINR(product.price)}
           </p>
-          <p className="mt-1 font-mono text-xs text-[var(--text-muted)]">
+          <p className="mt-1 font-mono text-xs font-medium text-[var(--orange-deep)]">
             ₹69 off ₹699+ with SEIICHI69
           </p>
 
@@ -461,7 +461,7 @@ export default function ProductPage() {
           <p className="mt-3 font-mono text-xl font-medium text-[var(--text)]">
             {formatINR(product.price)}
           </p>
-          <p className="mt-1.5 font-mono text-xs text-[var(--text-muted)]">
+          <p className="mt-1.5 font-mono text-xs font-medium text-[var(--orange-deep)]">
             ₹69 off ₹699+ with SEIICHI69
           </p>
 
@@ -616,13 +616,13 @@ export default function ProductPage() {
       </div>
 
       {/* Fit summary, delivery pincode estimator & transparent trust strip */}
-      <section aria-label="Delivery and fit details" className="relative z-10 mt-8 grid gap-4 rounded-3xl border border-white/10 bg-[var(--color-panel)] p-5 md:grid-cols-[1.2fr_1fr]">
+      <section aria-label="Delivery and fit details" className="relative z-10 mt-8 grid gap-4 rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-5 md:grid-cols-[1.2fr_1fr]">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--color-signal)]">
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--orange-deep)]">
             Delivery &amp; Serviceability
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <div className="relative flex min-h-11 flex-1 items-center rounded-xl border border-white/10 bg-[var(--color-void)] px-3 focus-within:border-[var(--color-signal)]">
+            <div className="relative flex min-h-11 flex-1 items-center rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-3 focus-within:border-[var(--orange)]">
               <MapPin size={14} className="mr-2 shrink-0 text-[var(--color-steel)]" aria-hidden="true" />
               <input
                 type="text"
@@ -673,9 +673,9 @@ export default function ProductPage() {
                   setNotifySubmitting(false);
                 }
               }}
-              className="mt-4 rounded-2xl border border-white/10 bg-[var(--color-void)] p-3.5"
+              className="mt-4 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] p-3.5"
             >
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--color-signal)]">
+              <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--orange-deep)]">
                 Out of stock · Notify me
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -698,7 +698,7 @@ export default function ProductPage() {
                 </p>
               ) : null}
               {notifyError ? (
-                <p role="alert" className="mt-2 text-xs text-[var(--color-signal)]">
+                <p role="alert" className="mt-2 text-xs font-medium text-[var(--orange-deep)]">
                   {notifyError}
                 </p>
               ) : null}
@@ -706,7 +706,7 @@ export default function ProductPage() {
           ) : null}
 
           {pincode.length > 0 && !pincodeEstimate ? (
-            <p role="alert" className="mt-2 text-xs text-[var(--color-signal)]">
+            <p role="alert" className="mt-2 text-xs font-medium text-[var(--orange-deep)]">
               Enter a valid 6-digit PIN.
             </p>
           ) : pincodeEstimate ? (
@@ -725,8 +725,8 @@ export default function ProductPage() {
         </div>
 
         <div className="grid gap-2 border-t border-white/10 pt-4 text-xs text-[var(--color-steel)] md:border-l md:border-t-0 md:pl-5 md:pt-0">
-          <div className="flex items-center gap-2 text-[var(--color-paper)]">
-            <ShieldCheck size={15} className="shrink-0 text-[var(--color-signal)]" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-[var(--ink)]">
+            <ShieldCheck size={15} className="shrink-0 text-[var(--orange-deep)]" aria-hidden="true" />
             <span>{`Encrypted checkout & verified stock (${product.stock} available)`}</span>
           </div>
           <div className="flex items-center gap-2">

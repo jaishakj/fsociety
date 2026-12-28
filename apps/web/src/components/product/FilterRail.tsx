@@ -96,7 +96,7 @@ export function FilterRail({ categories, filters, onChange }: FilterRailProps) {
   return (
     <aside
       aria-label="Product filters"
-      className="rounded-2xl border border-white/10 bg-[var(--color-panel)] p-4 text-sm text-[var(--color-steel)]"
+      className="rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-4 text-sm text-[var(--muted)]"
     >
       <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
         <ElasticScrollArea
@@ -146,7 +146,7 @@ export function FilterRail({ categories, filters, onChange }: FilterRailProps) {
               page: 1,
             })
           }
-          className="min-h-10 w-24 rounded-xl border border-white/10 bg-[var(--color-void)] px-3 text-xs text-[var(--color-paper)] placeholder:text-[var(--color-steel)]"
+          className="min-h-10 w-24 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-3 font-mono text-xs text-[var(--ink)] placeholder:text-[var(--muted)] focus-visible:border-[var(--orange)]"
         />
         <span>&ndash;</span>
         <input
@@ -163,7 +163,7 @@ export function FilterRail({ categories, filters, onChange }: FilterRailProps) {
               page: 1,
             })
           }
-          className="min-h-10 w-24 rounded-xl border border-white/10 bg-[var(--color-void)] px-3 text-xs text-[var(--color-paper)] placeholder:text-[var(--color-steel)]"
+          className="min-h-10 w-24 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-3 font-mono text-xs text-[var(--ink)] placeholder:text-[var(--muted)] focus-visible:border-[var(--orange)]"
         />
 
         <button
@@ -171,10 +171,10 @@ export function FilterRail({ categories, filters, onChange }: FilterRailProps) {
           data-cursor
           aria-pressed={Boolean(filters.inStockOnly)}
           onClick={() => onChange({ ...filters, inStockOnly: !filters.inStockOnly, page: 1 })}
-          className={`min-h-10 rounded-full border px-3.5 text-xs transition-colors ${
+          className={`min-h-10 rounded-[6px] border px-3.5 text-xs font-medium transition-colors ${
             filters.inStockOnly
-              ? "border-[var(--color-signal)] bg-[var(--color-signal)]/10 text-[var(--color-signal)]"
-              : "border-white/10 text-[var(--color-steel)] hover:bg-white/5"
+              ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+              : "border-[var(--line)] bg-transparent text-[var(--ink-soft)] hover:border-[var(--ink-soft)] hover:text-[var(--ink)]"
           }`}
         >
           In stock only
@@ -192,10 +192,10 @@ export function FilterRail({ categories, filters, onChange }: FilterRailProps) {
                 onClick={() =>
                   onChange({ ...filters, color: active ? undefined : color.toLowerCase(), page: 1 })
                 }
-                className={`min-h-9 rounded-full border px-3 text-xs transition-colors ${
+                className={`min-h-9 rounded-[6px] border px-3 text-xs font-medium transition-colors ${
                   active
-                    ? "border-[var(--color-signal)] bg-[var(--color-signal)]/10 text-[var(--color-signal)]"
-                    : "border-white/10 text-[var(--color-steel)] hover:bg-white/5"
+                    ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                    : "border-[var(--line)] bg-transparent text-[var(--ink-soft)] hover:border-[var(--ink-soft)] hover:text-[var(--ink)]"
                 }`}
               >
                 {color}
@@ -219,10 +219,10 @@ export function FilterRail({ categories, filters, onChange }: FilterRailProps) {
                 onClick={() =>
                   onChange({ ...filters, size: active ? undefined : size, page: 1 })
                 }
-                className={`min-h-9 min-w-10 rounded-full border px-2.5 font-mono text-xs transition-colors ${
+                className={`min-h-9 min-w-10 rounded-[6px] border px-2.5 font-mono text-xs font-medium transition-colors ${
                   active
-                    ? "border-[var(--color-signal)] bg-[var(--color-signal)]/10 text-[var(--color-signal)]"
-                    : "border-white/10 text-[var(--color-steel)] hover:bg-white/5"
+                    ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                    : "border-[var(--line)] bg-transparent text-[var(--ink-soft)] hover:border-[var(--ink-soft)] hover:text-[var(--ink)]"
                 }`}
               >
                 {size}
@@ -241,7 +241,7 @@ export function FilterRail({ categories, filters, onChange }: FilterRailProps) {
                 sort: filters.sort ?? "newest",
               })
             }
-            className="ml-auto inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[var(--color-signal)]/40 bg-[var(--color-signal)]/10 px-3.5 text-xs font-medium text-[var(--color-signal)] transition-colors hover:bg-[var(--color-signal)]/20"
+            className="ml-auto inline-flex min-h-9 items-center gap-1.5 rounded-[6px] border border-[var(--orange)]/40 bg-[var(--orange-tint)] px-3.5 text-xs font-semibold text-[var(--orange-deep)] transition-colors hover:bg-[var(--orange)] hover:text-[#F7F4EA]"
           >
             <X size={12} aria-hidden="true" />
             <span>Clear all filters</span>
@@ -250,14 +250,14 @@ export function FilterRail({ categories, filters, onChange }: FilterRailProps) {
       </div>
 
       {activeChips.length > 0 ? (
-        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3" aria-label="Active filters">
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--line)] pt-3" aria-label="Active filters">
           {activeChips.map((chip) => (
             <button
               key={chip.id}
               type="button"
               data-cursor
               onClick={chip.onClear}
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-white/15 bg-[var(--color-void)] px-3 text-xs text-[var(--color-paper)] transition-colors hover:border-[var(--color-signal)]"
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-3 text-xs text-[var(--ink)] transition-colors hover:border-[var(--ink-soft)]"
             >
               <span>{chip.label}</span>
               <X size={11} className="text-[var(--color-steel)]" aria-hidden="true" />

@@ -28,9 +28,9 @@ export default function ContactPage() {
           <a
             href={`mailto:${storeMeta.contactEmail}`}
             data-cursor
-            className="group rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6 transition-colors hover:border-[var(--color-signal)]/50"
+            className="group rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6 transition-colors hover:border-[var(--ink-soft)]"
           >
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/5 text-[var(--color-signal)]">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[var(--orange-tint)] text-[var(--orange-deep)]">
               <Mail size={18} aria-hidden="true" />
             </span>
             <h2 className="mt-4 font-display text-lg text-[var(--color-paper)]">Email</h2>
@@ -47,9 +47,9 @@ export default function ContactPage() {
             target="_blank"
             rel="noreferrer"
             data-cursor
-            className="group rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6 transition-colors hover:border-[var(--color-signal)]/50"
+            className="group rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6 transition-colors hover:border-[var(--ink-soft)]"
           >
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/5 text-[var(--color-signal)]">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[var(--orange-tint)] text-[var(--orange-deep)]">
               <MessageCircle size={18} aria-hidden="true" />
             </span>
             <h2 className="mt-4 font-display text-lg text-[var(--color-paper)]">WhatsApp</h2>
@@ -64,9 +64,9 @@ export default function ContactPage() {
           <a
             href={storeMeta.phoneHref}
             data-cursor
-            className="group rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6 transition-colors hover:border-[var(--color-signal)]/50"
+            className="group rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6 transition-colors hover:border-[var(--ink-soft)]"
           >
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/5 text-[var(--color-signal)]">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[var(--orange-tint)] text-[var(--orange-deep)]">
               <Phone size={18} aria-hidden="true" />
             </span>
             <h2 className="mt-4 font-display text-lg text-[var(--color-paper)]">Phone</h2>
@@ -83,9 +83,9 @@ export default function ContactPage() {
             target="_blank"
             rel="noreferrer"
             data-cursor
-            className="group rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6 transition-colors hover:border-[var(--color-signal)]/50"
+            className="group rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6 transition-colors hover:border-[var(--ink-soft)]"
           >
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/5 text-[var(--color-signal)]">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[var(--orange-tint)] text-[var(--orange-deep)]">
               <Instagram size={18} aria-hidden="true" />
             </span>
             <h2 className="mt-4 font-display text-lg text-[var(--color-paper)]">Instagram</h2>
@@ -98,7 +98,7 @@ export default function ContactPage() {
           </a>
         </div>
 
-        <section className="mt-8 grid gap-6 rounded-3xl border border-white/10 bg-[var(--color-panel)] p-6 sm:grid-cols-2">
+        <section className="mt-8 grid gap-6 rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6 sm:grid-cols-2">
           <div>
             <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--color-signal)]">
               <MapPin size={13} aria-hidden="true" />

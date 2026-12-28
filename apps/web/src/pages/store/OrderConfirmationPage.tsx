@@ -4,6 +4,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import { useCustomerAuth } from "@/auth/customerAuth";
 import { Mascot } from "@/components/mascot/Mascot";
+import { MotionNumber } from "@/components/motion/MotionNumber";
 import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -83,8 +84,8 @@ export default function OrderConfirmationPage() {
 
   return (
     <div className="relative mx-auto max-w-4xl py-10 pb-24">
-      <div className="relative z-10 rounded-[4px] border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-10">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-6">
+      <div className="relative z-10 rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6 sm:p-10">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--line)] pb-6">
           <div className="flex items-start gap-4">
             <Mascot
               directions="/mascot-directions.webp"
@@ -94,18 +95,16 @@ export default function OrderConfirmationPage() {
               className="hidden sm:block"
             />
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--color-signal)]/40 bg-[var(--color-signal)]/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--color-signal)]">
+              <span className="inline-flex items-center gap-2 rounded-[6px] border border-[var(--orange)]/35 bg-[var(--orange-tint)] px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--orange-deep)]">
                 <CheckCircle2 size={14} aria-hidden="true" />
                 {isCod ? "COD order confirmed" : "Payment verified · Order confirmed"}
               </span>
-              <h1 className="mt-4 font-display text-3xl text-[var(--color-paper)] sm:text-4xl">
+              <h1 className="mt-4 font-display text-3xl text-[var(--ink)] sm:text-4xl">
                 Thank you, {order.recipient_name}
               </h1>
-              <p className="mt-2 text-sm text-[var(--color-steel)]">
+              <p className="mt-2 text-sm text-[var(--muted)]">
                 Order ID:{" "}
-                <span className="font-mono font-medium text-[var(--color-paper)]">
-                  {order.order_number}
-                </span>
+                <MotionNumber value={order.order_number} variant="stagger" grouping={false} className="font-mono font-semibold text-[var(--ink)]" />
                 {order.gateway_mode === "test_simulated" ? (
                   <span className="ml-2 rounded border border-white/15 px-2 py-0.5 font-mono text-[10px] uppercase text-[var(--color-steel)]">
                     Gateway test mode
@@ -190,9 +189,9 @@ export default function OrderConfirmationPage() {
                     <span className="font-mono">{formatINR(order.cod_fee_inr)}</span>
                   </div>
                 ) : null}
-                <div className="flex justify-between border-t border-white/10 pt-3 text-sm font-medium text-[var(--color-paper)]">
+                <div className="flex justify-between border-t border-[var(--line)] pt-3 text-sm font-medium text-[var(--ink)]">
                   <span>{isCod ? "Amount due on delivery" : "Total paid"}</span>
-                  <span className="font-mono text-base text-[var(--color-signal)]">
+                  <span className="font-mono text-base font-semibold tabular-nums text-[var(--ink)]">
                     {formatINR(order.total_inr)}
                   </span>
                 </div>

@@ -7,6 +7,7 @@ import { ProductGridSkeleton } from "@/components/feedback/Skeleton";
 import { DepthStackHero } from "@/components/hero/DepthStackHero";
 import { ProductShowcaseSlider } from "@/components/home/ProductShowcaseSlider";
 import { Magnetic } from "@/components/interactions/Magnetic";
+import { MotionNumber } from "@/components/motion/MotionNumber";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
@@ -131,6 +132,8 @@ export default function HomePage() {
         imageAlt="FSOCIETY interactive mascot"
         cta={{ label: "Shop dresses", to: "/shop?category=dress" }}
         secondaryCta={{ label: "Browse all styles", to: "/shop" }}
+        offerCode="SEIICHI69"
+        offerSummary="₹69 off ₹699+ · Tap to copy"
         specs={[
           { label: "Drop", value: "SS26" },
           ...(pieceCount > 0 ? [{ label: "Pieces", value: String(pieceCount) }] : []),
@@ -140,10 +143,10 @@ export default function HomePage() {
       <section className="relative z-10 mt-20 border-t border-[var(--border)] pt-10">
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--text-faint)]">01 / Categories</p>
-            <h2 className="mt-2 font-display text-3xl text-[var(--text)] sm:text-[40px]">Shop by category</h2>
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--orange-deep)]">01 / Categories</p>
+            <h2 className="mt-2 font-display text-3xl text-[var(--ink)] sm:text-[40px]">Shop by category</h2>
           </div>
-          <Link to="/shop" className="shrink-0 whitespace-nowrap text-xs font-medium uppercase tracking-[0.12em] text-[var(--text-muted)] underline-offset-4 hover:text-[var(--text)] hover:underline">All styles ↗</Link>
+          <Link to="/shop" className="shrink-0 whitespace-nowrap text-xs font-medium uppercase tracking-[0.12em] text-[var(--ink-soft)] underline-offset-4 hover:text-[var(--orange-deep)] hover:underline">All styles ↗</Link>
         </div>
         {categoryTiles.length ? (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -171,8 +174,8 @@ export default function HomePage() {
                     <h3 className="text-lg font-medium tracking-[-0.015em] text-[#F5F5F2]">
                       {tile.name}
                     </h3>
-                    <p className="mt-0.5 font-mono text-xs text-[#A8A8A3]">
-                      {tile.count} {tile.count === 1 ? "piece" : "pieces"}
+                    <p className="mt-0.5 font-mono text-xs text-[#E7E1D2]">
+                      <MotionNumber value={tile.count} variant="count-up" grouping={false} /> {tile.count === 1 ? "piece" : "pieces"}
                     </p>
                   </div>
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-white/25 bg-black/55 text-[#F5F5F2] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
@@ -191,10 +194,10 @@ export default function HomePage() {
         <section className="relative z-10 mt-20 border-t border-[var(--border)] pt-10">
           <div className="mb-7 flex items-end justify-between gap-4">
             <div>
-              <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--text-faint)]">
+              <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--orange-deep)]">
                 02 / The Edit
               </p>
-              <h2 className="mt-2 font-display text-3xl text-[var(--text)] sm:text-[40px]">
+              <h2 className="mt-2 font-display text-3xl text-[var(--ink)] sm:text-[40px]">
                 The Edit
               </h2>
             </div>
@@ -232,23 +235,23 @@ export default function HomePage() {
         />
       ) : null}
 
-      <section className="relative z-10 mt-20 grid overflow-hidden rounded-[4px] border border-[var(--editorial-border)] bg-[var(--editorial-bg)] text-[var(--editorial-text)] md:grid-cols-[1fr_auto] md:items-end">
+      <section className="section-ink relative z-10 mt-20 grid overflow-hidden rounded-[6px] border border-[var(--ink-line)] md:grid-cols-[1fr_auto] md:items-end">
         <div className="p-7 sm:p-10">
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--editorial-muted)]">03 / Point of view</p>
-          <h2 className="mt-4 max-w-2xl font-display text-3xl leading-tight sm:text-5xl">A little less expected. A lot more you.</h2>
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--orange)]">03 / Point of view</p>
+          <h2 className="mt-4 max-w-2xl font-display text-3xl leading-tight text-[#F0EDE1] sm:text-5xl">A little less expected. A lot more you.</h2>
         </div>
-        <Link to="/shop" className="mx-7 mb-7 inline-flex items-center gap-2 self-end whitespace-nowrap text-sm font-medium underline decoration-current/40 underline-offset-4 transition-opacity hover:opacity-70 sm:mx-10 sm:mb-10">
+        <Link to="/shop" className="mx-7 mb-7 inline-flex items-center gap-2 self-end whitespace-nowrap text-sm font-medium text-[#F0EDE1] underline decoration-[var(--orange)] underline-offset-4 transition-opacity hover:opacity-80 sm:mx-10 sm:mb-10">
           Explore the collection <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
       </section>
 
-      <section className="relative z-10 mt-20">
+      <section className="relative z-10 mt-20 border-t border-[var(--line)] pt-10">
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-[var(--color-steel)]">Fresh from the collection</p>
-            <h2 className="mt-2 font-display text-3xl text-[var(--color-paper)]">New arrivals</h2>
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--orange-deep)]">04 / Fresh drop</p>
+            <h2 className="mt-2 font-display text-3xl text-[var(--ink)] sm:text-[40px]">New arrivals</h2>
           </div>
-          <Link to="/shop" data-cursor className="shrink-0 text-sm text-[var(--color-steel)] transition-colors hover:text-[var(--color-paper)]">View all</Link>
+          <Link to="/shop" data-cursor className="shrink-0 whitespace-nowrap text-xs font-medium uppercase tracking-[0.12em] text-[var(--ink-soft)] underline-offset-4 hover:text-[var(--orange-deep)] hover:underline">View all ↗</Link>
         </div>
 
         <AnimatePresence mode="wait" initial={false}>
@@ -297,16 +300,16 @@ export default function HomePage() {
         </AnimatePresence>
       </section>
 
-      <section className="relative z-10 mt-20 rounded-3xl border border-white/10 bg-[var(--color-panel)] p-7 sm:p-10">
+      <section className="relative z-10 mt-20 rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-7 sm:p-10">
         <div className="grid gap-8 md:grid-cols-[1.2fr_1fr] md:items-center">
           <div>
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-[var(--color-steel)]">
-              Built in Chennai
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--orange-deep)]">
+              05 / Built in Chennai
             </p>
-            <h2 className="mt-3 font-display text-3xl text-[var(--color-paper)] sm:text-4xl">
+            <h2 className="mt-3 font-display text-3xl text-[var(--ink)] sm:text-4xl">
               Statement silhouettes, transparent from cart to doorstep.
             </h2>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--color-steel)]">
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--ink-soft)]">
               Every order dispatches from Chennai with pincode-level delivery estimates, interactive body-anatomy sizing, free shipping over ₹1,999, and optional Cash on Delivery—backed by real customer support.
             </p>
           </div>
@@ -314,14 +317,14 @@ export default function HomePage() {
             <Link
               to="/about"
               data-cursor
-              className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/15 px-5 text-xs font-medium text-[var(--color-paper)] transition-colors hover:bg-white/5"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--ink-soft)] bg-transparent px-5 text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--paper-sunk)]"
             >
               Our story <ArrowUpRight size={14} aria-hidden="true" />
             </Link>
             <Link
               to="/contact"
               data-cursor
-              className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[var(--color-signal)]/40 bg-[var(--color-signal)]/10 px-5 text-xs font-medium text-[var(--color-signal)] transition-colors hover:bg-[var(--color-signal)]/20"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--orange)] bg-[var(--orange-tint)] px-5 text-xs font-semibold text-[var(--orange-deep)] transition-colors hover:bg-[var(--orange)] hover:text-[#F7F4EA]"
             >
               Contact support
             </Link>
@@ -329,12 +332,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="relative z-10 mt-20 flex flex-col items-start justify-between gap-6 border-t border-white/10 pt-8 sm:flex-row sm:items-end">
+      <section className="relative z-10 mt-20 flex flex-col items-start justify-between gap-6 border-t border-[var(--line)] pt-8 sm:flex-row sm:items-end">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--color-steel)]">FSOCIETY / New collection</p>
-          <h2 className="mt-3 font-display text-3xl text-[var(--color-paper)] sm:text-4xl">Your next favourite starts here.</h2>
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--orange-deep)]">FSOCIETY / New collection</p>
+          <h2 className="mt-3 font-display text-3xl text-[var(--ink)] sm:text-4xl">Your next favourite starts here.</h2>
         </div>
-        <Link to="/shop"><Magnetic strength={6}><Button>Explore all styles</Button></Magnetic></Link>
+        <Link to="/shop"><Magnetic strength={6}><Button variant="heat">Explore all styles</Button></Magnetic></Link>
       </section>
     </div>
   );
@@ -348,10 +351,10 @@ function ProductSection({ eyebrow, title, products, href, linkLabel }: {
   linkLabel: string;
 }) {
   return (
-    <section className="relative z-10 mt-20">
+    <section className="relative z-10 mt-20 border-t border-[var(--line)] pt-10">
       <div className="mb-7 flex items-end justify-between gap-4">
-        <div><p className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-[var(--color-steel)]">{eyebrow}</p><h2 className="mt-2 font-display text-3xl text-[var(--color-paper)] sm:text-[40px]">{title}</h2></div>
-        <Link to={href} className="shrink-0 text-sm text-[var(--color-steel)] transition-colors hover:text-[var(--color-paper)]">{linkLabel}</Link>
+        <div><p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--orange-deep)]">{eyebrow}</p><h2 className="mt-2 font-display text-3xl text-[var(--ink)] sm:text-[40px]">{title}</h2></div>
+        <Link to={href} className="shrink-0 whitespace-nowrap text-xs font-medium uppercase tracking-[0.12em] text-[var(--ink-soft)] underline-offset-4 hover:text-[var(--orange-deep)] hover:underline">{linkLabel} ↗</Link>
       </div>
       <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-5 lg:grid-cols-4">{products.map((product) => <ProductCard key={product.id} product={product} />)}</div>
     </section>

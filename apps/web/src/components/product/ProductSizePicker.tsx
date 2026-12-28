@@ -24,7 +24,7 @@ export function ProductSizePicker({
             type="button"
             data-cursor
             onClick={onOpenSizeChart}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 px-3 text-xs text-[var(--color-paper)] transition-colors hover:border-[var(--color-signal)] hover:text-[var(--color-signal)]"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-[6px] border border-[var(--line)] px-3 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink-soft)]"
           >
             <Ruler size={13} aria-hidden="true" />
             <span>Size chart &amp; body anatomy</span>
@@ -39,10 +39,10 @@ export function ProductSizePicker({
             data-cursor
             aria-pressed={value === size}
             onClick={() => onChange(size)}
-            className={`flex min-h-12 min-w-12 items-center justify-center rounded-full border px-4 text-sm transition-colors ${
+            className={`flex min-h-12 min-w-12 items-center justify-center rounded-[6px] border px-4 font-mono text-sm font-medium transition-colors ${
               value === size
-                ? "border-[var(--color-signal)] bg-[var(--color-signal)]/10 text-[var(--color-signal)]"
-                : "border-white/10 text-[var(--color-paper)] hover:bg-white/5"
+                ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)]"
+                : "border-[var(--line)] bg-[var(--paper-raised)] text-[var(--ink)] hover:border-[var(--ink-soft)]"
             }`}
           >
             {size}

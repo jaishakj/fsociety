@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 
 import { FilterRail, type ExtendedShopFilters } from "@/components/product/FilterRail";
 import { ProductGrid } from "@/components/product/ProductGrid";
-import { AnimatedNumber } from "@/components/feedback/AnimatedNumber";
+import { MotionNumber, MotionProgress } from "@/components/motion/MotionNumber";
 import { ProductGridSkeleton } from "@/components/feedback/Skeleton";
 import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
@@ -121,7 +121,7 @@ export default function ShopPage() {
           <p className="mt-2 text-sm text-[var(--color-steel)]">
             {products ? (
               <>
-                <AnimatedNumber value={totalCount} /> {totalCount === 1 ? "result" : "results"} found
+                <MotionNumber value={totalCount} variant="stagger" grouping={false} /> {totalCount === 1 ? "result" : "results"} found
                 {filters.q ? ` for "${filters.q}"` : ""}
               </>
             ) : isError ? (
@@ -143,8 +143,10 @@ export default function ShopPage() {
         ) : null}
       </div>
 
-      <div className="relative z-10 mt-5 flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-[var(--border)] bg-[var(--bg-raised)] px-4 py-2 font-mono text-xs text-[var(--text-muted)]">
-        <span>SEIICHI69 for ₹69 off ₹699+ · Free shipping over ₹1,999 · COD available</span>
+      <div className="relative z-10 mt-5 flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--orange)]/30 bg-[var(--orange-tint)] px-4 py-2 font-mono text-xs text-[var(--ink)]">
+        <span>
+          <strong className="text-[var(--orange-deep)]">SEIICHI69</strong> for ₹69 off ₹699+ · Free shipping over ₹1,999 · COD available
+        </span>
       </div>
 
       <div className="relative z-10 mt-6">
@@ -168,26 +170,42 @@ export default function ShopPage() {
           <div className={isFetching ? "opacity-75 transition-opacity duration-150" : "transition-opacity duration-150"}>
             <ProductGrid products={visibleItems} />
             {totalPages > 1 ? (
-              <div className="mt-10 flex items-center justify-center gap-4">
-                <button
-                  data-cursor
-                  disabled={page <= 1}
-                  onClick={() => updateFilters({ ...filters, page: page - 1 })}
-                  className="rounded-full border border-white/10 px-4 py-2 text-sm text-[var(--color-steel)] disabled:opacity-30"
-                >
-                  Prev
-                </button>
-                <span className="text-sm text-[var(--color-steel)]">
-                  Page {page} of {totalPages}
-                </span>
-                <button
-                  data-cursor
-                  disabled={page >= totalPages}
-                  onClick={() => updateFilters({ ...filters, page: page + 1 })}
-                  className="rounded-full border border-white/10 px-4 py-2 text-sm text-[var(--color-steel)] disabled:opacity-30"
-                >
-                  Next
-                </button>
+              <div className="mt-10 flex flex-col items-center gap-3">
+                <div className="w-full max-w-xs">
+                  <div className="mb-1.5 flex items-center justify-between font-mono text-[11px] text-[var(--muted)]">
+                    <span>
+                      Showing {Math.min(page * pageSize, totalCount)} of {totalCount}
+                    </span>
+                    <span>
+                      {page} / {totalPages}
+                    </span>
+                  </div>
+                  <MotionProgress
+                    progress={totalCount > 0 ? Math.min(1, (page * pageSize) / totalCount) : 1}
+                    label="Catalog page progress"
+                  />
+                </div>
+                <div className="flex items-center justify-center gap-4">
+                  <button
+                    data-cursor
+                    disabled={page <= 1}
+                    onClick={() => updateFilters({ ...filters, page: page - 1 })}
+                    className="rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] px-4 py-2 text-sm text-[var(--ink)] transition-colors hover:border-[var(--ink-soft)] disabled:opacity-35"
+                  >
+                    Prev
+                  </button>
+                  <span className="font-mono text-xs text-[var(--muted)]">
+                    Page <MotionNumber value={page} variant="odometer" grouping={false} /> of {totalPages}
+                  </span>
+                  <button
+                    data-cursor
+                    disabled={page >= totalPages}
+                    onClick={() => updateFilters({ ...filters, page: page + 1 })}
+                    className="rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] px-4 py-2 text-sm text-[var(--ink)] transition-colors hover:border-[var(--ink-soft)] disabled:opacity-35"
+                  >
+                    Next
+                  </button>
+                </div>
               </div>
             ) : null}
           </div>
@@ -208,15 +226,15 @@ export default function ShopPage() {
                 key={item.id}
                 to={`/product/${toCleanSlug(item.slug || item.name)}`}
                 data-cursor
-                className="w-36 shrink-0 rounded-2xl border border-white/10 bg-[var(--color-panel)] p-2.5 transition-colors hover:border-white/25"
+                className="w-36 shrink-0 rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-2.5 transition-colors hover:border-[var(--ink-soft)]"
               >
-                <div className="aspect-[3/4] overflow-hidden rounded-xl bg-black/40">
+                <div className="aspect-[3/4] overflow-hidden rounded-[4px] bg-[var(--paper-sunk)]">
                   {item.image ? (
                     <img src={item.image} alt={item.name} width={144} height={192} loading="lazy" className="h-full w-full object-cover" />
                   ) : null}
                 </div>
-                <p className="mt-2 line-clamp-1 text-xs text-[var(--color-paper)]">{item.name}</p>
-                <p className="font-mono mt-0.5 text-[11px] text-[var(--color-signal)]">
+                <p className="mt-2 line-clamp-1 text-xs text-[var(--ink)]">{item.name}</p>
+                <p className="font-mono mt-0.5 text-[11px] font-semibold tabular-nums text-[var(--ink)]">
                   {formatINR(item.price)}
                 </p>
               </Link>
