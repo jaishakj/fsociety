@@ -39,7 +39,7 @@ export function AnnouncementBar() {
             type="button"
             onClick={handleCopy}
             aria-label={`Copy promo code ${PROMO_CODE}`}
-            className="inline-flex items-center gap-1 rounded-[4px] bg-[var(--orange)]/15 px-1.5 py-0.5 text-[var(--orange)] transition-transform hover:scale-[1.03] active:scale-[0.97]"
+            className="inline-flex items-center gap-1 rounded-[4px] border border-[#FF4D14]/60 bg-[#171512] px-1.5 py-0.5 font-semibold text-[#FF4D14] transition-transform hover:scale-[1.03] active:scale-[0.97]"
           >
             {copied ? (
               <>

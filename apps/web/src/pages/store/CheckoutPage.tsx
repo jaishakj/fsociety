@@ -552,8 +552,8 @@ export default function CheckoutPage() {
                       }}
                       className={`rounded-2xl border p-3.5 text-left text-xs transition-colors ${
                         selected
-                          ? "border-[var(--color-signal)] bg-[var(--color-signal)]/10"
-                          : "border-white/10 bg-[var(--color-void)] hover:border-white/25"
+                          ? "border-[#FF4D14] bg-[#FFE7DB] text-[#171512]"
+                          : "border-[var(--fg-line)] bg-[var(--surface-bg)] text-[var(--fg)] hover:border-[var(--fg-line-strong)]"
                       }`}
                     >
                       <span className="flex items-center justify-between font-medium text-[var(--color-paper)]">

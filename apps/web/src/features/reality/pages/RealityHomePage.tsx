@@ -28,75 +28,88 @@ export default function RealityHomePage() {
     return list[dayIndex % list.length];
   }, [concepts?.items]);
 
+  const totalConcepts = concepts?.total ?? 140;
+  const progressRatio = totalConcepts > 0 ? Math.min(1, readSlugs.length / totalConcepts) : 0;
+
   return (
-    <div className="pb-24">
+    <div className="pb-16">
       <DepthStackHero
         eyebrow="Human Reality"
         title="KNOW REAL"
-        subtitle="A source-backed map of how people and the world actually work. Concepts, not opinions, every claim traces back to a source, every evidence level stated plainly."
+        subtitle="A source-backed map of how people and the world actually work. Concepts, not opinions — every claim traces back to a source, every evidence level stated plainly."
         imageUrl="/reality-hero.jpg"
         specs={[
           { label: "Topics", value: String(domains?.length ?? 9) },
-          { label: "Concepts", value: `${concepts?.total ?? 140}+` },
+          { label: "Concepts", value: String(totalConcepts) },
         ]}
       />
 
-      {/* Real reading progress & Concept of the Day */}
-      <section className="mt-10 grid gap-4 md:grid-cols-[1.4fr_1fr]">
+      {/* Reading progress & Concept of the Day — full reel motion vocabulary */}
+      <section className="mt-8 grid gap-4 md:grid-cols-[1.35fr_1fr]">
         {conceptOfTheDay ? (
           <Link
             to={`/reality/concepts/${conceptOfTheDay.slug}`}
             data-cursor
-            className="group rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6 transition-colors hover:border-[var(--ink-soft)]"
+            className="group rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-6 transition-colors hover:border-[var(--fg-line-strong)]"
           >
-            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--orange-deep)]">
+            <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
               <Sparkles size={12} aria-hidden="true" /> Concept of the day
             </span>
-            <h2 className="mt-2 font-display text-2xl text-[var(--ink)] group-hover:text-[var(--orange-deep)]">
+            <h2 className="mt-2 font-display text-2xl font-bold text-[var(--fg)] group-hover:text-[var(--fg-accent)]">
               {conceptOfTheDay.title}
             </h2>
-            <p className="mt-2 line-clamp-2 text-sm text-[var(--ink-soft)]">
+            <p className="mt-2 line-clamp-2 text-sm text-[var(--fg-soft)]">
               {conceptOfTheDay.summary}
             </p>
-            <span className="mt-3 inline-block text-xs font-medium text-[var(--ink)] underline decoration-[var(--orange)] underline-offset-4">
+            <span className="mt-3 inline-block text-xs font-semibold text-[var(--fg)] underline decoration-[#FF4D14] underline-offset-4">
               Read concept &rarr;
             </span>
           </Link>
         ) : null}
 
-        <div className="flex flex-col justify-between rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
+        <div className="flex flex-col justify-between rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-6">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--muted)]">
+            <span className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[var(--fg-muted)]">
               Your reading loop
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[var(--orange-tint)] px-2.5 py-0.5 font-mono text-xs font-medium text-[var(--orange-deep)]">
-              <Flame size={12} aria-hidden="true" /> <MotionNumber value={streakDays} variant="flip" grouping={false} />d streak
+            <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#FFE7DB] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#B83107]">
+              <Flame size={12} aria-hidden="true" />
+              <MotionNumber value={streakDays} variant="flip" grouping={false} />d streak
             </span>
           </div>
           <div className="mt-4 flex items-center justify-between gap-4">
             <div>
-              <p className="font-display text-3xl text-[var(--ink)]">
+              <p className="font-display text-4xl font-bold text-[var(--fg)] tabular-nums">
                 <MotionNumber value={readSlugs.length} variant="count-up" grouping={false} />
               </p>
-              <p className="mt-1 text-xs text-[var(--muted)]">
-                {readSlugs.length === 1 ? "concept" : "concepts"} read in this browser. Saved locally—no pressure or fake timers.
+              <p className="mt-1 text-xs text-[var(--fg-muted)]">
+                {readSlugs.length === 1 ? "concept" : "concepts"} read in this browser. Saved locally.
               </p>
-              <div className="mt-2.5 flex items-center gap-2">
+              <div className="mt-3 flex items-center gap-2">
                 <MotionTally filled={Math.min(7, streakDays)} total={7} label={`${streakDays} day streak`} />
-                <span className="font-mono text-[11px] text-[var(--muted)]">7-day rhythm</span>
+                <span className="font-mono text-[11px] text-[var(--fg-muted)]">7-day rhythm</span>
               </div>
             </div>
             <MotionRing
-              progress={(concepts?.total ?? 0) > 0 ? Math.min(1, readSlugs.length / (concepts?.total ?? 1)) : 0}
-              size={60}
+              progress={progressRatio}
+              size={64}
               stroke={4}
+              label={`${Math.round(progressRatio * 100)}%`}
             />
           </div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Link to="/reality/topics" data-cursor className="rounded-[6px] bg-[var(--orange)] px-4 py-2 text-xs font-semibold text-[#F7F4EA] transition-colors hover:bg-[var(--orange-deep)]">
+          <div className="mt-5 flex flex-wrap gap-2">
+            <Link
+              to="/reality/topics"
+              data-cursor
+              className="rounded-[6px] bg-[#FF4D14] px-4 py-2 text-xs font-bold text-[#171512] transition-colors hover:bg-[#E03E09]"
+            >
               Browse topics
             </Link>
-            <Link to="/reality/concepts" data-cursor className="rounded-[6px] border border-[var(--line)] px-4 py-2 text-xs font-medium text-[var(--ink)] transition-colors hover:border-[var(--ink-soft)]">
+            <Link
+              to="/reality/concepts"
+              data-cursor
+              className="rounded-[6px] border border-[var(--fg-line-strong)] bg-[var(--surface-bg)] px-4 py-2 text-xs font-semibold text-[var(--fg)] transition-colors hover:bg-[var(--surface-well)]"
+            >
               All concepts
             </Link>
           </div>
@@ -104,15 +117,15 @@ export default function RealityHomePage() {
       </section>
 
       {domains && domains.length > 0 ? (
-        <section className="mt-14 border-t border-[var(--line)] pt-10">
-          <h2 className="font-display text-2xl text-[var(--ink)]">Topics</h2>
-          <div className="mt-6 flex flex-wrap gap-2.5">
+        <section className="mt-12 border-t border-[var(--fg-line)] pt-8">
+          <h2 className="font-display text-2xl font-bold text-[var(--fg)]">Topics</h2>
+          <div className="mt-4 flex flex-wrap gap-2">
             {domains.map((domain) => (
               <Link
                 key={domain.id}
                 to={`/reality/topics/${domain.slug}`}
                 data-cursor
-                className="rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] px-4 py-2 text-sm text-[var(--ink-soft)] transition-colors hover:border-[var(--ink-soft)] hover:text-[var(--ink)]"
+                className="rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] px-3.5 py-2 text-xs font-medium text-[var(--fg-soft)] transition-colors hover:border-[var(--fg-line-strong)] hover:text-[var(--fg)]"
               >
                 {domain.name}
               </Link>
@@ -121,14 +134,18 @@ export default function RealityHomePage() {
         </section>
       ) : null}
 
-      <section className="mt-16 border-t border-[var(--line)] pt-10">
+      <section className="mt-12 border-t border-[var(--fg-line)] pt-8">
         <div className="mb-6 flex items-center justify-between">
-          <h2 className="font-display text-2xl text-[var(--ink)]">Recent concepts</h2>
-          <Link to="/reality/concepts" data-cursor className="text-xs font-medium uppercase tracking-[0.12em] text-[var(--ink-soft)] hover:text-[var(--orange-deep)]">
+          <h2 className="font-display text-2xl font-bold text-[var(--fg)]">Recent concepts</h2>
+          <Link
+            to="/reality/concepts"
+            data-cursor
+            className="font-mono text-xs font-medium uppercase tracking-[0.1em] text-[var(--fg-soft)] hover:text-[var(--fg-accent)]"
+          >
             View all ↗
           </Link>
         </div>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {(concepts?.items ?? []).map((concept) => (
             <ConceptCard key={concept.id} concept={concept} />
           ))}

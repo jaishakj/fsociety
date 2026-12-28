@@ -17,11 +17,12 @@ const COLOR_CHIPS = ["Black", "Red", "Green", "Blue", "Pink"] as const;
 
 interface FilterRailProps {
   categories: Category[];
+  categoryCounts?: Record<string, number>;
   filters: ExtendedShopFilters;
   onChange: (filters: ExtendedShopFilters) => void;
 }
 
-export function FilterRail({ categories, filters, onChange }: FilterRailProps) {
+export function FilterRail({ categories, categoryCounts, filters, onChange }: FilterRailProps) {
   const sortOptions = [
     { value: "newest", label: "Newest" },
     { value: "price_asc", label: "Price: Low to High" },
@@ -30,10 +31,11 @@ export function FilterRail({ categories, filters, onChange }: FilterRailProps) {
   const selectedSort =
     sortOptions.find((option) => option.value === (filters.sort ?? "newest")) ?? sortOptions[0];
   const categoryTabs = [
-    { id: "all", label: "All" },
+    { id: "all", label: "All", count: categoryCounts?.all },
     ...categories.map((category) => ({
       id: category.slug,
       label: formatCategoryLabel(category.name),
+      count: categoryCounts?.[category.slug],
     })),
   ];
 
@@ -96,9 +98,9 @@ export function FilterRail({ categories, filters, onChange }: FilterRailProps) {
   return (
     <aside
       aria-label="Product filters"
-      className="rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-4 text-sm text-[var(--muted)]"
+      className="rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-3.5 text-sm text-[var(--fg-muted)] sm:p-4"
     >
-      <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <ElasticScrollArea
           axis="x"
           className="mobile-filter-scroll -mx-4 max-w-[calc(100%+2rem)] overflow-x-auto px-4 pb-1 sm:mx-0 sm:max-w-full sm:overflow-visible sm:px-0 sm:pb-0"

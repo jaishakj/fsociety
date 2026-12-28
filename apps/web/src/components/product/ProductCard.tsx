@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from "motion/react";
 import { Check, Heart, ShoppingBag } from "lucide-react";
 import type { MouseEvent } from "react";
 import { useState } from "react";
@@ -23,10 +24,12 @@ export function ProductCard({
   const toggleWishlist = useWishlistStore((state) => state.toggle);
   const addItem = useCartStore((state) => state.addItem);
   const [quickAdded, setQuickAdded] = useState(false);
+  const [likePulseKey, setLikePulseKey] = useState(0);
 
   function onWishlistClick(e: MouseEvent<HTMLButtonElement>) {
     e.preventDefault();
     e.stopPropagation();
+    if (!isWishlisted) setLikePulseKey((k) => k + 1);
     toggleWishlist(product);
   }
 
@@ -46,8 +49,8 @@ export function ProductCard({
   const isLowStock = product.stock > 0 && product.stock <= 4;
 
   return (
-    <article className="product-card group relative flex min-w-0 flex-col rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-3 transition-colors duration-150 hover:border-[var(--ink-soft)]">
-      <div className="relative aspect-[3/4] overflow-hidden rounded-[4px] bg-[var(--paper-sunk)]">
+    <article className="product-card group relative flex min-w-0 flex-col rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-2.5 transition-colors duration-150 hover:border-[var(--fg-line-strong)] sm:p-3">
+      <div className="relative aspect-[3/4] overflow-hidden rounded-[4px] bg-[var(--surface-well)]">
         <Link
           to={productPath}
           state={{ productPreview: product }}
@@ -69,11 +72,11 @@ export function ProductCard({
         </Link>
 
         {badge ? (
-          <span className="pointer-events-none absolute left-2 top-2 z-10 rounded-[4px] bg-[var(--ink)] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--paper)]">
+          <span className="pointer-events-none absolute left-2 top-2 z-10 rounded-[4px] bg-[#171512] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#F0EDE1]">
             {badge}
           </span>
         ) : isLowStock ? (
-          <span className="pointer-events-none absolute left-2 top-2 z-10 rounded-[4px] bg-[var(--orange)] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[#F7F4EA]">
+          <span className="pointer-events-none absolute left-2 top-2 z-10 rounded-[4px] bg-[#FF4D14] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#171512]">
             {product.stock} left
           </span>
         ) : null}
@@ -85,15 +88,30 @@ export function ProductCard({
           aria-pressed={isWishlisted}
           className={`absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
             isWishlisted
-              ? "border-[var(--orange)] bg-[var(--orange)] text-[#F7F4EA]"
-              : "border-[var(--line)] bg-[var(--paper-raised)]/95 text-[var(--ink)] hover:border-[var(--ink)]"
+              ? "border-[#FF4D14] bg-[#FF4D14] text-[#171512]"
+              : "border-[#D9D2C2] bg-[#F7F4EA] text-[#171512] hover:border-[#171512]"
           }`}
         >
           <Heart size={14} className={isWishlisted ? "fill-current" : ""} aria-hidden="true" />
+          <AnimatePresence>
+            {likePulseKey > 0 ? (
+              <motion.span
+                key={likePulseKey}
+                aria-hidden="true"
+                initial={{ opacity: 1, y: 0, scale: 0.9 }}
+                animate={{ opacity: 0, y: -20, scale: 1.1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.55, ease: "easeOut" }}
+                className="pointer-events-none absolute -top-2 right-0 font-mono text-[11px] font-bold text-[#C2360A]"
+              >
+                +1
+              </motion.span>
+            ) : null}
+          </AnimatePresence>
         </button>
 
         {product.stock <= 0 ? (
-          <span className="pointer-events-none absolute bottom-2 left-2 rounded-[4px] bg-[var(--ink)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--paper)]">
+          <span className="pointer-events-none absolute bottom-2 left-2 rounded-[4px] bg-[#171512] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#F0EDE1]">
             Out of stock
           </span>
         ) : (
@@ -101,10 +119,10 @@ export function ProductCard({
             type="button"
             onClick={onQuickAdd}
             aria-label={`Quick add ${product.name}`}
-            className={`absolute bottom-2 right-2 z-10 inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[6px] border px-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.06em] transition-all duration-150 focus-visible:opacity-100 md:translate-y-1 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:group-focus-within:translate-y-0 md:group-focus-within:opacity-100 ${
+            className={`absolute bottom-2 right-2 z-10 inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[6px] border px-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] transition-colors duration-150 ${
               quickAdded
-                ? "border-[var(--orange)] bg-[var(--orange)] text-[#F7F4EA]"
-                : "border-[var(--ink)] bg-[var(--ink)] text-[var(--paper)] hover:border-[var(--orange)] hover:bg-[var(--orange)] hover:text-[#F7F4EA]"
+                ? "border-[#FF4D14] bg-[#FF4D14] text-[#171512]"
+                : "border-[#171512] bg-[#171512] text-[#F0EDE1] hover:border-[#FF4D14] hover:bg-[#FF4D14] hover:text-[#171512]"
             }`}
           >
             {quickAdded ? (
@@ -125,15 +143,15 @@ export function ProductCard({
       <Link
         to={productPath}
         state={{ productPreview: product }}
-        className="mt-3 flex min-w-0 flex-1 flex-col justify-between gap-1"
+        className="mt-2.5 flex min-w-0 flex-1 flex-col justify-between gap-1"
       >
-        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]">
+        <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--fg-muted)]">
           {formatCategoryLabel(product.category.name)}
         </span>
-        <h3 className="line-clamp-2 min-w-0 text-sm font-medium leading-snug text-[var(--ink)]">
+        <h3 className="line-clamp-2 min-w-0 text-sm font-medium leading-snug text-[var(--fg)]">
           {product.name}
         </h3>
-        <span className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-[var(--ink)]">
+        <span className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-[var(--fg)]">
           {formatINR(product.price)}
         </span>
       </Link>

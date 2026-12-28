@@ -87,7 +87,7 @@ export function MultiFileDropzone({
   };
 
   return (
-    <div className={cn("rounded-3xl border border-dashed border-white/15 bg-[var(--color-panel)]/60 p-4 transition-colors", dragging && "border-[var(--color-signal)] bg-[var(--color-signal)]/5", className)}>
+    <div className={cn("rounded-[6px] border border-dashed border-[var(--fg-line-strong)] bg-[var(--surface-card)] p-4 transition-colors", dragging && "border-[#FF4D14] bg-[#FFE7DB]", className)}>
       <input
         ref={inputRef}
         id={inputId}

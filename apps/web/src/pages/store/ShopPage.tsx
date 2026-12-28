@@ -8,7 +8,7 @@ import { ProductGridSkeleton } from "@/components/feedback/Skeleton";
 import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { useCategories, useProducts } from "@/hooks/useProducts";
+import { useCategories, useAllProducts, useProducts } from "@/hooks/useProducts";
 import { resolveCategorySlugAlias } from "@/lib/categoryLabels";
 import { formatINR } from "@/lib/pricing";
 import { matchesProductAttributes } from "@/lib/searchIntent";
@@ -93,7 +93,18 @@ export default function ShopPage() {
   };
 
   const { data: products, isLoading, isFetching, isError, refetch } = useProducts(queryFilters);
+  const { data: fullCatalog } = useAllProducts("newest");
   const recentViews = useRecentlyViewedStore((state) => state.items);
+
+  // Exact per-category counts from the complete catalogue (matches HomePage tiles 1:1)
+  const categoryCounts = useMemo(() => {
+    const map: Record<string, number> = { all: fullCatalog?.total ?? 0 };
+    for (const item of fullCatalog?.items ?? []) {
+      const slug = item.category.slug;
+      map[slug] = (map[slug] ?? 0) + 1;
+    }
+    return map;
+  }, [fullCatalog]);
 
   const visibleItems = useMemo(() => {
     const items = products?.items ?? [];
@@ -117,9 +128,9 @@ export default function ShopPage() {
 
       <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-4xl text-[var(--color-paper)]">Shop</h1>
-          <p className="mt-2 text-sm text-[var(--color-steel)]">
-            {products ? (
+          <h1 className="font-display text-3xl font-bold tracking-[-0.025em] text-[var(--fg)] sm:text-4xl">Shop</h1>
+          <p className="mt-1.5 font-mono text-xs text-[var(--fg-muted)]">
+            {products && !isFetching ? (
               <>
                 <MotionNumber value={totalCount} variant="stagger" grouping={false} /> {totalCount === 1 ? "result" : "results"} found
                 {filters.q ? ` for "${filters.q}"` : ""}
@@ -127,7 +138,7 @@ export default function ShopPage() {
             ) : isError ? (
               ""
             ) : (
-              "Loading"
+              "Updating catalog…"
             )}
           </p>
         </div>
@@ -136,24 +147,18 @@ export default function ShopPage() {
             type="button"
             data-cursor
             onClick={() => updateFilters({ ...filters, q: undefined, page: 1 })}
-            className="rounded-full border border-white/15 px-3 py-1.5 text-xs text-[var(--color-steel)] hover:text-[var(--color-paper)]"
+            className="rounded-[6px] border border-[var(--fg-line-strong)] px-3 py-1.5 text-xs font-medium text-[var(--fg)] hover:bg-[var(--surface-well)]"
           >
             Clear search &ldquo;{filters.q}&rdquo;
           </button>
         ) : null}
       </div>
 
-      <div className="relative z-10 mt-5 flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--orange)]/30 bg-[var(--orange-tint)] px-4 py-2 font-mono text-xs text-[var(--ink)]">
-        <span>
-          <strong className="text-[var(--orange-deep)]">SEIICHI69</strong> for ₹69 off ₹699+ · Free shipping over ₹1,999 · COD available
-        </span>
+      <div className="relative z-10 mt-5">
+        <FilterRail categories={categories ?? []} categoryCounts={categoryCounts} filters={filters} onChange={updateFilters} />
       </div>
 
-      <div className="relative z-10 mt-6">
-        <FilterRail categories={categories ?? []} filters={filters} onChange={updateFilters} />
-      </div>
-
-      <div className="relative z-10 mt-8" aria-busy={isLoading || isFetching}>
+      <div className="relative z-10 mt-7" aria-busy={isLoading || isFetching}>
         {isError && !products ? (
           <StateMessage
             title="Couldn't load products"
@@ -164,10 +169,10 @@ export default function ShopPage() {
               </Button>
             }
           />
-        ) : isLoading && !products ? (
-          <ProductGridSkeleton count={6} />
+        ) : (isLoading || isFetching) ? (
+          <ProductGridSkeleton count={8} className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4" />
         ) : (
-          <div className={isFetching ? "opacity-75 transition-opacity duration-150" : "transition-opacity duration-150"}>
+          <div>
             <ProductGrid products={visibleItems} />
             {totalPages > 1 ? (
               <div className="mt-10 flex flex-col items-center gap-3">

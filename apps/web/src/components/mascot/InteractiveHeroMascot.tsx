@@ -119,7 +119,7 @@ export function InteractiveHeroMascot({
   const rapidClickCountRef = useRef(0);
   const reactionTimeoutRef = useRef<number | null>(null);
 
-  // Pre-rendered glow/shadow sprites (avoids per-frame shadowBlur costs)
+  // Pre-rendered neutral grounded contact shadow ONLY (zero coloured glows/auras)
   const sprites = useMemo(() => {
     if (typeof document === "undefined") return null;
     return {
@@ -129,30 +129,6 @@ export function InteractiveHeroMascot({
           [0, "rgba(0, 0, 0, 0.56)"],
           [0.55, "rgba(0, 0, 0, 0.22)"],
           [1, "rgba(0, 0, 0, 0)"],
-        ],
-      }),
-      heartGlow: createGlowSprite({
-        radius: 64,
-        stops: [
-          [0, "rgba(255, 245, 70, 0.85)"],
-          [0.45, "rgba(255, 215, 0, 0.34)"],
-          [1, "rgba(255, 200, 0, 0)"],
-        ],
-      }),
-      starGlow: createGlowSprite({
-        radius: 42,
-        stops: [
-          [0, "rgba(255, 240, 80, 0.72)"],
-          [0.6, "rgba(255, 215, 0, 0.2)"],
-          [1, "rgba(255, 215, 0, 0)"],
-        ],
-      }),
-      rimLight: createGlowSprite({
-        radius: 260,
-        stops: [
-          [0, "rgba(255, 85, 110, 0.28)"],
-          [0.55, "rgba(255, 46, 67, 0.08)"],
-          [1, "rgba(255, 46, 67, 0)"],
         ],
       }),
     };
@@ -207,11 +183,8 @@ export function InteractiveHeroMascot({
         ctx.ellipse(cx < NATIVE_W * 0.5 ? -18 : 18, 48, 22, 10, 0, 0, Math.PI * 2);
         ctx.fill();
       } else if (mode === "starstruck") {
-        if (sprites) {
-          ctx.drawImage(sprites.starGlow, -42, -42, 84, 84);
-        }
         ctx.rotate(rig.time * 4);
-        ctx.fillStyle = "#ffea00";
+        ctx.fillStyle = "#FF4D14";
         ctx.beginPath();
         const spikes = 4;
         const outerR = 26;
@@ -275,18 +248,7 @@ export function InteractiveHeroMascot({
         ctx.restore();
       }
 
-      // 2. Subtle pointer-driven rim glow behind torso/head for 3D depth
-      if (sprites) {
-        ctx.save();
-        ctx.globalCompositeOperation = "screen";
-        ctx.globalAlpha = 0.5 + breath * 0.12;
-        const rimX = NATIVE_W * 0.5 + rig.eyeX.value * 4.5;
-        const rimY = 470 + floatY + rig.eyeY.value * 3.5;
-        ctx.drawImage(sprites.rimLight, rimX - 240, rimY - 240, 480, 480);
-        ctx.restore();
-      }
-
-      // 3. Whole-body rig anchored at feet (368, 900)
+      // 2. Whole-body rig anchored at feet (368, 900) — zero rim glow or heart glow
       const originX = NATIVE_W * 0.5;
       const originY = 900;
       const breathScaleY = breath * 0.022;
@@ -302,21 +264,8 @@ export function InteractiveHeroMascot({
       ctx.scale(totalScaleX, totalScaleY);
       ctx.translate(-originX, -originY);
 
-      // A. Body below neck notch (y >= 610)
+      // A. Body below neck notch (y >= 610) — original artwork untouched, no glow overlay
       ctx.drawImage(baseImg, 0, 610, NATIVE_W, NATIVE_H - 610, 0, 610, NATIVE_W, NATIVE_H - 610);
-
-      // Heart neon pulse synced softly with breathing
-      const heartX = 430.5;
-      const heartY = 668.5;
-      const boost = rig.reaction === "happy" || rig.reaction === "starstruck" ? 1.38 : 1;
-      const heartR = (38 + breath * 9) * boost;
-      if (sprites) {
-        ctx.save();
-        ctx.globalCompositeOperation = "screen";
-        ctx.globalAlpha = Math.min(1, (0.72 + breath * 0.24) * (boost > 1 ? 1.15 : 1));
-        ctx.drawImage(sprites.heartGlow, heartX - heartR, heartY - heartR, heartR * 2, heartR * 2);
-        ctx.restore();
-      }
 
       // B. Head layer (y 320..616) pivoting smoothly around neck (368, 612)
       ctx.save();
@@ -472,7 +421,7 @@ export function InteractiveHeroMascot({
       role="button"
       tabIndex={0}
       aria-label={`Interact with ${title} mascot`}
-      className={`group relative aspect-[3/4] w-full max-w-[22rem] sm:max-w-sm flex items-end justify-center select-none cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)] rounded-3xl ${className}`}
+      className={`group relative flex h-full w-full flex-col items-center justify-end select-none cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF4D14] rounded-[6px] ${className}`}
       onClick={handleBoop}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -486,63 +435,64 @@ export function InteractiveHeroMascot({
       {!isAssetReady ? (
         <div
           aria-hidden="true"
-          className="absolute inset-x-8 bottom-4 top-12 animate-pulse rounded-full bg-white/[0.04]"
+          className="absolute inset-x-8 bottom-8 top-6 animate-pulse rounded-[6px] bg-white/[0.06]"
         />
       ) : null}
-
-      <div className="pointer-events-none absolute -top-8 z-30 flex items-center gap-1.5 rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface-2)] px-2.5 py-1 font-mono text-xs uppercase tracking-[0.12em] text-[var(--text)] transition-transform duration-300 group-hover:scale-105">
-        <span className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--text)]" />
-        <span>{boopCount === 0 ? "Click to Boop" : `Booped ${boopCount}x`}</span>
-      </div>
 
       <AnimatePresence>
         {speechBubble ? (
           <motion.div
             initial={{ opacity: 0, y: 10, scale: 0.8 }}
-            animate={{ opacity: 1, y: -20, scale: 1 }}
-            exit={{ opacity: 0, y: -30, scale: 0.8 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="pointer-events-none absolute -top-6 right-8 z-40 rounded-2xl border border-[var(--color-signal)]/40 bg-[var(--color-panel)] px-3 py-1 font-mono text-xs font-bold text-yellow-300 shadow-[0_0_20px_rgba(255,46,67,0.3)]"
+            animate={{ opacity: 1, y: -12, scale: 1 }}
+            exit={{ opacity: 0, y: -22, scale: 0.8 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="pointer-events-none absolute right-2 top-2 z-40 rounded-[6px] border border-[#FF4D14] bg-[#171512] px-2.5 py-1 font-mono text-xs font-semibold text-[#F0EDE1]"
           >
             {speechBubble}
           </motion.div>
         ) : null}
       </AnimatePresence>
 
-      <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
+      <div className="pointer-events-none absolute inset-0 z-30 overflow-visible">
         {particles.map((p) => (
           <motion.div
             key={p.id}
-            initial={{ opacity: 1, x: `${p.x}%`, y: `${p.y}%`, scale: p.scale }}
+            initial={{ opacity: 1, left: `${p.x}%`, top: `${p.y}%`, scale: p.scale }}
             animate={{
               opacity: 0,
-              x: `${p.x + p.vx * 0.4}%`,
-              y: `${p.y + p.vy * 0.4}%`,
+              x: p.vx * 1.4,
+              y: p.vy * 1.1,
               scale: p.scale * 1.35,
             }}
-            transition={{ duration: 0.85, ease: "easeOut" }}
-            className="absolute text-sm font-bold"
+            transition={{ duration: 0.72, ease: "easeOut" }}
+            className="absolute text-base font-bold text-[#FF4D14]"
           >
-            {p.type === "heart" ? (
-              <span className="text-[var(--text)]">♥</span>
-            ) : p.type === "star" ? (
-              <span className="text-[var(--text)]">★</span>
-            ) : p.type === "dizzy" ? (
-              <span className="font-mono text-[var(--text-muted)]">@</span>
-            ) : (
-              <span className="text-[var(--text)]">✦</span>
-            )}
+            {p.type === "heart" ? "♥" : p.type === "star" ? "★" : p.type === "dizzy" ? "@" : "✦"}
           </motion.div>
         ))}
       </div>
 
-      <canvas
-        ref={canvasRef}
-        role="img"
-        aria-label={title}
-        className={`h-full w-full object-contain object-bottom transition-opacity duration-200 group-hover:scale-[1.01] ${isAssetReady ? "opacity-100" : "opacity-0"}`}
-        style={{ width: "100%", height: "100%" }}
-      />
+      <div className="relative aspect-[3/4] max-h-full w-auto max-w-full flex-1 min-h-0">
+        <canvas
+          ref={canvasRef}
+          role="img"
+          aria-label={title}
+          className={`h-full w-full object-contain object-bottom transition-opacity duration-200 ${isAssetReady ? "opacity-100" : "opacity-0"}`}
+          style={{ width: "100%", height: "100%" }}
+        />
+      </div>
+
+      <div className="pointer-events-none z-30 mt-1.5 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[rgba(240,237,225,0.22)] bg-[#171512] px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#F0EDE1] transition-transform duration-200 group-hover:border-[#FF4D14]">
+        <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#FF4D14]" />
+        {boopCount === 0 ? (
+          <span>Click to boop</span>
+        ) : (
+          <span className="inline-flex items-center gap-1">
+            <span>Booped</span>
+            <span className="font-semibold text-[#FF4D14] tabular-nums">{boopCount}×</span>
+          </span>
+        )}
+      </div>
     </div>
   );
 }

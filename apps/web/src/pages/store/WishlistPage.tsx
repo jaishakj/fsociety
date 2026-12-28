@@ -12,7 +12,7 @@ import { AmbientGlow } from "@/components/ui/AmbientGlow";
 import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { useProducts } from "@/hooks/useProducts";
+import { useAllProducts } from "@/hooks/useProducts";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { formatINR } from "@/lib/pricing";
 import { buildProductSizeProfile } from "@/lib/sizeChartData";
@@ -37,7 +37,7 @@ export default function WishlistPage() {
   const addToCart = useCartStore((state) => state.addItem);
   const reduceMotion = useReducedMotion();
 
-  const { data: liveCatalog } = useProducts({ page: 1, page_size: 100, sort: "newest" });
+  const { data: liveCatalog } = useAllProducts("newest");
   const liveById = useMemo(() => {
     const map = new Map<string, NonNullable<typeof liveCatalog>["items"][number]>();
     for (const p of liveCatalog?.items ?? []) map.set(p.id, p);
@@ -174,7 +174,7 @@ export default function WishlistPage() {
       </div>
 
       {shareToast ? (
-        <div role="status" className="relative z-10 mt-4 rounded-2xl border border-[var(--color-signal)]/30 bg-[var(--color-signal)]/10 px-4 py-2.5 text-xs text-[var(--color-paper)]">
+        <div role="status" className="relative z-10 mt-4 rounded-[6px] border border-[#FF4D14]/40 bg-[#FFE7DB] px-4 py-2.5 text-xs font-medium text-[#171512]">
           {shareToast}
         </div>
       ) : null}
@@ -381,7 +381,7 @@ export default function WishlistPage() {
                     {priceDropMet || backInStock ? (
                       <div className="mt-2.5 flex flex-wrap gap-1.5">
                         {priceDropMet ? (
-                          <span className="rounded-full bg-[var(--color-signal)]/15 px-2.5 py-0.5 font-mono text-[10px] text-[var(--color-signal)]">
+                          <span className="rounded-[4px] bg-[#FFE7DB] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#B83107]">
                             Price watch hit (≤ ₹{item.targetPrice})
                           </span>
                         ) : null}

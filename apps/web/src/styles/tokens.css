@@ -1,49 +1,118 @@
 @import "tailwindcss";
 
 @theme {
-  /* Core Paper / Ink / Orange specimen palette */
+  /* Palette aliases used by Tailwind arbitrary utilities */
   --color-void: #f0ede1;
   --color-bg-raised: #f7f4ea;
   --color-panel: #f7f4ea;
   --color-surface-2: #e7e1d2;
   --color-paper: #171512;
-  --color-steel: #7c7668;
-  --color-faint: #7c7668;
-  --color-signal: #d63d0b;
+  --color-steel: #635e52;
+  --color-faint: #635e52;
+  --color-signal: #c2360a;
   --color-signal-dim: #ffe7db;
 
-  /* Radius discipline: 6px cards & inputs, 999px small count badges & stepper pills */
+  /* Radius discipline: 6px cards & inputs, 999px small badges & stepper pills */
   --radius-card: 6px;
   --radius-input: 6px;
   --radius-badge: 999px;
   --radius-pill: 999px;
 
-  /* Typography: strong grotesque/editorial display, clean UI sans, mono for meta & numbers */
-  --font-display: "Canela", "Cormorant Garamond", Georgia, serif;
-  --font-body: "Graphik", "Maison Neue", "DM Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "Maison Neue Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Typography: editorial display, crisp UI sans, mono for meta & numbers */
+  --font-display: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+/* =========================================================================
+   Single Source of Truth — Paper / Ink / Signal Orange
+   WCAG AA verified ratios:
+   - #171512 on #F0EDE1 = 15.54:1 [AA]
+   - #3B372F on #F0EDE1 = 10.10:1 [AA]
+   - #635E52 on #F0EDE1 =  5.50:1 [AA]
+   - #C2360A on #F0EDE1 =  4.68:1 [AA]  (small orange text on paper)
+   - #B83107 on #FFE7DB =  5.09:1 [AA]  (text on orange-tint)
+   - #F0EDE1 on #171512 = 15.54:1 [AA]
+   - #A79F8F on #171512 =  6.94:1 [AA]
+   - #FF4D14 on #171512 =  5.49:1 [AA]
+   - #171512 on #FF4D14 =  5.49:1 [AA]  (ink text on orange CTA)
+   ========================================================================= */
 :root {
-  /* Exact sampled reel tokens */
   --paper: #f0ede1;
   --paper-raised: #f7f4ea;
   --paper-sunk: #e7e1d2;
   --ink: #171512;
   --ink-soft: #3b372f;
-  --muted: #7c7668;
+  --muted: #635e52;
   --line: #d9d2c2;
   --orange: #ff4d14;
-  --orange-deep: #d63d0b;
+  --orange-deep: #c2360a;
   --orange-tint: #ffe7db;
+  --orange-tint-ink: #b83107;
 
-  /* Ink section tokens */
+  /* Ink band raw tokens */
   --ink-bg: #171512;
+  --ink-surface: #211e19;
   --ink-text: #f0ede1;
   --ink-muted: #a79f8f;
   --ink-line: rgba(240, 237, 225, 0.16);
 
-  /* Semantic aliases mapped cleanly so every existing page snaps to Paper / Ink / Orange */
+  /* Default surface context = PAPER */
+  --surface-bg: var(--paper);
+  --surface-card: var(--paper-raised);
+  --surface-well: var(--paper-sunk);
+  --fg: var(--ink);
+  --fg-soft: var(--ink-soft);
+  --fg-muted: var(--muted);
+  --fg-line: var(--line);
+  --fg-line-strong: var(--ink-soft);
+  --fg-icon: var(--ink);
+  --fg-accent: var(--orange-deep);
+
+  /* Backward-compatible semantic aliases (always aligned with active context) */
+  --bg: var(--surface-bg);
+  --bg-raised: var(--surface-card);
+  --surface: var(--surface-card);
+  --surface-2: var(--surface-well);
+  --border: var(--fg-line);
+  --border-strong: var(--fg-line-strong);
+  --text: var(--fg);
+  --text-muted: var(--fg-muted);
+  --text-faint: var(--fg-muted);
+  --inverse-bg: var(--ink);
+  --inverse-text: var(--paper);
+
+  /* Tailwind @theme runtime vars (paper default) */
+  --color-void: var(--paper);
+  --color-bg-raised: var(--paper-raised);
+  --color-panel: var(--paper-raised);
+  --color-surface-2: var(--paper-sunk);
+  --color-paper: var(--ink);
+  --color-steel: var(--muted);
+  --color-faint: var(--muted);
+  --color-signal: var(--orange-deep);
+  --color-signal-dim: var(--orange-tint);
+
+  --shadow-elevated: 0 16px 36px rgba(23, 21, 18, 0.14);
+  --shadow-card: 0 6px 20px rgba(23, 21, 18, 0.08);
+  --ease-out-soft: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-spring-soft: cubic-bezier(0.34, 1.56, 0.64, 1);
+  color-scheme: light;
+}
+
+/* Explicit Paper context */
+.surface-paper {
+  --surface-bg: var(--paper);
+  --surface-card: var(--paper-raised);
+  --surface-well: var(--paper-sunk);
+  --fg: var(--ink);
+  --fg-soft: var(--ink-soft);
+  --fg-muted: var(--muted);
+  --fg-line: var(--line);
+  --fg-line-strong: var(--ink-soft);
+  --fg-icon: var(--ink);
+  --fg-accent: var(--orange-deep);
+
   --bg: var(--paper);
   --bg-raised: var(--paper-raised);
   --surface: var(--paper-raised);
@@ -56,87 +125,134 @@
   --inverse-bg: var(--ink);
   --inverse-text: var(--paper);
 
-  /* Warm neutral shadows — zero coloured shadows or outer glow */
-  --shadow-elevated: 0 16px 36px rgba(23, 21, 18, 0.14);
-  --shadow-card: 0 6px 20px rgba(23, 21, 18, 0.08);
-
-  --ease-out-soft: cubic-bezier(0.215, 0.61, 0.355, 1);
-  --ease-spring-soft: cubic-bezier(0.34, 1.56, 0.64, 1);
-  color-scheme: light;
+  --color-void: var(--paper);
+  --color-bg-raised: var(--paper-raised);
+  --color-panel: var(--paper-raised);
+  --color-surface-2: var(--paper-sunk);
+  --color-paper: var(--ink);
+  --color-steel: var(--muted);
+  --color-faint: var(--muted);
+  --color-signal: var(--orange-deep);
+  background-color: var(--surface-bg);
+  color: var(--fg);
 }
 
-/* Optional dark ink theme toggle */
-[data-theme="dark"] {
-  --bg: #171512;
-  --bg-raised: #1e1b17;
-  --surface: #221f1a;
-  --surface-2: #2b2721;
-  --border: rgba(240, 237, 225, 0.16);
-  --border-strong: rgba(240, 237, 225, 0.34);
-  --text: #f0ede1;
-  --text-muted: #a79f8f;
-  --text-faint: #a79f8f;
-  --inverse-bg: #f0ede1;
-  --inverse-text: #171512;
+/* Deliberate Ink band context (Hero, Reality header, Announcement bar, Footer, Toast/Bar) */
+.surface-ink,
+.section-ink {
+  --surface-bg: var(--ink-bg);
+  --surface-card: var(--ink-surface);
+  --surface-well: #2b2721;
+  --fg: var(--ink-text);
+  --fg-soft: #d9d2c2;
+  --fg-muted: var(--ink-muted);
+  --fg-line: var(--ink-line);
+  --fg-line-strong: rgba(240, 237, 225, 0.34);
+  --fg-icon: var(--ink-text);
+  --fg-accent: var(--orange);
 
-  --color-void: #171512;
-  --color-bg-raised: #1e1b17;
-  --color-panel: #221f1a;
+  --bg: var(--ink-bg);
+  --bg-raised: var(--ink-surface);
+  --surface: var(--ink-surface);
+  --surface-2: #2b2721;
+  --border: var(--ink-line);
+  --border-strong: rgba(240, 237, 225, 0.34);
+  --text: var(--ink-text);
+  --text-muted: var(--ink-muted);
+  --text-faint: var(--ink-muted);
+  --inverse-bg: var(--ink-text);
+  --inverse-text: var(--ink-bg);
+
+  --color-void: var(--ink-bg);
+  --color-bg-raised: var(--ink-surface);
+  --color-panel: var(--ink-surface);
   --color-surface-2: #2b2721;
-  --color-paper: #f0ede1;
-  --color-steel: #a79f8f;
-  --color-faint: #a79f8f;
-  --color-signal: #ff4d14;
+  --color-paper: var(--ink-text);
+  --color-steel: var(--ink-muted);
+  --color-faint: var(--ink-muted);
+  --color-signal: var(--orange);
+  background-color: var(--ink-bg);
+  color: var(--ink-text);
+}
+
+/* Optional dark theme toggle — cleanly sets ALL context tokens together */
+[data-theme="dark"] {
+  --surface-bg: var(--ink-bg);
+  --surface-card: var(--ink-surface);
+  --surface-well: #2b2721;
+  --fg: var(--ink-text);
+  --fg-soft: #d9d2c2;
+  --fg-muted: var(--ink-muted);
+  --fg-line: var(--ink-line);
+  --fg-line-strong: rgba(240, 237, 225, 0.34);
+  --fg-icon: var(--ink-text);
+  --fg-accent: var(--orange);
+
+  --bg: var(--ink-bg);
+  --bg-raised: var(--ink-surface);
+  --surface: var(--ink-surface);
+  --surface-2: #2b2721;
+  --border: var(--ink-line);
+  --border-strong: rgba(240, 237, 225, 0.34);
+  --text: var(--ink-text);
+  --text-muted: var(--ink-muted);
+  --text-faint: var(--ink-muted);
+  --inverse-bg: var(--ink-text);
+  --inverse-text: var(--ink-bg);
+
+  --color-void: var(--ink-bg);
+  --color-bg-raised: var(--ink-surface);
+  --color-panel: var(--ink-surface);
+  --color-surface-2: #2b2721;
+  --color-paper: var(--ink-text);
+  --color-steel: var(--ink-muted);
+  --color-faint: var(--ink-muted);
+  --color-signal: var(--orange);
   --color-signal-dim: #3b2016;
   color-scheme: dark;
 }
 
-/* Dark ink editorial bands (Hero, Reality header, Footer) */
-.section-ink {
-  --bg: #171512;
-  --bg-raised: #1e1b17;
-  --surface: #221f1a;
-  --surface-2: #2b2721;
-  --border: rgba(240, 237, 225, 0.16);
-  --border-strong: rgba(240, 237, 225, 0.32);
-  --text: #f0ede1;
-  --text-muted: #a79f8f;
-  --text-faint: #a79f8f;
-  --color-paper: #f0ede1;
-  --color-steel: #a79f8f;
-  --color-signal: #ff4d14;
-  background-color: #171512;
-  color: #f0ede1;
-}
-
-/* Elevated flat drawer / modal surfaces on Paper */
+/* Drawer / Modal / Bar surfaces with explicit context tokens */
 .mono-backdrop {
-  background: rgba(23, 21, 18, 0.48);
+  background: rgba(23, 21, 18, 0.52);
 }
 
 .mono-surface-modal {
-  background: var(--paper-raised);
-  border: 1px solid var(--line);
+  background-color: var(--surface-card);
+  color: var(--fg);
+  border: 1px solid var(--fg-line);
   box-shadow: var(--shadow-elevated);
 }
 
 .mono-surface-drawer {
-  background: var(--paper-raised);
-  border-left: 1px solid var(--line);
+  background-color: var(--surface-card);
+  color: var(--fg);
+  border-left: 1px solid var(--fg-line);
   box-shadow: -16px 0 36px rgba(23, 21, 18, 0.16);
 }
 
 .mono-surface-bar {
-  background: var(--ink);
-  color: var(--paper);
+  background-color: var(--ink-bg);
+  color: var(--ink-text);
   border: 1px solid var(--ink-line);
   box-shadow: var(--shadow-elevated);
-}
-
-[data-theme="dark"] .mono-surface-modal,
-[data-theme="dark"] .mono-surface-drawer {
-  background: #221f1a;
-  border-color: rgba(240, 237, 225, 0.16);
+  --surface-bg: var(--ink-bg);
+  --surface-card: var(--ink-surface);
+  --surface-well: #2b2721;
+  --fg: var(--ink-text);
+  --fg-soft: #d9d2c2;
+  --fg-muted: var(--ink-muted);
+  --fg-line: var(--ink-line);
+  --fg-line-strong: rgba(240, 237, 225, 0.34);
+  --fg-icon: var(--ink-text);
+  --fg-accent: var(--orange);
+  --text: var(--ink-text);
+  --text-muted: var(--ink-muted);
+  --border: var(--ink-line);
+  --border-strong: rgba(240, 237, 225, 0.34);
+  --inverse-bg: var(--ink-text);
+  --inverse-text: var(--ink-bg);
+  --surface-2: #2b2721;
 }
 
 /* Permitted functional neutral-black photo scrim ONLY where text overlays photography */
@@ -144,13 +260,12 @@
   background: linear-gradient(
     to top,
     rgba(23, 21, 18, 0.84) 0%,
-    rgba(23, 21, 18, 0.56) 32%,
-    rgba(23, 21, 18, 0.22) 64%,
+    rgba(23, 21, 18, 0.5) 38%,
     rgba(23, 21, 18, 0) 100%
   );
 }
 
-/* Flat specimen hairline border helper (light on paper, translucent on ink) */
+/* Subtle HUD corner ticks (Hero and Reality panel only) */
 .hud-frame {
   position: relative;
 }
@@ -179,32 +294,10 @@
   border-right: 2px solid var(--orange);
 }
 
-/* Remap hard-coded dark-mode Tailwind translucent utilities cleanly on Paper ground */
-.border-white\/10,
-.border-white\/12 {
-  border-color: var(--border);
-}
-
-.border-white\/15,
-.border-white\/20,
-.border-white\/25 {
-  border-color: var(--border);
-}
-
-.bg-white\/5,
-.bg-white\/10,
-.bg-white\/\[0\.03\],
-.bg-white\/\[0\.06\] {
-  background-color: var(--surface-2);
-}
-
-.hover\:bg-white\/5:hover,
-.hover\:bg-white\/\[0\.03\]:hover,
-.hover\:bg-white\/\[0\.06\]:hover {
-  background-color: var(--surface-2);
-}
-
-.bg-black\/30,
-.bg-black\/40 {
-  background-color: var(--surface-2);
+/* Neutral hairline helper inside layered Tailwind */
+@layer base {
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+  }
 }

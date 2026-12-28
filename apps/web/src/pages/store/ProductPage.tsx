@@ -8,7 +8,8 @@ import { ProductGalleryLightbox } from "@/components/product/ProductGalleryLight
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { ProductSizePicker } from "@/components/product/ProductSizePicker";
 import { SizeChartModal } from "@/components/product/SizeChartModal";
-import { HeartActionIcon, PlusMinusIcon } from "@/components/shared/MorphIcons";
+import { MotionNumber, MotionTally } from "@/components/motion/MotionNumber";
+import { HeartActionIcon } from "@/components/shared/MorphIcons";
 import { PageOverlay } from "@/components/shared/PageOverlay";
 import { PaymentBadges } from "@/components/shared/PaymentBadges";
 import { Button } from "@/components/ui/Button";
@@ -330,7 +331,7 @@ export default function ProductPage() {
 
           <div className="mt-3 flex items-center gap-2">
             <Button
-              variant="primary"
+              variant="heat"
               disabled={outOfStock}
               onClick={handleAddToBag}
               className="flex-1"
@@ -346,27 +347,29 @@ export default function ProductPage() {
           ) : null}
 
           {!outOfStock ? (
-            <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4">
-              <span className="text-sm text-[var(--color-steel)]">Quantity</span>
-              <div className="flex items-center gap-1 rounded-xl border border-white/10 bg-[var(--color-panel)] p-1">
+            <div className="mt-5 flex items-center justify-between border-t border-[var(--fg-line)] pt-4">
+              <span className="text-sm text-[var(--fg-muted)]">Quantity</span>
+              <div className="flex items-center gap-1 rounded-full border border-[var(--fg-line-strong)] bg-[var(--surface-card)] p-1">
                 <button
                   type="button"
                   aria-label="Decrease quantity"
                   disabled={quantity <= 1}
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-[var(--color-steel)] transition-colors hover:bg-white/5 disabled:pointer-events-none disabled:opacity-30"
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-[var(--fg)] transition-colors hover:bg-[var(--surface-well)] disabled:pointer-events-none disabled:opacity-30"
                 >
-                  <PlusMinusIcon minus size={14} />
+                  −
                 </button>
-                <span className="font-mono w-8 text-center text-sm text-[var(--color-paper)]">{quantity}</span>
+                <span className="font-mono w-8 text-center text-sm font-semibold text-[var(--fg)]">
+                  <MotionNumber value={quantity} variant="stepper" grouping={false} />
+                </span>
                 <button
                   type="button"
                   aria-label="Increase quantity"
                   disabled={quantity >= product.stock}
                   onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
-                  className="flex min-h-10 min-w-10 items-center justify-center rounded-lg text-[var(--color-steel)] transition-colors hover:bg-white/5 disabled:pointer-events-none disabled:opacity-30"
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold text-[var(--fg)] transition-colors hover:bg-[var(--surface-well)] disabled:pointer-events-none disabled:opacity-30"
                 >
-                  <PlusMinusIcon size={14} />
+                  +
                 </button>
               </div>
             </div>
@@ -458,12 +461,18 @@ export default function ProductPage() {
             {product.name}
           </h1>
 
-          <p className="mt-3 font-mono text-xl font-medium text-[var(--text)]">
+          <p className="mt-3 font-mono text-xl font-bold text-[var(--fg)]">
             {formatINR(product.price)}
           </p>
-          <p className="mt-1.5 font-mono text-xs font-medium text-[var(--orange-deep)]">
+          <p className="mt-1.5 font-mono text-xs font-medium text-[var(--fg-accent)]">
             ₹69 off ₹699+ with SEIICHI69
           </p>
+          {!outOfStock && product.stock <= 7 ? (
+            <div className="mt-2 flex items-center gap-2">
+              <MotionTally filled={product.stock} total={7} label={`${product.stock} in stock`} />
+              <span className="font-mono text-xs text-[var(--fg-muted)]">{product.stock} left in stock</span>
+            </div>
+          ) : null}
 
           {availableSizes.length > 0 ? (
             <div className="mt-5 border-t border-white/10 pt-4">
@@ -490,31 +499,33 @@ export default function ProductPage() {
 
           <div className="mt-5 flex items-center gap-2.5">
             {!outOfStock ? (
-              <div className="flex h-12 items-center gap-1 rounded-xl border border-white/15 bg-[var(--color-panel)] px-1.5">
+              <div className="flex h-11 items-center gap-1 rounded-full border border-[var(--fg-line-strong)] bg-[var(--surface-card)] px-1.5">
                 <button
                   type="button"
                   aria-label="Decrease quantity"
                   disabled={quantity <= 1}
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--color-steel)] transition-colors hover:bg-white/10 disabled:pointer-events-none disabled:opacity-30"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-[var(--fg)] transition-colors hover:bg-[var(--surface-well)] disabled:pointer-events-none disabled:opacity-30"
                 >
-                  <PlusMinusIcon minus size={14} />
+                  −
                 </button>
-                <span className="font-mono w-6 text-center text-sm text-[var(--color-paper)]">{quantity}</span>
+                <span className="font-mono w-7 text-center text-sm font-semibold text-[var(--fg)]">
+                  <MotionNumber value={quantity} variant="stepper" grouping={false} />
+                </span>
                 <button
                   type="button"
                   aria-label="Increase quantity"
                   disabled={quantity >= product.stock}
                   onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--color-steel)] transition-colors hover:bg-white/10 disabled:pointer-events-none disabled:opacity-30"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-[var(--fg)] transition-colors hover:bg-[var(--surface-well)] disabled:pointer-events-none disabled:opacity-30"
                 >
-                  <PlusMinusIcon size={14} />
+                  +
                 </button>
               </div>
             ) : null}
 
             <Button
-              variant="primary"
+              variant="heat"
               disabled={outOfStock}
               onClick={handleAddToBag}
               className="flex-1"
@@ -526,7 +537,7 @@ export default function ProductPage() {
               type="button"
               onClick={handleWishlistToggle}
               aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-[var(--color-panel)] text-[var(--color-paper)] transition-colors hover:bg-white/10"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] border border-[var(--fg-line-strong)] bg-[var(--surface-card)] text-[var(--fg-icon)] transition-colors hover:border-[var(--fg)]"
             >
               <HeartActionIcon active={isWishlisted} size={17} />
             </button>

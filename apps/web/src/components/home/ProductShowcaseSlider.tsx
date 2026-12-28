@@ -610,7 +610,7 @@ export function ProductShowcaseSlider({
               <Link
                 to={href}
                 data-cursor
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 text-xs font-medium text-[var(--color-paper)] transition-colors hover:border-[var(--color-signal)]/60 hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)]"
+                className="inline-flex h-10 items-center gap-1.5 rounded-[6px] border border-[var(--fg-line-strong)] bg-[var(--surface-card)] px-4 text-xs font-semibold text-[var(--fg)] transition-colors hover:border-[#FF4D14] hover:bg-[#FF4D14] hover:text-[#171512] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF4D14]"
               >
                 {linkLabel}
                 <ArrowUpRight size={13} aria-hidden="true" />
@@ -656,8 +656,8 @@ export function ProductShowcaseSlider({
                 aria-label="Previous piece"
                 className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)] ${
                   edgeDir === -1
-                    ? "bg-[var(--color-signal)]/20 text-[var(--color-signal)]"
-                    : "text-[var(--color-paper)] hover:bg-white/10"
+                    ? "bg-[#FF4D14] text-[#171512]"
+                    : "text-[var(--fg)] hover:bg-[var(--surface-well)]"
                 }`}
               >
                 <ChevronLeft size={16} aria-hidden="true" />
@@ -669,8 +669,8 @@ export function ProductShowcaseSlider({
                 aria-label="Next piece"
                 className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)] ${
                   edgeDir === 1
-                    ? "bg-[var(--color-signal)]/20 text-[var(--color-signal)]"
-                    : "text-[var(--color-paper)] hover:bg-white/10"
+                    ? "bg-[#FF4D14] text-[#171512]"
+                    : "text-[var(--fg)] hover:bg-[var(--surface-well)]"
                 }`}
               >
                 <ChevronRight size={16} aria-hidden="true" />

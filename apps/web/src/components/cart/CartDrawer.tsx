@@ -111,17 +111,17 @@ export function CartDrawer() {
           exit={reduceMotion ? { opacity: 0 } : { x: "100%" }}
           transition={reduceMotion ? { duration: 0.12 } : { type: "spring", bounce: 0, duration: 0.25 }}
         >
-          <div className="flex items-center justify-between">
-            <h2 id="bag-title" className="font-display text-xl text-[var(--color-paper)]">
+          <div className="flex items-center justify-between border-b border-[var(--fg-line)] pb-4">
+            <h2 id="bag-title" className="font-display text-xl font-bold text-[var(--fg)]">
               Your bag
             </h2>
             <button
               data-cursor
               onClick={close}
               aria-label="Close bag"
-              className="flex min-h-12 min-w-12 items-center justify-center rounded-full hover:bg-white/5"
+              className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-[var(--fg-line)] text-[var(--fg-icon)] hover:border-[var(--fg-line-strong)]"
             >
-              <X size={18} />
+              <X size={16} />
             </button>
           </div>
 
@@ -386,23 +386,23 @@ export function CartDrawer() {
                 <p className="text-xs text-[var(--color-steel)]">{promoFeedback}</p>
               ) : null}
 
-              <div className="flex items-center justify-between text-xs text-[var(--muted)]">
+              <div className="flex items-center justify-between text-xs text-[var(--fg-muted)]">
                 <span>Subtotal</span>
-                <MotionNumber value={totals.subtotal} variant="digit-roll" prefix="₹" className="font-mono text-[var(--ink)]" />
+                <MotionNumber value={totals.subtotal} variant="digit-roll" prefix="₹" className="font-mono font-semibold text-[var(--fg)]" />
               </div>
               {totals.discount > 0 ? (
-                <div className="flex items-center justify-between text-xs text-[var(--orange-deep)]">
+                <div className="flex items-center justify-between text-xs text-[var(--fg-accent)]">
                   <span>Promo ({totals.appliedPromoCode})</span>
-                  <span className="font-mono">−{formatINR(totals.discount)}</span>
+                  <span className="font-mono font-semibold">−{formatINR(totals.discount)}</span>
                 </div>
               ) : null}
-              <div className="flex items-center justify-between text-xs text-[var(--muted)]">
+              <div className="flex items-center justify-between text-xs text-[var(--fg-muted)]">
                 <span>Shipping</span>
-                <span className="font-mono">{totals.shippingFee === 0 ? "Free" : formatINR(totals.shippingFee)}</span>
+                <span className="font-mono font-medium text-[var(--fg)]">{totals.shippingFee === 0 ? "Free" : formatINR(totals.shippingFee)}</span>
               </div>
-              <div className="flex items-center justify-between border-t border-[var(--line)] pt-2 text-sm font-medium text-[var(--ink)]">
+              <div className="flex items-center justify-between border-t border-[var(--fg-line)] pt-2.5 text-sm font-semibold text-[var(--fg)]">
                 <span>Estimated total</span>
-                <MotionNumber value={totals.grandTotal} variant="digit-roll" prefix="₹" className="font-mono text-base font-semibold" />
+                <MotionNumber value={totals.grandTotal} variant="digit-roll" prefix="₹" className="font-mono text-base font-bold text-[var(--fg)]" />
               </div>
               <Link
                 to="/checkout"
@@ -421,7 +421,7 @@ export function CartDrawer() {
                 }}
                 className="mt-3 block"
               >
-                <Button variant="primary" className="w-full">
+                <Button variant="heat" className="w-full">
                   Checkout
                 </Button>
               </Link>

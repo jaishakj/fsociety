@@ -120,7 +120,7 @@ export function InteractiveRealityMascot({
   const rapidClickCountRef = useRef(0);
   const reactionTimeoutRef = useRef<number | null>(null);
 
-  // Pre-rendered glow/shadow sprites (avoids per-frame shadowBlur on Android GPUs)
+  // Pre-rendered neutral grounded contact shadows ONLY (zero coloured glows/auras)
   const sprites = useMemo(() => {
     if (typeof document === "undefined") return null;
     return {
@@ -138,30 +138,6 @@ export function InteractiveRealityMascot({
           [0, "rgba(0, 0, 0, 0.55)"],
           [0.65, "rgba(0, 0, 0, 0.18)"],
           [1, "rgba(0, 0, 0, 0)"],
-        ],
-      }),
-      gearBloom: createGlowSprite({
-        radius: 96,
-        stops: [
-          [0, "rgba(255, 90, 160, 0.72)"],
-          [0.55, "rgba(255, 90, 160, 0.25)"],
-          [1, "rgba(255, 90, 160, 0)"],
-        ],
-      }),
-      pinkGlow: createGlowSprite({
-        radius: 36,
-        stops: [
-          [0, "rgba(255, 95, 165, 0.65)"],
-          [0.55, "rgba(255, 64, 129, 0.2)"],
-          [1, "rgba(255, 64, 129, 0)"],
-        ],
-      }),
-      rimLight: createGlowSprite({
-        radius: 240,
-        stops: [
-          [0, "rgba(255, 95, 165, 0.24)"],
-          [0.55, "rgba(190, 80, 255, 0.08)"],
-          [1, "rgba(190, 80, 255, 0)"],
         ],
       }),
     };
@@ -217,10 +193,9 @@ export function InteractiveRealityMascot({
       ctx.fillRect(-socketW * 0.5, -socketH * 0.5, socketW, socketH);
 
       if (mode === "dizzy") {
-        if (sprites) ctx.drawImage(sprites.pinkGlow, -24, -24, 48, 48);
         ctx.save();
         ctx.rotate(rig.time * 8);
-        ctx.strokeStyle = "#ff4081";
+        ctx.strokeStyle = "#FF4D14";
         ctx.lineWidth = 3.5;
         ctx.lineCap = "round";
         ctx.beginPath();
@@ -234,8 +209,7 @@ export function InteractiveRealityMascot({
         ctx.stroke();
         ctx.restore();
       } else if (mode === "happy") {
-        if (sprites) ctx.drawImage(sprites.pinkGlow, -24, -24, 48, 48);
-        ctx.strokeStyle = "#ff77a8";
+        ctx.strokeStyle = "#FF4D14";
         ctx.lineWidth = 5;
         ctx.lineCap = "round";
         ctx.beginPath();
@@ -247,10 +221,9 @@ export function InteractiveRealityMascot({
         ctx.ellipse(isRight ? 18 : -18, 24, 20, 9, 0, 0, Math.PI * 2);
         ctx.fill();
       } else if (mode === "starstruck") {
-        if (sprites) ctx.drawImage(sprites.pinkGlow, -26, -26, 52, 52);
         ctx.save();
         ctx.rotate(rig.time * 4);
-        ctx.fillStyle = "#ffea00";
+        ctx.fillStyle = "#FF4D14";
         ctx.beginPath();
         const spikes = 4;
         const outerR = 21;
@@ -369,18 +342,7 @@ export function InteractiveRealityMascot({
         ctx.restore();
       }
 
-      // 2. Subtle pointer-driven rim light behind hoodie/hair
-      if (sprites) {
-        ctx.save();
-        ctx.globalCompositeOperation = "screen";
-        ctx.globalAlpha = 0.48 + breath * 0.12;
-        const rimX = NATIVE_W * 0.5 + rig.eyeX.value * 4.5;
-        const rimY = 440 + floatY + rig.eyeY.value * 3.5;
-        ctx.drawImage(sprites.rimLight, rimX - 210, rimY - 210, 420, 420);
-        ctx.restore();
-      }
-
-      // 3. Whole-body rig anchored near sneakers (296, 990)
+      // 2. Whole-body rig anchored near sneakers (296, 990) — zero coloured rim glow
       const originX = NATIVE_W * 0.5;
       const originY = 990;
       const breathScaleY = breath * 0.022;
@@ -407,17 +369,9 @@ export function InteractiveRealityMascot({
         ctx.save();
         ctx.translate(gearX, gearY);
         if (sprites) {
-          if (rig.reaction === "happy" || rig.reaction === "starstruck") {
-            ctx.save();
-            ctx.globalCompositeOperation = "screen";
-            ctx.globalAlpha = 0.8 + breath * 0.2;
-            ctx.drawImage(sprites.gearBloom, -96, -96, 192, 192);
-            ctx.restore();
-          } else {
-            ctx.globalAlpha = 0.85;
-            ctx.drawImage(sprites.gearShadow, -80, -76, 160, 160);
-            ctx.globalAlpha = 1;
-          }
+          ctx.globalAlpha = 0.85;
+          ctx.drawImage(sprites.gearShadow, -80, -76, 160, 160);
+          ctx.globalAlpha = 1;
         }
         ctx.rotate(gearPhysicsRef.current.rotation);
         ctx.drawImage(gearImg, -70, -70, 140, 140);
@@ -629,7 +583,7 @@ export function InteractiveRealityMascot({
       role="button"
       tabIndex={0}
       aria-label={`Interact with ${title} mascot`}
-      className={`group relative aspect-[9/16] w-full max-w-[14rem] sm:max-w-[15rem] lg:max-w-full flex items-end justify-center select-none cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-signal)] rounded-3xl ${className}`}
+      className={`group relative flex h-full w-full flex-col items-center justify-end select-none cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FF4D14] rounded-[6px] ${className}`}
       onClick={handleBoop}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -643,63 +597,64 @@ export function InteractiveRealityMascot({
       {!isAssetReady ? (
         <div
           aria-hidden="true"
-          className="absolute inset-x-4 bottom-2 top-8 animate-pulse rounded-full bg-white/[0.04]"
+          className="absolute inset-x-4 bottom-8 top-4 animate-pulse rounded-[6px] bg-white/[0.06]"
         />
       ) : null}
-
-      <div className="pointer-events-none absolute -top-8 z-30 flex items-center gap-1.5 rounded-[2px] border border-[var(--border-strong)] bg-[var(--surface-2)] px-2.5 py-1 font-mono text-xs uppercase tracking-[0.12em] text-[var(--text)] transition-transform duration-300 group-hover:scale-105">
-        <span className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--text)]" />
-        <span>{boopCount === 0 ? "Click to Boop" : `Booped ${boopCount}x`}</span>
-      </div>
 
       <AnimatePresence>
         {speechBubble ? (
           <motion.div
             initial={{ opacity: 0, y: 10, scale: 0.8 }}
-            animate={{ opacity: 1, y: -20, scale: 1 }}
-            exit={{ opacity: 0, y: -30, scale: 0.8 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="pointer-events-none absolute -top-6 right-4 z-40 rounded-2xl border border-pink-500/40 bg-[var(--color-panel)] px-3 py-1 font-mono text-xs font-bold text-pink-300 shadow-[0_0_20px_rgba(255,100,160,0.3)]"
+            animate={{ opacity: 1, y: -12, scale: 1 }}
+            exit={{ opacity: 0, y: -22, scale: 0.8 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="pointer-events-none absolute right-2 top-2 z-40 rounded-[6px] border border-[#FF4D14] bg-[#171512] px-2.5 py-1 font-mono text-xs font-semibold text-[#F0EDE1]"
           >
             {speechBubble}
           </motion.div>
         ) : null}
       </AnimatePresence>
 
-      <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden">
+      <div className="pointer-events-none absolute inset-0 z-30 overflow-visible">
         {particles.map((p) => (
           <motion.div
             key={p.id}
-            initial={{ opacity: 1, x: `${p.x}%`, y: `${p.y}%`, scale: p.scale }}
+            initial={{ opacity: 1, left: `${p.x}%`, top: `${p.y}%`, scale: p.scale }}
             animate={{
               opacity: 0,
-              x: `${p.x + p.vx * 0.4}%`,
-              y: `${p.y + p.vy * 0.4}%`,
+              x: p.vx * 1.3,
+              y: p.vy * 1.05,
               scale: p.scale * 1.35,
             }}
-            transition={{ duration: 0.85, ease: "easeOut" }}
-            className="absolute text-sm font-bold"
+            transition={{ duration: 0.72, ease: "easeOut" }}
+            className="absolute text-base font-bold text-[#FF4D14]"
           >
-            {p.type === "heart" ? (
-              <span className="text-[var(--text)]">♥</span>
-            ) : p.type === "star" ? (
-              <span className="text-[var(--text)]">★</span>
-            ) : p.type === "dizzy" ? (
-              <span className="font-mono text-[var(--text-muted)]">@</span>
-            ) : (
-              <span className="text-[var(--text)]">✦</span>
-            )}
+            {p.type === "heart" ? "♥" : p.type === "star" ? "★" : p.type === "dizzy" ? "@" : "✦"}
           </motion.div>
         ))}
       </div>
 
-      <canvas
-        ref={canvasRef}
-        role="img"
-        aria-label={title}
-        className={`h-full w-full object-contain object-bottom transition-opacity duration-200 group-hover:scale-[1.01] ${isAssetReady ? "opacity-100" : "opacity-0"}`}
-        style={{ width: "100%", height: "100%" }}
-      />
+      <div className="relative aspect-[9/16] max-h-full w-auto max-w-full flex-1 min-h-0">
+        <canvas
+          ref={canvasRef}
+          role="img"
+          aria-label={title}
+          className={`h-full w-full object-contain object-bottom transition-opacity duration-200 ${isAssetReady ? "opacity-100" : "opacity-0"}`}
+          style={{ width: "100%", height: "100%" }}
+        />
+      </div>
+
+      <div className="pointer-events-none z-30 mt-1.5 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[rgba(240,237,225,0.22)] bg-[#171512] px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#F0EDE1] transition-transform duration-200 group-hover:border-[#FF4D14]">
+        <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#FF4D14]" />
+        {boopCount === 0 ? (
+          <span>Click to boop</span>
+        ) : (
+          <span className="inline-flex items-center gap-1">
+            <span>Booped</span>
+            <span className="font-semibold text-[#FF4D14] tabular-nums">{boopCount}×</span>
+          </span>
+        )}
+      </div>
     </div>
   );
 }

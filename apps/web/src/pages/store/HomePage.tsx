@@ -6,12 +6,12 @@ import { Link } from "react-router-dom";
 import { ProductGridSkeleton } from "@/components/feedback/Skeleton";
 import { DepthStackHero } from "@/components/hero/DepthStackHero";
 import { ProductShowcaseSlider } from "@/components/home/ProductShowcaseSlider";
-import { Magnetic } from "@/components/interactions/Magnetic";
 import { MotionNumber } from "@/components/motion/MotionNumber";
+import { MOTION_EASE } from "@/components/motion/motionTokens";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
-import { useCategories, useProducts } from "@/hooks/useProducts";
+import { useAllProducts, useCategories } from "@/hooks/useProducts";
 import { formatCategoryLabel } from "@/lib/categoryLabels";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -22,54 +22,37 @@ import { useWishlistStore } from "@/stores/wishlistStore";
 import type { Product } from "@/types/product";
 
 const EMPTY_PRODUCTS: Product[] = [];
-const NEW_ARRIVALS_COUNT = 4;
+const RAIL_SIZE = 4;
+
+/** Animated specimen rule that draws left-to-right once on scroll into view. */
+function SectionRule() {
+  const reduceMotion = useReducedMotion();
+  return (
+    <motion.div
+      aria-hidden="true"
+      initial={reduceMotion ? false : { scaleX: 0 }}
+      whileInView={{ scaleX: 1 }}
+      viewport={{ once: true, amount: "some" }}
+      transition={reduceMotion ? { duration: 0 } : { duration: 0.55, ease: MOTION_EASE.outCubic }}
+      className="mb-8 h-[1px] w-full origin-left bg-[var(--fg-line)]"
+    />
+  );
+}
 
 export default function HomePage() {
   usePageMeta("FSOCIETY | Dresses built to stand out", "Discover the latest FSOCIETY styles and shop the current collection.", "/");
-  const { data, isLoading, isError, refetch } = useProducts({ page: 1, page_size: 100, sort: "newest" });
+  const { data, isLoading, isError, refetch } = useAllProducts("newest");
   const { data: categories, isLoading: categoriesLoading, isError: categoriesError } = useCategories();
   const reduceMotion = useReducedMotion();
   const products = data?.items ?? EMPTY_PRODUCTS;
+  const inStockProducts = useMemo(() => products.filter((p) => p.stock > 0), [products]);
+
   const recentProducts = useRecentlyViewedStore((state) => state.items);
   const wishlistItems = useWishlistStore((state) => state.items);
   const styleProfile = usePreferencesStore((state) => state.styleProfile);
   const personalizationAllowed = usePreferencesStore((state) => state.consent.personalization || !state.consent.decided);
 
-  const personalizedPicks = useMemo(() => {
-    if (!personalizationAllowed) return [];
-    return rankPersonalizedProducts(
-      products,
-      { recentProducts, wishlistItems, styleProfile },
-      new Set(),
-      4,
-    );
-  }, [personalizationAllowed, products, recentProducts, styleProfile, wishlistItems]);
-  const sareeProducts = useMemo(
-    () => products.filter((product) => isSareeCategory(product.category.name, product.category.slug)),
-    [products],
-  );
-  const sareeCategory = categories?.find((category) => isSareeCategory(category.name, category.slug)) ?? sareeProducts[0]?.category;
-  const newArrivals = products.slice(0, NEW_ARRIVALS_COUNT);
-  const dressProducts = useMemo(() => {
-    const newArrivalIds = new Set(products.slice(0, NEW_ARRIVALS_COUNT).map((product) => product.id));
-    return products.filter(
-      (product) =>
-        !newArrivalIds.has(product.id) &&
-        !isSareeCategory(product.category.name, product.category.slug) &&
-        !isExcludedClothingCategory(product.category.name, product.category.slug),
-    );
-  }, [products]);
-  const [sareesForVisit, setSareesForVisit] = useState<Product[]>([]);
-  const [dressesForVisit, setDressesForVisit] = useState<Product[]>([]);
-
-  useEffect(() => {
-    setSareesForVisit(chooseVisitRecommendations(sareeProducts, "fsociety.home.sarees", NEW_ARRIVALS_COUNT));
-  }, [sareeProducts]);
-
-  useEffect(() => {
-    setDressesForVisit(chooseVisitRecommendations(dressProducts, "fsociety.home.dresses", dressProducts.length));
-  }, [dressProducts]);
-
+  // Reconciled category tiles derived from the COMPLETE catalogue (all pages)
   const categoryTiles = useMemo(() => {
     if (!categories?.length) return [];
     const bySlug = new Map<string, { count: number; image: string | null }>();
@@ -77,10 +60,19 @@ export default function HomePage() {
       const slug = product.category.slug;
       const existing = bySlug.get(slug) ?? { count: 0, image: null };
       existing.count += 1;
-      if (!existing.image && product.images[0]?.url) {
+      // Prefer in-stock product photos for category tiles
+      if (!existing.image && product.stock > 0 && product.images[0]?.url) {
         existing.image = product.images[0].url;
       }
       bySlug.set(slug, existing);
+    }
+    // Fallback if a category only has out-of-stock imagery
+    for (const product of products) {
+      const slug = product.category.slug;
+      const existing = bySlug.get(slug);
+      if (existing && !existing.image && product.images[0]?.url) {
+        existing.image = product.images[0].url;
+      }
     }
     return categories
       .map((category) => {
@@ -96,8 +88,8 @@ export default function HomePage() {
       .filter((tile) => tile.count > 0 && Boolean(tile.image));
   }, [categories, products]);
 
+  // "The Edit" — curated in-stock pieces (never out of stock)
   const theEdit = useMemo(() => {
-    const inStock = products.filter((p) => p.stock > 0);
     const preferredPatterns = [
       /red polka ruffle romper/i,
       /teal butterfly bow skirt/i,
@@ -107,8 +99,8 @@ export default function HomePage() {
     const picked: Product[] = [];
     const seen = new Set<string>();
     for (const pattern of preferredPatterns) {
-      for (const item of inStock) {
-        if (picked.length >= 4) break;
+      for (const item of inStockProducts) {
+        if (picked.length >= RAIL_SIZE) break;
         if (seen.has(item.id)) continue;
         if (pattern.test(`${item.name} ${item.description ?? ""}`)) {
           picked.push(item);
@@ -117,13 +109,58 @@ export default function HomePage() {
       }
     }
     return picked;
-  }, [products]);
+  }, [inStockProducts]);
 
-  const pieceCount = data?.total ?? products.length;
+  // "New Arrivals" — strictly in-stock AND disjoint from "The Edit" (no duplicates)
+  const newArrivals = useMemo(() => {
+    const editIds = new Set(theEdit.map((p) => p.id));
+    return inStockProducts.filter((p) => !editIds.has(p.id)).slice(0, RAIL_SIZE);
+  }, [inStockProducts, theEdit]);
+
+  // "Saree Edit" — strictly in-stock sarees
+  const sareeProducts = useMemo(
+    () => inStockProducts.filter((product) => isSareeCategory(product.category.name, product.category.slug)),
+    [inStockProducts],
+  );
+  const sareeCategory = categories?.find((category) => isSareeCategory(category.name, category.slug)) ?? sareeProducts[0]?.category;
+
+  const personalizedPicks = useMemo(() => {
+    if (!personalizationAllowed) return [];
+    const exclude = new Set([...theEdit.map((p) => p.id), ...newArrivals.map((p) => p.id)]);
+    return rankPersonalizedProducts(
+      inStockProducts,
+      { recentProducts, wishlistItems, styleProfile },
+      exclude,
+      RAIL_SIZE,
+    );
+  }, [inStockProducts, newArrivals, personalizationAllowed, recentProducts, styleProfile, theEdit, wishlistItems]);
+
+  // Clothing edit carousel — strictly in-stock clothing pieces (excluding footwear/innerwear)
+  const dressProducts = useMemo(() => {
+    const reservedIds = new Set([...theEdit.map((p) => p.id), ...newArrivals.map((p) => p.id)]);
+    return inStockProducts.filter(
+      (product) =>
+        !reservedIds.has(product.id) &&
+        !isSareeCategory(product.category.name, product.category.slug) &&
+        !isExcludedClothingCategory(product.category.name, product.category.slug),
+    );
+  }, [inStockProducts, newArrivals, theEdit]);
+
+  const [sareesForVisit, setSareesForVisit] = useState<Product[]>([]);
+  const [dressesForVisit, setDressesForVisit] = useState<Product[]>([]);
+
+  useEffect(() => {
+    setSareesForVisit(chooseVisitRecommendations(sareeProducts, "fsociety.home.sarees", RAIL_SIZE));
+  }, [sareeProducts]);
+
+  useEffect(() => {
+    setDressesForVisit(chooseVisitRecommendations(dressProducts, "fsociety.home.dresses", dressProducts.length));
+  }, [dressProducts]);
+
+  const pieceCount = products.length;
 
   return (
-    <div className="relative pb-24">
-
+    <div className="relative pb-16">
       <DepthStackHero
         eyebrow="New Collection"
         title="HIT HARD"
@@ -140,21 +177,32 @@ export default function HomePage() {
         ]}
       />
 
-      <section className="relative z-10 mt-20 border-t border-[var(--border)] pt-10">
-        <div className="mb-7 flex items-end justify-between gap-4">
+      {/* 01 / Categories — balanced 4-column desktop grid, real counts summing to catalogue total */}
+      <section className="relative z-10 mt-14 sm:mt-16">
+        <SectionRule />
+        <div className="mb-6 flex items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--orange-deep)]">01 / Categories</p>
-            <h2 className="mt-2 font-display text-3xl text-[var(--ink)] sm:text-[40px]">Shop by category</h2>
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
+              01 / Categories
+            </p>
+            <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.025em] text-[var(--fg)] sm:text-3xl">
+              Shop by category
+            </h2>
           </div>
-          <Link to="/shop" className="shrink-0 whitespace-nowrap text-xs font-medium uppercase tracking-[0.12em] text-[var(--ink-soft)] underline-offset-4 hover:text-[var(--orange-deep)] hover:underline">All styles ↗</Link>
+          <Link
+            to="/shop"
+            className="shrink-0 whitespace-nowrap font-mono text-xs font-medium uppercase tracking-[0.1em] text-[var(--fg-soft)] underline-offset-4 hover:text-[var(--fg-accent)] hover:underline"
+          >
+            All styles ↗
+          </Link>
         </div>
         {categoryTiles.length ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {categoryTiles.map((tile) => (
               <Link
                 key={tile.id}
                 to={`/shop?category=${encodeURIComponent(tile.slug)}`}
-                className="group relative flex aspect-[4/3] items-end overflow-hidden rounded-[4px] border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--border-strong)]"
+                className="group relative flex aspect-[4/5] items-end overflow-hidden rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-4 transition-colors hover:border-[var(--fg-line-strong)]"
               >
                 {tile.image ? (
                   <img
@@ -167,48 +215,57 @@ export default function HomePage() {
                 ) : null}
                 <div
                   aria-hidden="true"
-                  className="scrim-eased-bottom pointer-events-none absolute inset-x-0 bottom-0 h-[65%]"
+                  className="scrim-eased-bottom pointer-events-none absolute inset-x-0 bottom-0 h-[55%]"
                 />
-                <div className="relative z-10 flex w-full items-end justify-between gap-3">
+                <div className="relative z-10 flex w-full items-end justify-between gap-2">
                   <div>
-                    <h3 className="text-lg font-medium tracking-[-0.015em] text-[#F5F5F2]">
+                    <h3 className="text-sm font-semibold leading-tight text-[#F0EDE1] sm:text-base">
                       {tile.name}
                     </h3>
-                    <p className="mt-0.5 font-mono text-xs text-[#E7E1D2]">
-                      <MotionNumber value={tile.count} variant="count-up" grouping={false} /> {tile.count === 1 ? "piece" : "pieces"}
+                    <p className="mt-0.5 font-mono text-xs text-[#D9D2C2]">
+                      <MotionNumber value={tile.count} variant="count-up" grouping={false} />{" "}
+                      {tile.count === 1 ? "piece" : "pieces"}
                     </p>
                   </div>
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] border border-white/25 bg-black/55 text-[#F5F5F2] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
-                    <ArrowUpRight size={14} aria-hidden="true" />
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border border-white/30 bg-[#171512]/70 text-[#F0EDE1] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
+                    <ArrowUpRight size={13} aria-hidden="true" />
                   </span>
                 </div>
               </Link>
             ))}
           </div>
         ) : (
-          <p className="text-sm text-[var(--text-muted)]">{categoriesLoading ? "Loading categories…" : categoriesError ? "Categories are temporarily unavailable." : "Categories will appear here as the collection grows."}</p>
+          <p className="text-sm text-[var(--fg-muted)]">
+            {categoriesLoading
+              ? "Loading categories…"
+              : categoriesError
+                ? "Categories are temporarily unavailable."
+                : "Categories will appear here as the collection grows."}
+          </p>
         )}
       </section>
 
+      {/* 02 / The Edit — strictly in-stock */}
       {theEdit.length > 0 ? (
-        <section className="relative z-10 mt-20 border-t border-[var(--border)] pt-10">
-          <div className="mb-7 flex items-end justify-between gap-4">
+        <section className="relative z-10 mt-16">
+          <SectionRule />
+          <div className="mb-6 flex items-end justify-between gap-4">
             <div>
-              <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--orange-deep)]">
-                02 / The Edit
+              <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
+                02 / Curated
               </p>
-              <h2 className="mt-2 font-display text-3xl text-[var(--ink)] sm:text-[40px]">
+              <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.025em] text-[var(--fg)] sm:text-3xl">
                 The Edit
               </h2>
             </div>
             <Link
               to="/shop?in_stock=1"
-              className="shrink-0 whitespace-nowrap text-xs font-medium uppercase tracking-[0.12em] text-[var(--text-muted)] underline-offset-4 hover:text-[var(--text)] hover:underline"
+              className="shrink-0 whitespace-nowrap font-mono text-xs font-medium uppercase tracking-[0.1em] text-[var(--fg-soft)] underline-offset-4 hover:text-[var(--fg-accent)] hover:underline"
             >
               View all ↗
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-5 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {theEdit.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -216,42 +273,25 @@ export default function HomePage() {
         </section>
       ) : null}
 
-      {sareeCategory && sareesForVisit.length > 0 ? (
-        <ProductSection eyebrow="The saree edit" title="Timeless drapes. Contemporary attitude." products={sareesForVisit} href={`/shop?category=${encodeURIComponent(sareeCategory.slug)}`} linkLabel="View the edit" />
-      ) : null}
-
-      {personalizedPicks.length > 0 ? (
-        <ProductSection eyebrow="Tailored to your taste" title="Picked for your style" products={personalizedPicks} href="/settings" linkLabel="Edit style profile" />
-      ) : null}
-
-      {dressesForVisit.length > 0 ? (
-        <ProductShowcaseSlider
-          eyebrow="Beyond the latest drop"
-          title="The clothing edit"
-          subtitle="Tap any card or use the arrows to expand silhouettes across the current drop."
-          products={dressesForVisit}
-          href="/shop"
-          linkLabel="Browse all styles"
-        />
-      ) : null}
-
-      <section className="section-ink relative z-10 mt-20 grid overflow-hidden rounded-[6px] border border-[var(--ink-line)] md:grid-cols-[1fr_auto] md:items-end">
-        <div className="p-7 sm:p-10">
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--orange)]">03 / Point of view</p>
-          <h2 className="mt-4 max-w-2xl font-display text-3xl leading-tight text-[#F0EDE1] sm:text-5xl">A little less expected. A lot more you.</h2>
-        </div>
-        <Link to="/shop" className="mx-7 mb-7 inline-flex items-center gap-2 self-end whitespace-nowrap text-sm font-medium text-[#F0EDE1] underline decoration-[var(--orange)] underline-offset-4 transition-opacity hover:opacity-80 sm:mx-10 sm:mb-10">
-          Explore the collection <ArrowUpRight size={16} aria-hidden="true" />
-        </Link>
-      </section>
-
-      <section className="relative z-10 mt-20 border-t border-[var(--line)] pt-10">
-        <div className="mb-7 flex items-end justify-between gap-4">
+      {/* 03 / New arrivals — strictly in-stock, zero overlap with The Edit */}
+      <section className="relative z-10 mt-16">
+        <SectionRule />
+        <div className="mb-6 flex items-end justify-between gap-4">
           <div>
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--orange-deep)]">04 / Fresh drop</p>
-            <h2 className="mt-2 font-display text-3xl text-[var(--ink)] sm:text-[40px]">New arrivals</h2>
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
+              03 / Fresh drop
+            </p>
+            <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.025em] text-[var(--fg)] sm:text-3xl">
+              New arrivals
+            </h2>
           </div>
-          <Link to="/shop" data-cursor className="shrink-0 whitespace-nowrap text-xs font-medium uppercase tracking-[0.12em] text-[var(--ink-soft)] underline-offset-4 hover:text-[var(--orange-deep)] hover:underline">View all ↗</Link>
+          <Link
+            to="/shop"
+            data-cursor
+            className="shrink-0 whitespace-nowrap font-mono text-xs font-medium uppercase tracking-[0.1em] text-[var(--fg-soft)] underline-offset-4 hover:text-[var(--fg-accent)] hover:underline"
+          >
+            View all ↗
+          </Link>
         </div>
 
         <AnimatePresence mode="wait" initial={false}>
@@ -263,87 +303,134 @@ export default function HomePage() {
               exit={{ opacity: 0 }}
               transition={{ duration: reduceMotion ? 0.12 : 0.2 }}
             >
-              <StateMessage title="Couldn't load new arrivals" action={<Button variant="outline" data-cursor onClick={() => refetch()}>Retry</Button>} />
+              <StateMessage
+                title="Couldn't load new arrivals"
+                action={
+                  <Button variant="outline" data-cursor onClick={() => refetch()}>
+                    Retry
+                  </Button>
+                }
+              />
             </motion.div>
           ) : isLoading ? (
-            <motion.div
-              key="loading"
-              initial={false}
-              exit={{ opacity: 0 }}
-              transition={{ duration: reduceMotion ? 0.12 : 0.16 }}
-            >
-              <ProductGridSkeleton count={4} className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4" />
+            <motion.div key="loading" initial={false} exit={{ opacity: 0 }}>
+              <ProductGridSkeleton
+                count={4}
+                className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4"
+              />
             </motion.div>
           ) : newArrivals.length === 0 ? (
-            <motion.p
-              key="empty"
-              initial={reduceMotion ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: reduceMotion ? 0.12 : 0.2 }}
-              className="text-[var(--color-steel)]"
-            >
+            <p key="empty" className="text-sm text-[var(--fg-muted)]">
               New pieces will appear here as they arrive.
-            </motion.p>
+            </p>
           ) : (
             <motion.div
               key="content"
               initial={reduceMotion ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: reduceMotion ? 0.12 : 0.26 }}
-              className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4"
+              transition={{ duration: reduceMotion ? 0 : 0.24 }}
+              className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4"
             >
-              {newArrivals.map((product) => <ProductCard key={product.id} product={product} />)}
+              {newArrivals.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
             </motion.div>
           )}
         </AnimatePresence>
       </section>
 
-      <section className="relative z-10 mt-20 rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-7 sm:p-10">
-        <div className="grid gap-8 md:grid-cols-[1.2fr_1fr] md:items-center">
-          <div>
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--orange-deep)]">
-              05 / Built in Chennai
-            </p>
-            <h2 className="mt-3 font-display text-3xl text-[var(--ink)] sm:text-4xl">
-              Statement silhouettes, transparent from cart to doorstep.
-            </h2>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--ink-soft)]">
-              Every order dispatches from Chennai with pincode-level delivery estimates, interactive body-anatomy sizing, free shipping over ₹1,999, and optional Cash on Delivery—backed by real customer support.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3 md:justify-end">
-            <Link
-              to="/about"
-              data-cursor
-              className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--ink-soft)] bg-transparent px-5 text-xs font-medium text-[var(--ink)] transition-colors hover:bg-[var(--paper-sunk)]"
-            >
-              Our story <ArrowUpRight size={14} aria-hidden="true" />
-            </Link>
-            <Link
-              to="/contact"
-              data-cursor
-              className="inline-flex min-h-11 items-center gap-2 rounded-[6px] border border-[var(--orange)] bg-[var(--orange-tint)] px-5 text-xs font-semibold text-[var(--orange-deep)] transition-colors hover:bg-[var(--orange)] hover:text-[#F7F4EA]"
-            >
-              Contact support
-            </Link>
-          </div>
+      {/* Saree Edit — strictly in-stock sarees */}
+      {sareeCategory && sareesForVisit.length > 0 ? (
+        <ProductSection
+          eyebrow="04 / Saree edit"
+          title="Timeless drapes. Contemporary attitude."
+          products={sareesForVisit}
+          href={`/shop?category=${encodeURIComponent(sareeCategory.slug)}`}
+          linkLabel="View sarees"
+        />
+      ) : null}
+
+      {personalizedPicks.length > 0 ? (
+        <ProductSection
+          eyebrow="Picked for you"
+          title="Tailored to your style"
+          products={personalizedPicks}
+          href="/settings"
+          linkLabel="Style profile"
+        />
+      ) : null}
+
+      {/* Expanding fluid showcase slider — strictly in-stock */}
+      {dressesForVisit.length > 0 ? (
+        <ProductShowcaseSlider
+          eyebrow="05 / Silhouette slider"
+          title="The clothing edit"
+          subtitle="Move your cursor to glide across silhouettes or tap any piece to expand."
+          products={dressesForVisit}
+          href="/shop"
+          linkLabel="Browse all styles"
+        />
+      ) : null}
+
+      {/* Editorial split — compact, crisp contrast on paper ground */}
+      <section className="relative z-10 mt-16 grid gap-6 rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-6 sm:p-8 md:grid-cols-[1.3fr_auto] md:items-center">
+        <div>
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
+            06 / Built in Chennai
+          </p>
+          <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.025em] text-[var(--fg)] sm:text-3xl">
+            Statement silhouettes, transparent from cart to doorstep.
+          </h2>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--fg-soft)]">
+            Every order dispatches from Chennai with pincode-level delivery estimates, interactive body-anatomy sizing, free shipping over ₹1,999, and optional Cash on Delivery.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2.5">
+          <Link
+            to="/about"
+            data-cursor
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-[6px] border border-[var(--fg-line-strong)] px-4 text-xs font-semibold text-[var(--fg)] transition-colors hover:bg-[var(--surface-well)]"
+          >
+            Our story <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
+          <Link
+            to="/contact"
+            data-cursor
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-[6px] border border-[#FF4D14]/40 bg-[#FFE7DB] px-4 text-xs font-semibold text-[#B83107] transition-colors hover:bg-[#FF4D14] hover:text-[#171512]"
+          >
+            Contact support
+          </Link>
         </div>
       </section>
 
-      <section className="relative z-10 mt-20 flex flex-col items-start justify-between gap-6 border-t border-[var(--line)] pt-8 sm:flex-row sm:items-end">
+      {/* Compact closing Ink CTA band (no dead black slab!) */}
+      <section className="surface-ink relative z-10 mt-14 flex flex-col items-start justify-between gap-5 rounded-[6px] border border-[var(--ink-line)] px-6 py-7 sm:flex-row sm:items-center sm:px-8">
         <div>
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--orange-deep)]">FSOCIETY / New collection</p>
-          <h2 className="mt-3 font-display text-3xl text-[var(--ink)] sm:text-4xl">Your next favourite starts here.</h2>
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[#FF4D14]">
+            FSOCIETY / Current Drop
+          </p>
+          <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.025em] text-[#F0EDE1] sm:text-3xl">
+            A little less expected. A lot more you.
+          </h2>
         </div>
-        <Link to="/shop"><Magnetic strength={6}><Button variant="heat">Explore all styles</Button></Magnetic></Link>
+        <Link to="/shop" className="shrink-0">
+          <Button variant="heat" className="gap-1.5">
+            <span>Explore all styles</span>
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </Button>
+        </Link>
       </section>
     </div>
   );
 }
 
-function ProductSection({ eyebrow, title, products, href, linkLabel }: {
+function ProductSection({
+  eyebrow,
+  title,
+  products,
+  href,
+  linkLabel,
+}: {
   eyebrow: string;
   title: string;
   products: Product[];
@@ -351,12 +438,29 @@ function ProductSection({ eyebrow, title, products, href, linkLabel }: {
   linkLabel: string;
 }) {
   return (
-    <section className="relative z-10 mt-20 border-t border-[var(--line)] pt-10">
-      <div className="mb-7 flex items-end justify-between gap-4">
-        <div><p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--orange-deep)]">{eyebrow}</p><h2 className="mt-2 font-display text-3xl text-[var(--ink)] sm:text-[40px]">{title}</h2></div>
-        <Link to={href} className="shrink-0 whitespace-nowrap text-xs font-medium uppercase tracking-[0.12em] text-[var(--ink-soft)] underline-offset-4 hover:text-[var(--orange-deep)] hover:underline">{linkLabel} ↗</Link>
+    <section className="relative z-10 mt-16">
+      <SectionRule />
+      <div className="mb-6 flex items-end justify-between gap-4">
+        <div>
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
+            {eyebrow}
+          </p>
+          <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.025em] text-[var(--fg)] sm:text-3xl">
+            {title}
+          </h2>
+        </div>
+        <Link
+          to={href}
+          className="shrink-0 whitespace-nowrap font-mono text-xs font-medium uppercase tracking-[0.1em] text-[var(--fg-soft)] underline-offset-4 hover:text-[var(--fg-accent)] hover:underline"
+        >
+          {linkLabel} ↗
+        </Link>
       </div>
-      <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-5 lg:grid-cols-4">{products.map((product) => <ProductCard key={product.id} product={product} />)}</div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+        {products.map((product) => (
+          <ProductCard key={product.id} product={product} />
+        ))}
+      </div>
     </section>
   );
 }
@@ -378,7 +482,7 @@ function chooseVisitRecommendations(products: Product[], storageKey: string, lim
     const stored = JSON.parse(window.sessionStorage.getItem(storageKey) ?? "[]");
     if (Array.isArray(stored)) previousIds = stored.filter((id): id is string => typeof id === "string");
   } catch {
-    // Storage can be unavailable in private browsing; random recommendations still work.
+    // Ignore storage errors.
   }
 
   const count = Math.min(limit, products.length);
@@ -395,7 +499,7 @@ function chooseVisitRecommendations(products: Product[], storageKey: string, lim
   try {
     window.sessionStorage.setItem(storageKey, JSON.stringify(selection.map((product) => product.id)));
   } catch {
-    // Storage can be unavailable in private browsing; the current view remains randomized.
+    // Ignore storage errors.
   }
 
   return selection;

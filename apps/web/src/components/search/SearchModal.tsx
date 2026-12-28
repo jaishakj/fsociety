@@ -118,8 +118,8 @@ export function SearchModal() {
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
           transition={reduceMotion ? { duration: 0.12 } : { type: "spring", bounce: 0, duration: 0.3 }}
         >
-          <div className="flex min-h-14 items-center gap-3 rounded-full border border-white/10 bg-[var(--color-void)] px-4 py-2 transition-colors focus-within:border-[var(--color-signal)] focus-within:ring-1 focus-within:ring-[var(--color-signal)]/50">
-            <Search size={18} className="text-[var(--color-steel)]" />
+          <div className="flex min-h-12 items-center gap-3 rounded-[6px] border border-[var(--fg-line-strong)] bg-[var(--surface-bg)] px-3.5 py-2 transition-colors focus-within:border-[#FF4D14]">
+            <Search size={16} className="shrink-0 text-[var(--fg-muted)]" />
             <input
               type="search"
               aria-label="Search products"
@@ -131,17 +131,17 @@ export function SearchModal() {
                   applyToShop();
                 }
               }}
-              placeholder="Search dresses, sarees, or try 'dark dress under 2000'..."
-              className="flex-1 bg-transparent text-sm text-[var(--color-paper)] placeholder:text-[var(--color-steel)] focus:outline-none"
+              placeholder="Search dresses, sarees, or 'dark dress under 2000'..."
+              className="flex-1 bg-transparent text-sm text-[var(--fg)] placeholder:text-[var(--fg-muted)] focus:outline-none"
             />
             <button
               type="button"
               data-cursor
               onClick={close}
               aria-label="Close search"
-              className="flex min-h-12 min-w-12 items-center justify-center rounded-full hover:bg-white/5"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-[var(--fg-icon)] hover:bg-[var(--surface-well)]"
             >
-              <X size={18} className="text-[var(--color-steel)]" />
+              <X size={16} />
             </button>
           </div>
 
@@ -287,7 +287,7 @@ export function SearchModal() {
                           addRecentSearch(query);
                           close();
                         }}
-                        className="flex min-h-16 items-center gap-3 rounded-2xl p-2 transition-colors hover:bg-white/5"
+                        className="flex min-h-16 items-center gap-3 rounded-[6px] p-2 transition-colors hover:bg-[var(--surface-well)]"
                       >
                         {product.images[0]?.url ? (
                           <img
@@ -295,13 +295,13 @@ export function SearchModal() {
                             alt={product.name}
                             width={40}
                             height={48}
-                            className="h-12 w-10 rounded-lg object-cover"
+                            className="h-12 w-10 rounded-[4px] object-cover"
                           />
                         ) : (
-                          <div className="h-12 w-10 rounded-lg bg-black/40" />
+                          <div className="h-12 w-10 rounded-[4px] bg-[var(--surface-well)]" />
                         )}
-                        <span className="flex-1 text-sm text-[var(--color-paper)]">{product.name}</span>
-                        <span className="font-mono text-xs font-semibold tabular-nums text-[var(--ink)]">
+                        <span className="flex-1 text-sm font-medium text-[var(--fg)]">{product.name}</span>
+                        <span className="font-mono text-xs font-semibold tabular-nums text-[var(--fg)]">
                           {formatINR(product.price)}
                         </span>
                       </Link>

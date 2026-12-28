@@ -161,7 +161,7 @@ export default function SettingsPage() {
                   onClick={() => prefs.setMotionPreference(pref)}
                   className={`rounded-full border px-3 py-1.5 text-xs capitalize transition-colors ${
                     prefs.motionPreference === pref
-                      ? "border-[var(--color-signal)] bg-[var(--color-signal)]/15 text-[var(--color-signal)]"
+                      ? "border-[#FF4D14] bg-[#FFE7DB] text-[#B83107]"
                       : "border-white/10 text-[var(--color-steel)] hover:text-[var(--color-paper)]"
                   }`}
                 >
@@ -183,7 +183,7 @@ export default function SettingsPage() {
                   onClick={() => prefs.setMeasurementUnit(unit)}
                   className={`rounded-full border px-3.5 py-1.5 font-mono text-xs uppercase transition-colors ${
                     prefs.measurementUnit === unit
-                      ? "border-[var(--color-signal)] bg-[var(--color-signal)]/15 text-[var(--color-signal)]"
+                      ? "border-[#FF4D14] bg-[#FFE7DB] text-[#B83107]"
                       : "border-white/10 text-[var(--color-steel)] hover:text-[var(--color-paper)]"
                   }`}
                 >
@@ -233,7 +233,7 @@ export default function SettingsPage() {
                       onClick={() => toggleCategoryPref(cat.slug)}
                       className={`rounded-full border px-3.5 py-1.5 transition-colors ${
                         active
-                          ? "border-[var(--color-signal)] bg-[var(--color-signal)]/15 text-[var(--color-signal)]"
+                          ? "border-[#FF4D14] bg-[#FFE7DB] text-[#B83107]"
                           : "border-white/10 text-[var(--color-steel)] hover:text-[var(--color-paper)]"
                       }`}
                     >
@@ -259,7 +259,7 @@ export default function SettingsPage() {
                     onClick={() => toggleColorPref(c.toLowerCase())}
                     className={`rounded-full border px-3.5 py-1.5 transition-colors ${
                       active
-                        ? "border-[var(--color-signal)] bg-[var(--color-signal)]/15 text-[var(--color-signal)]"
+                        ? "border-[#FF4D14] bg-[#FFE7DB] text-[#B83107]"
                         : "border-white/10 text-[var(--color-steel)] hover:text-[var(--color-paper)]"
                     }`}
                   >
@@ -287,7 +287,7 @@ export default function SettingsPage() {
                     }
                     className={`rounded-full border px-3.5 py-1.5 transition-colors ${
                       prefs.styleProfile.fit === fit.id
-                        ? "border-[var(--color-signal)] bg-[var(--color-signal)]/15 text-[var(--color-signal)]"
+                        ? "border-[#FF4D14] bg-[#FFE7DB] text-[#B83107]"
                         : "border-white/10 text-[var(--color-steel)] hover:text-[var(--color-paper)]"
                     }`}
                   >
@@ -346,7 +346,7 @@ export default function SettingsPage() {
                     <div className="flex items-center gap-2">
                       <span className="font-medium text-[var(--color-paper)]">{addr.label}</span>
                       {addr.isDefault ? (
-                        <span className="rounded-full bg-[var(--color-signal)]/15 px-2 py-0.5 text-[10px] text-[var(--color-signal)]">
+                        <span className="rounded-[4px] bg-[#FFE7DB] px-2 py-0.5 text-[10px] font-semibold text-[#B83107]">
                           Default
                         </span>
                       ) : null}

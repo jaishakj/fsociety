@@ -59,7 +59,7 @@ export function HoldToConfirmButton({
     >
       <span
         aria-hidden="true"
-        className="absolute inset-0 origin-left bg-[var(--color-signal)]/20"
+        className="absolute inset-0 origin-left bg-[#FFE7DB]"
         style={{
           transform: `scaleX(${progress})`,
           transition: holding ? "none" : "transform 220ms var(--ease-out-soft)",

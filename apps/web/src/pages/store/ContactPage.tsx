@@ -12,133 +12,131 @@ export default function ContactPage() {
   );
 
   return (
-    <div className="relative mx-auto max-w-4xl py-12 pb-24 sm:py-16">
-      <div className="relative z-10">
-        <p className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--color-signal)]">
-          FSOCIETY / CUSTOMER CARE
-        </p>
-        <h1 className="mt-4 font-display text-4xl leading-tight text-[var(--color-paper)] sm:text-5xl">
-          Talk to a human
-        </h1>
-        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--color-steel)]">
-          Questions about sizing, dispatch from Chennai, exchanges, or an existing order? Reach us directly using any channel below.
-        </p>
+    <div className="relative mx-auto max-w-4xl py-12 pb-20 sm:py-16">
+      <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
+        FSOCIETY / CUSTOMER CARE
+      </p>
+      <h1 className="mt-3 font-display text-3xl font-bold leading-tight tracking-[-0.025em] text-[var(--fg)] sm:text-5xl">
+        Talk to a human
+      </h1>
+      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--fg-soft)]">
+        Questions about sizing, dispatch from Chennai, exchanges, or an existing order? Reach us directly using any channel below.
+      </p>
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-2">
-          <a
-            href={`mailto:${storeMeta.contactEmail}`}
-            data-cursor
-            className="group rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6 transition-colors hover:border-[var(--ink-soft)]"
-          >
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[var(--orange-tint)] text-[var(--orange-deep)]">
-              <Mail size={18} aria-hidden="true" />
-            </span>
-            <h2 className="mt-4 font-display text-lg text-[var(--color-paper)]">Email</h2>
-            <p className="mt-1 font-mono text-sm text-[var(--color-steel)] group-hover:text-[var(--color-paper)]">
-              {storeMeta.contactEmail}
-            </p>
-            <p className="mt-2 text-xs text-[var(--color-steel)]">
-              Order support, cancellations, returns &amp; privacy requests
-            </p>
-          </a>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2">
+        <a
+          href={`mailto:${storeMeta.contactEmail}`}
+          data-cursor
+          className="group rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-6 transition-colors hover:border-[var(--fg-line-strong)]"
+        >
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[#FFE7DB] text-[#B83107]">
+            <Mail size={18} aria-hidden="true" />
+          </span>
+          <h2 className="mt-4 font-display text-lg font-bold text-[var(--fg)]">Email</h2>
+          <p className="mt-1 font-mono text-sm text-[var(--fg-soft)] group-hover:text-[var(--fg)]">
+            {storeMeta.contactEmail}
+          </p>
+          <p className="mt-2 text-xs text-[var(--fg-muted)]">
+            Order support, cancellations, returns &amp; privacy requests
+          </p>
+        </a>
 
-          <a
-            href={storeMeta.whatsappUrl}
-            target="_blank"
-            rel="noreferrer"
-            data-cursor
-            className="group rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6 transition-colors hover:border-[var(--ink-soft)]"
-          >
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[var(--orange-tint)] text-[var(--orange-deep)]">
-              <MessageCircle size={18} aria-hidden="true" />
-            </span>
-            <h2 className="mt-4 font-display text-lg text-[var(--color-paper)]">WhatsApp</h2>
-            <p className="mt-1 font-mono text-sm text-[var(--color-steel)] group-hover:text-[var(--color-paper)]">
-              {storeMeta.phoneDisplay}
-            </p>
-            <p className="mt-2 text-xs text-[var(--color-steel)]">
-              Quick fit checks, order status &amp; exchange help
-            </p>
-          </a>
+        <a
+          href={storeMeta.whatsappUrl}
+          target="_blank"
+          rel="noreferrer"
+          data-cursor
+          className="group rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-6 transition-colors hover:border-[var(--fg-line-strong)]"
+        >
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[#FFE7DB] text-[#B83107]">
+            <MessageCircle size={18} aria-hidden="true" />
+          </span>
+          <h2 className="mt-4 font-display text-lg font-bold text-[var(--fg)]">WhatsApp</h2>
+          <p className="mt-1 font-mono text-sm text-[var(--fg-soft)] group-hover:text-[var(--fg)]">
+            {storeMeta.phoneDisplay}
+          </p>
+          <p className="mt-2 text-xs text-[var(--fg-muted)]">
+            Quick fit checks, order status &amp; exchange help
+          </p>
+        </a>
 
-          <a
-            href={storeMeta.phoneHref}
-            data-cursor
-            className="group rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6 transition-colors hover:border-[var(--ink-soft)]"
-          >
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[var(--orange-tint)] text-[var(--orange-deep)]">
-              <Phone size={18} aria-hidden="true" />
-            </span>
-            <h2 className="mt-4 font-display text-lg text-[var(--color-paper)]">Phone</h2>
-            <p className="mt-1 font-mono text-sm text-[var(--color-steel)] group-hover:text-[var(--color-paper)]">
-              {storeMeta.phoneDisplay}
-            </p>
-            <p className="mt-2 text-xs text-[var(--color-steel)]">
-              Direct call support for urgent delivery queries
-            </p>
-          </a>
+        <a
+          href={storeMeta.phoneHref}
+          data-cursor
+          className="group rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-6 transition-colors hover:border-[var(--fg-line-strong)]"
+        >
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[#FFE7DB] text-[#B83107]">
+            <Phone size={18} aria-hidden="true" />
+          </span>
+          <h2 className="mt-4 font-display text-lg font-bold text-[var(--fg)]">Phone</h2>
+          <p className="mt-1 font-mono text-sm text-[var(--fg-soft)] group-hover:text-[var(--fg)]">
+            {storeMeta.phoneDisplay}
+          </p>
+          <p className="mt-2 text-xs text-[var(--fg-muted)]">
+            Direct call support for urgent delivery queries
+          </p>
+        </a>
 
-          <a
-            href={storeMeta.instagramUrl}
-            target="_blank"
-            rel="noreferrer"
-            data-cursor
-            className="group rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6 transition-colors hover:border-[var(--ink-soft)]"
-          >
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[var(--orange-tint)] text-[var(--orange-deep)]">
-              <Instagram size={18} aria-hidden="true" />
-            </span>
-            <h2 className="mt-4 font-display text-lg text-[var(--color-paper)]">Instagram</h2>
-            <p className="mt-1 font-mono text-sm text-[var(--color-steel)] group-hover:text-[var(--color-paper)]">
-              {storeMeta.instagramHandle}
-            </p>
-            <p className="mt-2 text-xs text-[var(--color-steel)]">
-              New drops, styling &amp; direct messages
-            </p>
-          </a>
-        </div>
-
-        <section className="mt-8 grid gap-6 rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6 sm:grid-cols-2">
-          <div>
-            <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--color-signal)]">
-              <MapPin size={13} aria-hidden="true" />
-              Dispatch &amp; Location
-            </p>
-            <p className="mt-2 text-sm text-[var(--color-paper)]">
-              {storeMeta.legalEntityName || storeMeta.legalName}
-            </p>
-            <p className="mt-1 text-xs text-[var(--color-steel)]">
-              {storeMeta.businessStreetAddress || storeMeta.businessAddress}
-            </p>
-            <p className="mt-1 font-mono text-xs text-[var(--color-steel)]">
-              GSTIN: {storeMeta.gstin || "Provided on invoice / available on request"}
-            </p>
-            <p className="mt-1 font-mono text-xs text-[var(--color-steel)]">
-              13.08°N 80.27°E — Chennai, IN
-            </p>
-          </div>
-          <div>
-            <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--color-signal)]">
-              <ShieldCheck size={13} aria-hidden="true" />
-              Grievance Officer
-            </p>
-            <p className="mt-2 text-sm text-[var(--color-paper)]">{storeMeta.grievanceOfficer}</p>
-            <p className="mt-1 text-xs text-[var(--color-steel)]">
-              Email:{" "}
-              <a href={`mailto:${storeMeta.grievanceEmail}`} className="underline underline-offset-4 hover:text-[var(--color-paper)]">
-                {storeMeta.grievanceEmail}
-              </a>
-            </p>
-            <p className="mt-2 text-xs text-[var(--color-steel)]">
-              See{" "}
-              <Link to="/shipping" className="text-[var(--color-paper)] underline underline-offset-4">
-                Shipping &amp; Returns
-              </Link>{" "}
-              for dispatch timelines and consumer redressal details.
-            </p>
-          </div>
-        </section>
+        <a
+          href={storeMeta.instagramUrl}
+          target="_blank"
+          rel="noreferrer"
+          data-cursor
+          className="group rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-6 transition-colors hover:border-[var(--fg-line-strong)]"
+        >
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[#FFE7DB] text-[#B83107]">
+            <Instagram size={18} aria-hidden="true" />
+          </span>
+          <h2 className="mt-4 font-display text-lg font-bold text-[var(--fg)]">Instagram</h2>
+          <p className="mt-1 font-mono text-sm text-[var(--fg-soft)] group-hover:text-[var(--fg)]">
+            {storeMeta.instagramHandle}
+          </p>
+          <p className="mt-2 text-xs text-[var(--fg-muted)]">
+            New drops, styling &amp; direct messages
+          </p>
+        </a>
       </div>
+
+      <section className="mt-8 grid gap-6 rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-6 sm:grid-cols-2">
+        <div>
+          <p className="flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.14em] text-[var(--fg-accent)]">
+            <MapPin size={13} aria-hidden="true" />
+            Dispatch &amp; Location
+          </p>
+          <p className="mt-2 text-sm font-semibold text-[var(--fg)]">
+            {storeMeta.legalEntityName || storeMeta.legalName}
+          </p>
+          <p className="mt-1 text-xs text-[var(--fg-muted)]">
+            {storeMeta.businessStreetAddress || storeMeta.businessAddress}
+          </p>
+          <p className="mt-1 font-mono text-xs text-[var(--fg-muted)]">
+            GSTIN: {storeMeta.gstin || "Provided on invoice / available on request"}
+          </p>
+          <p className="mt-1 font-mono text-xs text-[var(--fg-muted)]">
+            13.08°N 80.27°E — Chennai, IN
+          </p>
+        </div>
+        <div>
+          <p className="flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.14em] text-[var(--fg-accent)]">
+            <ShieldCheck size={13} aria-hidden="true" />
+            Grievance Officer
+          </p>
+          <p className="mt-2 text-sm font-semibold text-[var(--fg)]">{storeMeta.grievanceOfficer}</p>
+          <p className="mt-1 text-xs text-[var(--fg-muted)]">
+            Email:{" "}
+            <a href={`mailto:${storeMeta.grievanceEmail}`} className="text-[var(--fg)] underline underline-offset-4">
+              {storeMeta.grievanceEmail}
+            </a>
+          </p>
+          <p className="mt-2 text-xs text-[var(--fg-muted)]">
+            See{" "}
+            <Link to="/shipping" className="text-[var(--fg)] underline underline-offset-4">
+              Shipping &amp; Returns
+            </Link>{" "}
+            for dispatch timelines and consumer redressal details.
+          </p>
+        </div>
+      </section>
     </div>
   );
 }

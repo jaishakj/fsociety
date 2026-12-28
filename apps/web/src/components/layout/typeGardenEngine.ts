@@ -113,13 +113,13 @@ interface DrawBackend {
 
 const FONT_STACK = '"Playfair Display", Georgia, serif';
 
-export const ROSE_NOIR_BG = "#000000";
+export const ROSE_NOIR_BG = "#171512";
 export const ROSE_NOIR_COLORS: TypeGardenColors = {
-  red: "#FF1400",
+  red: "#FF4D14",
   blue: "#3257FF",
-  line: "#FFB4A8",
-  text: "#FFFFFF",
-  vein: "#000000",
+  line: "#FFE7DB",
+  text: "#F0EDE1",
+  vein: "#171512",
 };
 
 export class TypeGardenEngine {

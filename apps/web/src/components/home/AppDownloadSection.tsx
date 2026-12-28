@@ -172,7 +172,7 @@ export function AppDownloadSection() {
 
       <div className="relative grid gap-7 md:grid-cols-[1fr_auto] md:items-center">
         <div className="flex items-start gap-4 sm:gap-5">
-          <span className="mt-1 grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-[var(--color-signal)]/25 bg-[var(--color-signal)]/10 text-[var(--color-signal)] sm:h-14 sm:w-14">
+          <span className="mt-1 grid h-12 w-12 shrink-0 place-items-center rounded-[6px] border border-[#FF4D14]/35 bg-[#FFE7DB] text-[#B83107] sm:h-14 sm:w-14">
             <Smartphone size={24} strokeWidth={1.8} aria-hidden="true" />
           </span>
           <div>

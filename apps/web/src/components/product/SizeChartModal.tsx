@@ -218,7 +218,7 @@ export function SizeChartModal({
                             onClick={() => setInspectIndex(idx)}
                             className={`cursor-pointer transition-colors ${
                               isInspected
-                                ? "bg-[var(--color-signal)]/10 text-[var(--color-paper)]"
+                                ? "bg-[#FFE7DB] text-[#171512]"
                                 : "text-[var(--color-steel)] hover:bg-white/[0.03]"
                             }`}
                           >
@@ -334,7 +334,7 @@ export function SizeChartModal({
                     </div>
 
                     {recommendation ? (
-                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--color-signal)]/30 bg-[var(--color-signal)]/10 px-3 py-2.5">
+                      <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-[#FF4D14]/35 bg-[#FFE7DB] px-3 py-2.5 text-[#171512]">
                         <div className="flex items-center gap-2 text-xs text-[var(--color-paper)]">
                           <Sparkles size={14} className="shrink-0 text-[var(--color-signal)]" aria-hidden="true" />
                           <span>

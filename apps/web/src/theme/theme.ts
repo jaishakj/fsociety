@@ -3,8 +3,8 @@ export type Theme = "dark" | "light";
 export const THEME_STORAGE_KEY = "fsociety.theme";
 
 export const THEME_COLORS: Record<Theme, string> = {
-  dark: "#0B0B0E",
-  light: "#F2EFE8",
+  light: "#F0EDE1",
+  dark: "#171512",
 };
 
 export function isTheme(value: unknown): value is Theme {
@@ -12,15 +12,14 @@ export function isTheme(value: unknown): value is Theme {
 }
 
 export function readStoredTheme(): Theme {
-  if (typeof window === "undefined") return "dark";
+  if (typeof window === "undefined") return "light";
   try {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
     if (isTheme(stored)) return stored;
   } catch {
-    // Storage can be unavailable in private browsing. Keep the product's
-    // original dark identity as the safe default.
+    // Storage unavailable — default to Paper Cream.
   }
-  return "dark";
+  return "light";
 }
 
 /**
@@ -42,6 +41,6 @@ export function persistTheme(theme: Theme) {
   try {
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
   } catch {
-    // Persisting is best-effort; the active theme still applies for this page.
+    // Best-effort persistence.
   }
 }

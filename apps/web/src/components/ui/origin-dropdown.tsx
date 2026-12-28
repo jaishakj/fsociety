@@ -196,13 +196,13 @@ export const OriginDropdown: React.FC<OriginDropdownProps> = ({
           }
         }}
         data-cursor
-        className="inline-flex min-h-12 w-full items-center justify-between gap-3 rounded-full border border-[var(--color-signal)] bg-[var(--color-panel)] px-5 text-sm font-medium text-[var(--color-paper)] transition-colors hover:bg-white/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-signal)] sm:w-auto sm:min-w-40"
+        className="inline-flex h-9 w-full items-center justify-between gap-2.5 rounded-[6px] border border-[var(--fg-line-strong)] bg-[var(--surface-card)] px-3.5 text-xs font-medium text-[var(--fg)] transition-colors hover:border-[var(--fg)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4D14] sm:w-auto sm:min-w-36"
       >
         {trigger ?? <span>{placeholder}</span>}
         <motion.span
           animate={{ rotate: open ? 180 : 0 }}
           transition={shouldReduceMotion ? { duration: 0 } : dropdownTransition}
-          className="text-[var(--color-steel)]"
+          className="text-[var(--fg-muted)]"
         >
           <ChevronDown className="w-3.5 h-3.5" />
         </motion.span>
@@ -231,7 +231,7 @@ export const OriginDropdown: React.FC<OriginDropdownProps> = ({
             transition={shouldReduceMotion ? { duration: 0 } : dropdownTransition}
             onKeyDown={handleMenuKeyDown}
             className={cn(
-              'absolute z-50 w-[min(16rem,calc(100vw-2rem))] min-w-[11rem] overflow-hidden rounded-xl border border-white/10 bg-[var(--color-panel)] py-1.5 text-[var(--color-paper)] shadow-[0_18px_45px_rgba(0,0,0,0.42)]',
+              'absolute z-50 w-[min(16rem,calc(100vw-2rem))] min-w-[11rem] overflow-hidden rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] py-1.5 text-[var(--fg)] shadow-[var(--shadow-elevated)]',
               sideStyles[side],
               alignStyles[side][align],
               sideOrigin[side][align]
@@ -255,14 +255,14 @@ export const OriginDropdown: React.FC<OriginDropdownProps> = ({
                         item.onSelect?.();
                       }}
                       className={cn(
-                        'flex min-h-11 w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm transition-colors focus-visible:bg-white/5 focus-visible:outline-none',
+                        'flex min-h-10 w-full items-center justify-between gap-3 px-3.5 py-2 text-left text-xs transition-colors focus-visible:bg-[var(--surface-well)] focus-visible:outline-none',
                         item.disabled
                           ? 'cursor-not-allowed opacity-40'
                           : item.destructive
-                            ? 'text-[var(--color-signal)] hover:bg-white/5'
+                            ? 'text-[var(--fg-accent)] hover:bg-[var(--surface-well)]'
                             : item.selected
-                              ? 'text-[var(--color-signal)] hover:bg-white/5'
-                              : 'text-[var(--color-paper)] hover:bg-white/5'
+                              ? 'font-semibold text-[var(--fg-accent)] hover:bg-[var(--surface-well)]'
+                              : 'text-[var(--fg)] hover:bg-[var(--surface-well)]'
                       )}
                     >
                       <span className="flex min-w-0 items-center gap-2.5">

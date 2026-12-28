@@ -56,10 +56,10 @@ export function SizeChoiceDialog() {
             >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 id="size-dialog-title" className="font-display text-2xl text-[var(--color-paper)]">
+                <h2 id="size-dialog-title" className="font-display text-2xl font-bold text-[var(--fg)]">
                   Choose your size
                 </h2>
-                <p className="mt-2 text-sm leading-6 text-[var(--color-steel)]">
+                <p className="mt-2 text-sm leading-6 text-[var(--fg-muted)]">
                   Select a size for {pending.kind === "add" ? pending.product.name : pending.productName} to add it to your bag.
                 </p>
               </div>
@@ -68,16 +68,16 @@ export function SizeChoiceDialog() {
                 data-cursor
                 onClick={close}
                 aria-label="Close size selection"
-                className="flex min-h-12 min-w-12 shrink-0 items-center justify-center rounded-full text-[var(--color-steel)] transition-colors hover:bg-white/5 hover:text-[var(--color-paper)]"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-[var(--fg-line)] text-[var(--fg-icon)] transition-colors hover:border-[var(--fg-line-strong)]"
               >
-                <X size={18} />
+                <X size={16} />
               </button>
             </div>
 
             <div
               role="group"
               aria-label="Choose a clothing size"
-              className={`mt-7 grid gap-2 ${sizes.length > 5 ? "grid-cols-6" : "grid-cols-5"}`}
+              className={`mt-6 grid gap-2 ${sizes.length > 5 ? "grid-cols-6" : "grid-cols-5"}`}
             >
               {sizes.map((size) => (
                 <button
@@ -85,14 +85,14 @@ export function SizeChoiceDialog() {
                   type="button"
                   data-cursor
                   onClick={() => chooseSize(size)}
-                  className="flex min-h-12 items-center justify-center rounded-full border border-white/10 text-sm text-[var(--color-paper)] transition-colors hover:border-[var(--color-signal)] hover:bg-[var(--color-signal)]/10 hover:text-[var(--color-signal)]"
+                  className="flex min-h-11 items-center justify-center rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-bg)] font-mono text-sm font-medium text-[var(--fg)] transition-colors hover:border-[var(--inverse-bg)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-text)]"
                 >
                   {size}
                 </button>
               ))}
             </div>
 
-            <p className="mt-4 text-xs text-[var(--color-steel)]">Your selection is saved with this bag item.</p>
+            <p className="mt-4 text-xs text-[var(--fg-muted)]">Your selection is saved with this bag item.</p>
             </motion.section>
           </motion.div>
       ) : null}

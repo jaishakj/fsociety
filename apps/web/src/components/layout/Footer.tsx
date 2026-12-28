@@ -1,4 +1,5 @@
-import { Instagram, Mail, Phone } from "lucide-react";
+import { ArrowUp, Instagram, Mail, Phone } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { Mascot } from "@/components/mascot/Mascot";
@@ -6,152 +7,206 @@ import { PaymentBadges } from "@/components/shared/PaymentBadges";
 import { storeMeta } from "@/config/storeMeta";
 
 export function Footer() {
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      setScrollProgress(Math.max(0, Math.min(1, window.scrollY / max)));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  const ringSize = 40;
+  const stroke = 2.5;
+  const r = (ringSize - stroke) / 2;
+  const circ = 2 * Math.PI * r;
+
   return (
-    <footer className="section-ink mt-24 border-t border-[var(--ink-line)] text-sm text-[var(--ink-muted)]">
+    <footer className="surface-ink mt-16 border-t border-[var(--ink-line)] text-sm text-[var(--ink-muted)]">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-      <div className="grid grid-cols-2 gap-8 md:grid-cols-5">
-        <div className="col-span-2 md:col-span-1">
-          <div className="flex items-center gap-3">
-            <Mascot
-              directions="/mascot-directions.webp"
-              reactions="/mascot-reactions.webp"
-              size={52}
-              label="FSOCIETY footer mascot"
-            />
-            <div>
-              <span className="inline-flex items-center gap-1 font-display text-lg text-[#F0EDE1]">
-                <span>FSOCIETY</span>
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[var(--orange)]" />
-              </span>
-              <p className="mt-1 text-xs">Dresses built for the person who refuses to blend in.</p>
+        <div className="grid grid-cols-2 gap-8 md:grid-cols-[1.5fr_0.8fr_0.9fr_1.4fr_0.9fr]">
+          <div className="col-span-2 md:col-span-1">
+            <div className="flex items-center gap-3">
+              <Mascot
+                directions="/mascot-directions.webp"
+                reactions="/mascot-reactions.webp"
+                size={56}
+                label="FSOCIETY footer mascot"
+              />
+              <div>
+                <span className="inline-flex items-center gap-1 font-display text-lg font-bold text-[#F0EDE1]">
+                  <span>FSOCIETY</span>
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#FF4D14]" />
+                </span>
+                <p className="mt-1 max-w-[22ch] text-xs text-[#A79F8F]">
+                  Dresses built for the person who refuses to blend in.
+                </p>
+              </div>
             </div>
+            <a
+              href={storeMeta.instagramUrl}
+              target="_blank"
+              rel="noreferrer"
+              data-cursor
+              aria-label={`Instagram ${storeMeta.instagramHandle}`}
+              className="mt-4 inline-flex items-center gap-2 rounded-[6px] border border-[rgba(240,237,225,0.2)] px-3 py-1.5 text-xs text-[#F0EDE1] transition-colors hover:border-[#FF4D14]"
+            >
+              <Instagram size={14} aria-hidden="true" />
+              <span>{storeMeta.instagramHandle}</span>
+            </a>
           </div>
-          <a
-            href={storeMeta.instagramUrl}
-            target="_blank"
-            rel="noreferrer"
-            data-cursor
-            aria-label={`Instagram ${storeMeta.instagramHandle}`}
-            className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1.5 text-xs hover:border-white/25 hover:text-[var(--color-paper)]"
-          >
-            <Instagram size={14} aria-hidden="true" />
-            <span>{storeMeta.instagramHandle}</span>
-          </a>
+
+          <div>
+            <span className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-[#F0EDE1]">Shop</span>
+            <ul className="mt-4 space-y-2.5 text-xs sm:text-sm">
+              <li>
+                <Link to="/shop" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                  All products
+                </Link>
+              </li>
+              <li>
+                <Link to="/wishlist" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                  Wishlist
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <span className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-[#F0EDE1]">Explore</span>
+            <ul className="mt-4 space-y-2.5 text-xs sm:text-sm">
+              <li>
+                <Link to="/" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                  Home
+                </Link>
+              </li>
+              <li>
+                <Link to="/about" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                  About us
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                  Contact us
+                </Link>
+              </li>
+              <li>
+                <Link to="/reality" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                  Reality
+                </Link>
+              </li>
+              <li>
+                <Link to="/about#android-app" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                  Android App
+                </Link>
+              </li>
+              <li>
+                <Link to="/settings" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                  Preferences
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div className="min-w-0">
+            <span className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-[#F0EDE1]">Contact</span>
+            <ul className="mt-4 space-y-2.5 text-xs sm:text-sm">
+              <li>
+                <a
+                  href={`mailto:${storeMeta.contactEmail}`}
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#A79F8F] transition-colors hover:text-[#F0EDE1]"
+                >
+                  <Mail size={13} className="shrink-0" aria-hidden="true" />
+                  <span>{storeMeta.contactEmail}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={storeMeta.phoneHref}
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap text-[#A79F8F] transition-colors hover:text-[#F0EDE1]"
+                >
+                  <Phone size={13} className="shrink-0" aria-hidden="true" />
+                  <span>{storeMeta.phoneDisplay}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={storeMeta.whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="whitespace-nowrap text-[#A79F8F] transition-colors hover:text-[#F0EDE1]"
+                >
+                  WhatsApp support ↗
+                </a>
+              </li>
+              <li className="pt-1 font-mono text-xs text-[#A79F8F]">13.08°N 80.27°E — Chennai, IN</li>
+            </ul>
+          </div>
+
+          <div>
+            <span className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-[#F0EDE1]">Legal</span>
+            <ul className="mt-4 space-y-2.5 text-xs sm:text-sm">
+              <li>
+                <Link to="/shipping" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                  Shipping &amp; Returns
+                </Link>
+              </li>
+              <li>
+                <Link to="/privacy-policy" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link to="/terms-of-service" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                  Terms of Service
+                </Link>
+              </li>
+            </ul>
+          </div>
         </div>
 
-        <div>
-          <span className="text-xs font-medium text-[var(--color-paper)] sm:text-sm">Shop</span>
-          <ul className="mt-4 space-y-2.5 text-xs sm:text-sm">
-            <li>
-              <Link to="/shop" data-cursor className="hover:text-[var(--color-paper)]">
-                All products
-              </Link>
-            </li>
-            <li>
-              <Link to="/wishlist" data-cursor className="hover:text-[var(--color-paper)]">
-                Wishlist
-              </Link>
-            </li>
-          </ul>
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--ink-line)] pt-6 text-xs text-[#A79F8F]">
+          <span>&copy; {new Date().getFullYear()} FSOCIETY. All rights reserved.</span>
+          <div className="flex items-center gap-4">
+            <PaymentBadges compact />
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              aria-label="Back to top"
+              className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#F0EDE1] transition-transform hover:scale-105"
+            >
+              <svg width={ringSize} height={ringSize} className="-rotate-90" aria-hidden="true">
+                <circle
+                  cx={ringSize / 2}
+                  cy={ringSize / 2}
+                  r={r}
+                  fill="none"
+                  stroke="rgba(240,237,225,0.2)"
+                  strokeWidth={stroke}
+                />
+                <circle
+                  cx={ringSize / 2}
+                  cy={ringSize / 2}
+                  r={r}
+                  fill="none"
+                  stroke="#FF4D14"
+                  strokeWidth={stroke}
+                  strokeLinecap="round"
+                  strokeDasharray={circ}
+                  strokeDashoffset={circ * (1 - scrollProgress)}
+                />
+              </svg>
+              <ArrowUp size={14} className="absolute" aria-hidden="true" />
+            </button>
+          </div>
         </div>
-
-        <div>
-          <span className="text-xs font-medium text-[var(--color-paper)] sm:text-sm">Explore</span>
-          <ul className="mt-4 space-y-2.5 text-xs sm:text-sm">
-            <li>
-              <Link to="/" data-cursor className="hover:text-[var(--color-paper)]">
-                Home
-              </Link>
-            </li>
-            <li>
-              <Link to="/about" data-cursor className="hover:text-[var(--color-paper)]">
-                About us
-              </Link>
-            </li>
-            <li>
-              <Link to="/contact" data-cursor className="hover:text-[var(--color-paper)]">
-                Contact us
-              </Link>
-            </li>
-            <li>
-              <Link to="/reality" data-cursor className="hover:text-[var(--color-paper)]">
-                Reality
-              </Link>
-            </li>
-            <li>
-              <Link to="/about#android-app" data-cursor className="hover:text-[var(--color-paper)]">
-                Android App (Direct APK)
-              </Link>
-            </li>
-            <li>
-              <Link to="/settings" data-cursor className="hover:text-[var(--color-paper)]">
-                Preferences &amp; style
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        <div>
-          <span className="text-xs font-medium text-[var(--color-paper)] sm:text-sm">Contact</span>
-          <ul className="mt-4 space-y-2.5 text-xs sm:text-sm">
-            <li>
-              <a
-                href={`mailto:${storeMeta.contactEmail}`}
-                className="inline-flex items-center gap-1.5 break-all hover:text-[var(--color-paper)]"
-              >
-                <Mail size={12} className="shrink-0" aria-hidden="true" />
-                <span>{storeMeta.contactEmail}</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href={storeMeta.phoneHref}
-                className="inline-flex items-center gap-1.5 hover:text-[var(--color-paper)]"
-              >
-                <Phone size={12} className="shrink-0" aria-hidden="true" />
-                <span>{storeMeta.phoneDisplay}</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href={storeMeta.whatsappUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-[var(--color-paper)]"
-              >
-                WhatsApp support ↗
-              </a>
-            </li>
-            <li className="pt-1 text-xs">13.08&deg;N 80.27&deg;E &mdash; Chennai, IN</li>
-          </ul>
-        </div>
-
-        <div>
-          <span className="text-xs font-medium text-[var(--color-paper)] sm:text-sm">Legal &amp; Care</span>
-          <ul className="mt-4 space-y-2.5 text-xs sm:text-sm">
-            <li>
-              <Link to="/shipping" data-cursor className="hover:text-[var(--color-paper)]">
-                Shipping &amp; Returns
-              </Link>
-            </li>
-            <li>
-              <Link to="/privacy-policy" data-cursor className="hover:text-[var(--color-paper)]">
-                Privacy Policy
-              </Link>
-            </li>
-            <li>
-              <Link to="/terms-of-service" data-cursor className="hover:text-[var(--color-paper)]">
-                Terms of Service
-              </Link>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      <div className="mt-10 flex flex-col gap-4 border-t border-[var(--border)] pt-6 text-xs sm:flex-row sm:items-center sm:justify-between">
-        <span>&copy; {new Date().getFullYear()} FSOCIETY. All rights reserved.</span>
-        <PaymentBadges compact />
-      </div>
       </div>
     </footer>
   );

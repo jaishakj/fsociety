@@ -12,7 +12,56 @@ export function useProducts(filters: ProductFilters = {}, enabled = true) {
       const { data } = await api.get<ProductListResponse>("/products", { params: filters });
       return filterStorefrontProductList(data);
     },
-    placeholderData: (previous) => previous,
+    staleTime: 60_000,
+    enabled,
+  });
+}
+
+/**
+ * Fetches every published storefront product across all API pages so
+ * hero piece counts, category tile counts, and homepage rails stay
+ * 100% reconciled with shop filters and pagination totals.
+ */
+export function useAllProducts(sort: ProductFilters["sort"] = "newest", enabled = true) {
+  return useQuery({
+    queryKey: ["products", "all", sort],
+    queryFn: async (): Promise<ProductListResponse> => {
+      const pageSize = 100;
+      const firstRaw = await api.get<ProductListResponse>("/products", {
+        params: { page: 1, page_size: pageSize, sort },
+      });
+      const first = filterStorefrontProductList(firstRaw.data);
+      const total = firstRaw.data.total ?? first.items.length;
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      const allItems: Product[] = [...first.items];
+
+      if (totalPages > 1) {
+        const rest = await Promise.all(
+          Array.from({ length: totalPages - 1 }, (_, i) =>
+            api
+              .get<ProductListResponse>("/products", {
+                params: { page: i + 2, page_size: pageSize, sort },
+              })
+              .then((res) => filterStorefrontProductList(res.data).items),
+          ),
+        );
+        for (const chunk of rest) allItems.push(...chunk);
+      }
+
+      const seen = new Set<string>();
+      const deduped = allItems.filter((item) => {
+        if (seen.has(item.id)) return false;
+        seen.add(item.id);
+        return true;
+      });
+
+      return {
+        items: deduped,
+        total: deduped.length,
+        page: 1,
+        page_size: deduped.length,
+      };
+    },
     staleTime: 60_000,
     enabled,
   });
@@ -33,7 +82,6 @@ export function useProduct(slug: string | undefined, initialPreview?: Product) {
         const status = (err as { response?: { status?: number } })?.response?.status;
         if (status !== 404) throw err;
 
-        // Fallback when navigating with a clean hyphenated slug against an un-migrated API
         const normalizedTarget = toCleanSlug(slug);
         const { data: catalog } = await api.get<ProductListResponse>("/products", {
           params: { page: 1, page_size: 100 },

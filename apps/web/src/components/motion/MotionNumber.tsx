@@ -332,7 +332,7 @@ export function MotionRing({
           transition={reduceMotion ? { duration: 0.01 } : { duration: MOTION_DURATION.expressive, ease: MOTION_EASE.outCubic }}
         />
       </svg>
-      <span className="absolute font-mono text-[11px] font-medium tabular-nums text-[var(--color-paper)]">
+      <span className="absolute font-mono text-[11px] font-semibold tabular-nums text-[var(--fg)]">
         {label ?? `${Math.round(clamped * 100)}%`}
       </span>
     </div>
