@@ -17,10 +17,12 @@ export function ProductCard({
   product,
   priority = false,
   badge,
+  specimenIndex,
 }: {
   product: Product;
   priority?: boolean;
   badge?: string;
+  specimenIndex?: number;
 }) {
   const isWishlisted = useWishlistStore((state) => state.has(product.id));
   const toggleWishlist = useWishlistStore((state) => state.toggle);
@@ -215,8 +217,12 @@ export function ProductCard({
         onClick={() => setIsTransitionTarget(true)}
         className="mt-2.5 flex min-w-0 flex-1 flex-col justify-between gap-1"
       >
-        <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--fg-muted)]">
-          {formatCategoryLabel(product.category.name)}
+        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--fg-muted)]">
+          <span aria-hidden="true" className="h-1.5 w-[2px] bg-[#FF4D14]" />
+          {specimenIndex != null ? (
+            <span>No. {String(specimenIndex).padStart(3, "0")} / </span>
+          ) : null}
+          <span>{formatCategoryLabel(product.category.name)}</span>
         </span>
         <h3 className="line-clamp-2 min-w-0 text-sm font-medium leading-snug text-[var(--fg)]">
           {product.name}

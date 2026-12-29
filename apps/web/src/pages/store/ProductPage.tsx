@@ -553,47 +553,12 @@ export default function ProductPage() {
             </button>
           </div>
 
-          <p className="mt-4 text-xs leading-relaxed text-[var(--color-steel)]">
-            Free shipping over ₹1,999 · COD (+₹49) available ·{" "}
-            <Link to="/shipping" className="text-[var(--color-paper)] underline underline-offset-4 hover:text-[var(--color-signal)]">
+          <p className="mt-4 text-xs leading-relaxed text-[var(--fg-muted)]">
+            Free shipping over ₹1,999 (after discounts) · COD (+₹49) available ·{" "}
+            <Link to="/shipping" className="text-[var(--fg)] underline underline-offset-4 hover:text-[var(--fg-accent)]">
               Returns &amp; exchanges
             </Link>
           </p>
-
-          <div className="mt-3 flex items-center gap-2 rounded-xl border border-white/12 bg-[var(--color-panel)] px-3 focus-within:border-[var(--color-signal)]">
-            <MapPin size={14} className="shrink-0 text-[var(--color-steel)]" aria-hidden="true" />
-            <input
-              type="text"
-              inputMode="numeric"
-              maxLength={6}
-              aria-label="Check delivery pincode inline"
-              placeholder="PIN code for delivery date (e.g. 600001)"
-              value={pincode}
-              onChange={(e) => {
-                const normalized = normalizePincode(e.target.value);
-                setPincode(normalized);
-                try {
-                  if (normalized) {
-                    window.sessionStorage.setItem("fsociety.checked-pincode", normalized);
-                  } else {
-                    window.sessionStorage.removeItem("fsociety.checked-pincode");
-                  }
-                } catch {
-                  // Storage unavailable.
-                }
-              }}
-              className="h-10 w-full bg-transparent text-xs text-[var(--color-paper)] outline-none placeholder:text-[var(--color-steel)]"
-            />
-          </div>
-          {pincode.length > 0 && !pincodeEstimate ? (
-            <p role="alert" className="mt-1.5 text-xs text-[var(--color-signal)]">
-              Enter a valid 6-digit PIN.
-            </p>
-          ) : pincodeEstimate ? (
-            <p className="mt-1.5 text-xs text-[var(--color-paper)]">
-              {pincodeEstimate.windowLabel} · {pincodeEstimate.cityHint}
-            </p>
-          ) : null}
 
           {product.description ? (
             <p className="mt-5 border-t border-white/10 pt-4 text-sm leading-relaxed text-[var(--color-steel)]">

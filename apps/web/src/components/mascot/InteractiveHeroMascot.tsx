@@ -108,7 +108,14 @@ export function InteractiveHeroMascot({
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const [reaction, setReaction] = useState<MascotReactionMode>("normal");
-  const [boopCount, setBoopCount] = useState(0);
+  const [boopCount, setBoopCount] = useState<number>(() => {
+    try {
+      const saved = Number(window.localStorage.getItem("fsociety.boop-count") ?? "0");
+      return Number.isFinite(saved) && saved >= 0 ? Math.floor(saved) : 0;
+    } catch {
+      return 0;
+    }
+  });
   const [speechBubble, setSpeechBubble] = useState<string | null>(null);
   const [particles, setParticles] = useState<Particle[]>([]);
   const [isAssetReady, setIsAssetReady] = useState(false);
@@ -178,7 +185,7 @@ export function InteractiveHeroMascot({
         ctx.arc(0, 10, 22, Math.PI * 1.15, Math.PI * 1.85);
         ctx.stroke();
 
-        ctx.fillStyle = "rgba(255, 60, 90, 0.30)";
+        ctx.fillStyle = "rgba(255, 77, 20, 0.22)";
         ctx.beginPath();
         ctx.ellipse(cx < NATIVE_W * 0.5 ? -18 : 18, 48, 22, 10, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -363,7 +370,29 @@ export function InteractiveHeroMascot({
       window.clearTimeout(reactionTimeoutRef.current);
     }
 
-    setBoopCount((prev) => prev + 1);
+    const nextCount = boopCount + 1;
+    setBoopCount(nextCount);
+    try {
+      window.localStorage.setItem("fsociety.boop-count", String(nextCount));
+    } catch {
+      // Ignore storage errors.
+    }
+
+    const isMilestone = nextCount === 10 || nextCount === 50 || nextCount === 100;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (isMilestone) {
+      setReaction("starstruck");
+      setSpeechBubble(`${nextCount}× MILESTONE`);
+      playMascotSound("chime");
+      if (!reduceMotion) spawnParticles("star", 12);
+      triggerBoopImpulse(false);
+      reactionTimeoutRef.current = window.setTimeout(() => {
+        setReaction("normal");
+        setSpeechBubble(null);
+      }, 1700);
+      return;
+    }
 
     if (rapidClickCountRef.current >= 4) {
       setReaction("dizzy");

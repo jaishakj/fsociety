@@ -102,10 +102,15 @@ export default function HomePage() {
     return picked;
   }, [inStockProducts]);
 
-  // "New Arrivals" — strictly in-stock AND disjoint from "The Edit" (no duplicates)
+  // "New Arrivals" — strictly in-stock, disjoint from "The Edit", led by Dresses (no innerwear lead)
   const newArrivals = useMemo(() => {
     const editIds = new Set(theEdit.map((p) => p.id));
-    return inStockProducts.filter((p) => !editIds.has(p.id)).slice(0, RAIL_SIZE);
+    const eligible = inStockProducts.filter(
+      (p) => !editIds.has(p.id) && !isExcludedClothingCategory(p.category.name, p.category.slug),
+    );
+    const dressesFirst = eligible.filter((p) => /dress/i.test(`${p.category.name} ${p.category.slug}`));
+    const others = eligible.filter((p) => !/dress/i.test(`${p.category.name} ${p.category.slug}`));
+    return [...dressesFirst, ...others].slice(0, RAIL_SIZE);
   }, [inStockProducts, theEdit]);
 
   // "Saree Edit" — strictly in-stock sarees
@@ -148,14 +153,33 @@ export default function HomePage() {
     setDressesForVisit(chooseVisitRecommendations(dressProducts, "fsociety.home.dresses", dressProducts.length));
   }, [dressProducts]);
 
+  // Editorial feature — pick a saree or dress NOT shown in any other homepage rail (zero duplicates!)
+  const editorialProduct = useMemo(() => {
+    const shownIds = new Set([
+      ...theEdit.map((p) => p.id),
+      ...newArrivals.map((p) => p.id),
+      ...sareesForVisit.map((p) => p.id),
+    ]);
+    return (
+      sareeProducts.find((p) => !shownIds.has(p.id) && Boolean(p.images[0]?.url)) ??
+      inStockProducts.find(
+        (p) =>
+          !shownIds.has(p.id) &&
+          !isExcludedClothingCategory(p.category.name, p.category.slug) &&
+          Boolean(p.images[0]?.url),
+      ) ??
+      null
+    );
+  }, [inStockProducts, newArrivals, sareeProducts, sareesForVisit, theEdit]);
+
   const pieceCount = products.length;
 
   return (
     <div className="relative pb-16">
       <DepthStackHero
-        eyebrow="New Collection"
+        eyebrow="New Collection · Chennai"
         title="HIT HARD"
-        subtitle="Dresses built for the person who refuses to blend in."
+        subtitle="48-hour dispatch · 7-day returns · COD available · Free shipping over ₹1,999."
         imageUrl="/hero-model.png"
         imageAlt="FSOCIETY interactive mascot"
         cta={{ label: "Shop dresses", to: "/shop?category=dress" }}
@@ -163,8 +187,8 @@ export default function HomePage() {
         offerCode="SEIICHI69"
         offerSummary="₹69 off ₹699+ · Tap to copy"
         specs={[
-          { label: "Drop", value: "SS26" },
-          ...(pieceCount > 0 ? [{ label: "Pieces", value: String(pieceCount) }] : []),
+          { label: "In stock", value: String(inStockProducts.length) },
+          { label: "Total", value: String(pieceCount) },
         ]}
       />
 
@@ -190,35 +214,33 @@ export default function HomePage() {
         {categoryTiles.length ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {categoryTiles.map((tile, idx) => (
-              <RevealMedia key={tile.id} delay={idx * 0.045} className="rounded-[6px]">
+              <RevealMedia key={tile.id} delay={idx * 0.045} className="rounded-[4px]">
               <Link
                 to={`/shop?category=${encodeURIComponent(tile.slug)}`}
-                className="group relative flex aspect-[4/5] items-end overflow-hidden rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-4 transition-colors hover:border-[var(--fg-line-strong)]"
+                className="group flex flex-col overflow-hidden rounded-[4px] border border-[var(--fg-line)] bg-[var(--surface-card)] transition-colors hover:border-[var(--fg-line-strong)]"
               >
-                {tile.image ? (
-                  <img
-                    src={tile.image}
-                    alt={tile.name}
-                    loading="lazy"
-                    decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                  />
-                ) : null}
-                <div
-                  aria-hidden="true"
-                  className="scrim-eased-bottom pointer-events-none absolute inset-x-0 bottom-0 h-[55%]"
-                />
-                <div className="relative z-10 flex w-full items-end justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-semibold leading-tight text-[#F0EDE1] sm:text-base">
+                <div className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--surface-well)]">
+                  {tile.image ? (
+                    <img
+                      src={tile.image}
+                      alt={tile.name}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    />
+                  ) : null}
+                </div>
+                <div className="flex w-full items-center justify-between gap-2 bg-[#171512] px-3.5 py-2.5 text-[#F0EDE1]">
+                  <div className="min-w-0">
+                    <h3 className="truncate text-sm font-semibold leading-tight">
                       {tile.name}
                     </h3>
-                    <p className="mt-0.5 font-mono text-xs text-[#D9D2C2]">
+                    <p className="mt-0.5 font-mono text-[11px] text-[#D9D2C2]">
                       <MotionNumber value={tile.count} variant="count-up" grouping={false} />{" "}
                       {tile.count === 1 ? "piece" : "pieces"}
                     </p>
                   </div>
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border border-white/30 bg-[#171512]/70 text-[#F0EDE1] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-white/25 text-[#F0EDE1] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
                     <ArrowUpRight size={13} aria-hidden="true" />
                   </span>
                 </div>
@@ -258,8 +280,8 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-            {theEdit.map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {theEdit.map((product, idx) => (
+              <ProductCard key={product.id} product={product} specimenIndex={idx + 1} />
             ))}
           </div>
         </section>
@@ -323,8 +345,8 @@ export default function HomePage() {
               transition={{ duration: reduceMotion ? 0 : 0.24 }}
               className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4"
             >
-              {newArrivals.map((product) => (
-                <ProductCard key={product.id} product={product} />
+              {newArrivals.map((product, idx) => (
+                <ProductCard key={product.id} product={product} specimenIndex={idx + 1} />
               ))}
             </motion.div>
           )}
@@ -364,47 +386,16 @@ export default function HomePage() {
         />
       ) : null}
 
-      {/* Editorial split — compact, crisp contrast on paper ground */}
-      <section className="relative z-10 mt-16 grid gap-6 rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-6 sm:p-8 md:grid-cols-[1.3fr_auto] md:items-center">
-        <div>
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
-            06 / Built in Chennai
-          </p>
-          <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.025em] text-[var(--fg)] sm:text-3xl">
-            Statement silhouettes, transparent from cart to doorstep.
-          </h2>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--fg-soft)]">
-            Every order dispatches from Chennai with pincode-level delivery estimates, interactive body-anatomy sizing, free shipping over ₹1,999, and optional Cash on Delivery.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2.5">
-          <Link
-            to="/about"
-            data-cursor
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-[6px] border border-[var(--fg-line-strong)] px-4 text-xs font-semibold text-[var(--fg)] transition-colors hover:bg-[var(--surface-well)]"
-          >
-            Our story <ArrowUpRight size={14} aria-hidden="true" />
-          </Link>
-          <Link
-            to="/contact"
-            data-cursor
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-[6px] border border-[#FF4D14]/40 bg-[#FFE7DB] px-4 text-xs font-semibold text-[#B83107] transition-colors hover:bg-[#FF4D14] hover:text-[#171512]"
-          >
-            Contact support
-          </Link>
-        </div>
-      </section>
-
-      {/* Editorial media showcase moment — existing real photography + in-frame parallax */}
-      {sareesForVisit[0]?.images[0]?.url ? (
-        <section className="relative z-10 mt-16 overflow-hidden rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)]">
+      {/* 06 / Editorial media showcase moment — strictly deduplicated from all rails */}
+      {editorialProduct?.images[0]?.url ? (
+        <section className="relative z-10 mt-16 overflow-hidden rounded-[4px] border border-[var(--fg-line)] bg-[var(--surface-card)]">
           <div className="grid items-center md:grid-cols-[1.05fr_0.95fr]">
             <div className="relative aspect-[4/5] max-h-[520px] w-full overflow-hidden bg-[var(--surface-well)] md:aspect-auto md:h-[460px]">
               <ScrollParallax offset={24} className="h-[112%] -mt-[6%] w-full">
                 <RevealMedia className="h-full w-full">
                   <img
-                    src={sareesForVisit[0].images[0].url}
-                    alt={sareesForVisit[0].name}
+                    src={editorialProduct.images[0].url}
+                    alt={editorialProduct.name}
                     loading="lazy"
                     decoding="async"
                     className="h-full w-full object-cover object-top"
@@ -417,29 +408,29 @@ export default function HomePage() {
                 aria-hidden="true"
                 className="pointer-events-none absolute right-6 top-4 hidden select-none font-display text-7xl font-bold leading-none text-[var(--fg-line)] sm:block"
               >
-                04
+                06
               </span>
               <RevealHeading>
                 <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
-                  Editorial / In stock now
+                  06 / Editorial
                 </p>
                 <h2 className="mt-2 font-display text-3xl font-bold leading-tight tracking-[-0.025em] text-[var(--fg)] sm:text-4xl">
-                  {sareesForVisit[0].name}
+                  {editorialProduct.name}
                 </h2>
               </RevealHeading>
               <RevealBlock delay={0.08}>
                 <p className="mt-3 max-w-[38ch] text-sm leading-relaxed text-[var(--fg-soft)]">
-                  Draped to command the room without saying a word. Dispatched from Chennai with transparent upfront totals.
+                  Dispatched from Chennai within 48 hours with 7-day returns on unworn pieces and transparent upfront totals.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-4">
-                  <Link to={`/product/${toCleanSlug(sareesForVisit[0].slug || sareesForVisit[0].name)}`}>
+                  <Link to={`/product/${toCleanSlug(editorialProduct.slug || editorialProduct.name)}`}>
                     <Button variant="heat" className="gap-1.5">
                       <span>View piece</span>
                       <ArrowUpRight size={15} aria-hidden="true" />
                     </Button>
                   </Link>
                   <span className="font-mono text-sm font-semibold tabular-nums text-[var(--fg)]">
-                    ₹{Math.round(Number(sareesForVisit[0].price)).toLocaleString("en-IN")}
+                    ₹{Math.round(Number(editorialProduct.price)).toLocaleString("en-IN")}
                   </span>
                 </div>
               </RevealBlock>
@@ -447,6 +438,35 @@ export default function HomePage() {
           </div>
         </section>
       ) : null}
+
+      {/* 07 / Editorial split — compact, crisp contrast on paper ground */}
+      <section className="relative z-10 mt-16 grid gap-6 rounded-[4px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-6 sm:p-8 md:grid-cols-[1.3fr_auto] md:items-center">
+        <div>
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
+            07 / Built in Chennai
+          </p>
+          <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.025em] text-[var(--fg)] sm:text-3xl">
+            48-hour dispatch, 7-day returns, upfront totals.
+          </h2>
+          <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--fg-soft)]">
+            Every order ships from Chennai (13.08°N 80.27°E) with pincode delivery estimates, body-anatomy sizing, free shipping over ₹1,999 after discounts, and Cash on Delivery (+₹49).
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2.5">
+          <Link
+            to="/about"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-[4px] border border-[var(--fg-line-strong)] bg-transparent px-4 text-xs font-semibold text-[var(--fg)] transition-colors hover:bg-[var(--surface-well)]"
+          >
+            Our story <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
+          <Link
+            to="/contact"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-[4px] bg-[#171512] px-4 text-xs font-semibold text-[#F0EDE1] transition-colors hover:bg-[#3B372F]"
+          >
+            Contact support
+          </Link>
+        </div>
+      </section>
 
       {/* Compact closing Ink CTA band (slides cleanly into view) */}
       <RevealBlock className="mt-14" y={20}>

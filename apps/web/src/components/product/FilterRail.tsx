@@ -98,7 +98,7 @@ export function FilterRail({ categories, categoryCounts, filters, onChange }: Fi
   return (
     <aside
       aria-label="Product filters"
-      className="rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-3.5 text-sm text-[var(--fg-muted)] sm:p-4"
+      className="rounded-[4px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-3.5 text-sm text-[var(--fg-muted)] sm:p-4"
     >
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <ElasticScrollArea

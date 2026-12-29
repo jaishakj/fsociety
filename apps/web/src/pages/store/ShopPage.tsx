@@ -92,31 +92,43 @@ export default function ShopPage() {
     sort: filters.sort,
   };
 
-  const { data: products, isLoading, isFetching, isError, refetch } = useProducts(queryFilters);
-  const { data: fullCatalog } = useAllProducts("newest");
+  const { data: products, isLoading, isFetching, isError, refetch } = useProducts(queryFilters, !hasClientFilter);
+  const { data: fullCatalog, isLoading: fullLoading, isFetching: fullFetching } = useAllProducts(filters.sort ?? "newest");
   const recentViews = useRecentlyViewedStore((state) => state.items);
 
   // Exact per-category counts from the complete catalogue (matches HomePage tiles 1:1)
-  const categoryCounts = useMemo(() => {
+  const { categoryCounts, inStockTotal } = useMemo(() => {
     const map: Record<string, number> = { all: fullCatalog?.total ?? 0 };
+    let inStock = 0;
     for (const item of fullCatalog?.items ?? []) {
       const slug = item.category.slug;
       map[slug] = (map[slug] ?? 0) + 1;
+      if (item.stock > 0) inStock += 1;
     }
-    return map;
+    return { categoryCounts: map, inStockTotal: inStock };
   }, [fullCatalog]);
 
+  const activeLoading = hasClientFilter ? fullLoading || fullFetching : isLoading || isFetching;
+  const activeData = hasClientFilter ? fullCatalog : products;
+
   const visibleItems = useMemo(() => {
-    const items = products?.items ?? [];
-    if (!hasClientFilter) return items;
-    return items.filter((item) =>
-      matchesProductAttributes(item, {
-        inStockOnly: filters.inStockOnly,
-        color: filters.color,
-        size: filters.size,
-      }),
-    );
-  }, [filters.color, filters.inStockOnly, filters.size, hasClientFilter, products?.items]);
+    const source = hasClientFilter ? (fullCatalog?.items ?? []) : (products?.items ?? []);
+    const filtered = hasClientFilter
+      ? source.filter((item) => {
+          if (resolvedCategory && item.category.slug !== resolvedCategory && item.category.slug !== filters.category) return false;
+          if (filters.min_price != null && Number(item.price) < filters.min_price) return false;
+          if (filters.max_price != null && Number(item.price) > filters.max_price) return false;
+          if (filters.q && !`${item.name} ${item.description ?? ""} ${item.category.name}`.toLowerCase().includes(filters.q.toLowerCase())) return false;
+          return matchesProductAttributes(item, {
+            inStockOnly: filters.inStockOnly,
+            color: filters.color,
+            size: filters.size,
+          });
+        })
+      : source;
+    // Always sort out-of-stock pieces after in-stock within the current view
+    return [...filtered].sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0));
+  }, [filters.category, filters.color, filters.inStockOnly, filters.max_price, filters.min_price, filters.q, filters.size, fullCatalog?.items, hasClientFilter, products?.items, resolvedCategory]);
 
   const totalCount = hasClientFilter ? visibleItems.length : (products?.total ?? 0);
   const page = filters.page ?? 1;
@@ -130,15 +142,18 @@ export default function ShopPage() {
         <div>
           <h1 className="font-display text-3xl font-bold tracking-[-0.025em] text-[var(--fg)] sm:text-4xl">Shop</h1>
           <p className="mt-1.5 font-mono text-xs text-[var(--fg-muted)]">
-            {products && !isFetching ? (
+            {activeData && !activeLoading ? (
               <>
-                <MotionNumber value={totalCount} variant="stagger" grouping={false} /> {totalCount === 1 ? "result" : "results"} found
+                <MotionNumber value={totalCount} variant="stagger" grouping={false} /> {totalCount === 1 ? "result" : "results"}
+                {!hasClientFilter && inStockTotal > 0 && !filters.category && !filters.q
+                  ? ` · ${inStockTotal} in stock`
+                  : ""}
                 {filters.q ? ` for "${filters.q}"` : ""}
               </>
             ) : isError ? (
               ""
             ) : (
-              "Updating catalog…"
+              <span role="status">Loading…</span>
             )}
           </p>
         </div>
@@ -158,8 +173,8 @@ export default function ShopPage() {
         <FilterRail categories={categories ?? []} categoryCounts={categoryCounts} filters={filters} onChange={updateFilters} />
       </div>
 
-      <div className="relative z-10 mt-7" aria-busy={isLoading || isFetching}>
-        {isError && !products ? (
+      <div className="relative z-10 mt-7" aria-busy={activeLoading || undefined}>
+        {isError && !activeData ? (
           <StateMessage
             title="Couldn't load products"
             description="Something went wrong reaching the store. Try again in a moment."
@@ -169,7 +184,7 @@ export default function ShopPage() {
               </Button>
             }
           />
-        ) : (isLoading || isFetching) ? (
+        ) : activeLoading ? (
           <ProductGridSkeleton count={8} className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4" />
         ) : (
           <div>
@@ -221,8 +236,8 @@ export default function ShopPage() {
         <section className="relative z-10 mt-16 border-t border-white/10 pt-10">
           <div className="mb-5 flex items-center justify-between gap-4">
             <h2 className="font-display text-2xl text-[var(--color-paper)]">Recently viewed</h2>
-            <span className="font-mono text-xs text-[var(--color-steel)]">
-              {recentViews.length} {recentViews.length === 1 ? "item" : "items"}
+            <span className="font-mono text-xs text-[var(--fg-muted)]">
+              {recentViews.length}{" "}{recentViews.length === 1 ? "item" : "items"}
             </span>
           </div>
           <div className="flex gap-4 overflow-x-auto pb-2">

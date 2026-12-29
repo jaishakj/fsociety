@@ -216,7 +216,7 @@ export function InteractiveRealityMascot({
         ctx.arc(0, 4, 15, Math.PI * 1.15, Math.PI * 1.85);
         ctx.stroke();
 
-        ctx.fillStyle = "rgba(255, 75, 140, 0.35)";
+        ctx.fillStyle = "rgba(255, 77, 20, 0.22)";
         ctx.beginPath();
         ctx.ellipse(isRight ? 18 : -18, 24, 20, 9, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -254,7 +254,7 @@ export function InteractiveRealityMascot({
         ctx.roundRect(-pupilW * 0.5, -pupilH * 0.5, pupilW, pupilH, pupilW * 0.5);
         ctx.fill();
 
-        ctx.strokeStyle = "rgba(255, 95, 160, 0.75)";
+        ctx.strokeStyle = "rgba(255, 77, 20, 0.72)";
         ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.roundRect(
@@ -276,7 +276,7 @@ export function InteractiveRealityMascot({
         ctx.ellipse(pupilW * 0.22, -pupilH * 0.22, 3.8, 6.2, Math.PI * 0.12, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = "rgba(255, 140, 190, 0.45)";
+        ctx.fillStyle = "rgba(240, 237, 225, 0.45)";
         ctx.beginPath();
         ctx.ellipse(-pupilW * 0.22, pupilH * 0.22, 2.2, 4.0, -Math.PI * 0.12, 0, Math.PI * 2);
         ctx.fill();
@@ -295,7 +295,7 @@ export function InteractiveRealityMascot({
           ctx.fillStyle = "#18141e";
           ctx.fillRect(-socketW * 0.5 - 2, -socketH * 0.5 - 2, socketW + 4, lidHeight + 2);
 
-          ctx.strokeStyle = `rgba(255, 120, 170, ${0.4 + 0.45 * blinkClosed})`;
+          ctx.strokeStyle = `rgba(255, 77, 20, ${0.4 + 0.45 * blinkClosed})`;
           ctx.lineWidth = 2.4;
           ctx.lineCap = "round";
           ctx.beginPath();

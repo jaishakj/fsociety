@@ -116,7 +116,7 @@ const FONT_STACK = '"Playfair Display", Georgia, serif';
 export const ROSE_NOIR_BG = "#171512";
 export const ROSE_NOIR_COLORS: TypeGardenColors = {
   red: "#FF4D14",
-  blue: "#3257FF",
+  blue: "#D9D2C2",
   line: "#FFE7DB",
   text: "#F0EDE1",
   vein: "#171512",

@@ -438,9 +438,11 @@ select,
   }
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+@layer base {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {

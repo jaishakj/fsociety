@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { SearchResultsSkeleton } from "@/components/feedback/Skeleton";
 import { handleDialogKeyDown, useDialogFocusRestore } from "@/components/ui/dialogKeyboard";
-import { useCategories, useProducts } from "@/hooks/useProducts";
+import { useAllProducts, useCategories, useProducts } from "@/hooks/useProducts";
 import { formatINR } from "@/lib/pricing";
 import { intentToShopFilters, matchesProductAttributes, parseSearchIntent } from "@/lib/searchIntent";
 import { toCleanSlug } from "@/lib/slugs";
@@ -54,6 +54,7 @@ export function SearchModal() {
     [categories, debouncedQuery],
   );
   const hasStructuredIntent = intent.tags.length > 0 && (intent.maxPrice != null || intent.minPrice != null || Boolean(intent.categorySlug) || intent.colorTokens.length > 0);
+  const hasMultiWord = debouncedQuery.trim().split(/\s+/).filter(Boolean).length >= 2;
 
   const apiParams = useMemo(() => {
     if (debouncedQuery.trim().length <= 1) return {};
@@ -68,14 +69,40 @@ export function SearchModal() {
     return { q: debouncedQuery.trim(), page_size: 12 };
   }, [debouncedQuery, hasStructuredIntent, intent.categorySlug, intent.maxPrice, intent.minPrice]);
 
-  const { data, isLoading } = useProducts(apiParams, isOpen && debouncedQuery.trim().length > 1);
+  const { data, isLoading } = useProducts(apiParams, isOpen && debouncedQuery.trim().length > 1 && !hasMultiWord);
+  const { data: fullCatalog, isLoading: fullLoading } = useAllProducts("newest", isOpen && hasMultiWord);
 
   const results = useMemo(() => {
-    if (debouncedQuery.trim().length <= 1) return [];
-    const raw = data?.items ?? [];
-    if (!hasStructuredIntent) return raw.slice(0, 8);
-    return raw.filter((item) => matchesProductAttributes(item, { intent })).slice(0, 8);
-  }, [data?.items, debouncedQuery, hasStructuredIntent, intent]);
+    const q = debouncedQuery.trim().toLowerCase();
+    if (q.length <= 1) return [];
+    const pool = hasMultiWord ? (fullCatalog?.items ?? []) : (data?.items ?? []);
+    const words = q.split(/\s+/).filter(Boolean);
+
+    const scoreItem = (name: string, desc: string, cat: string) => {
+      const hay = `${name} ${cat} ${desc}`.toLowerCase();
+      const nameL = name.toLowerCase();
+      if (nameL.includes(q)) return 100;
+      if (hay.includes(q)) return 75;
+      if (words.length > 1 && words.every((w) => nameL.includes(w))) return 60;
+      if (words.length > 1 && words.every((w) => hay.includes(w))) return 40;
+      const hits = words.filter((w) => hay.includes(w)).length;
+      return hits > 0 ? hits * 10 : 0;
+    };
+
+    const ranked = pool
+      .map((item) => ({
+        item,
+        score: scoreItem(item.name, item.description ?? "", item.category.name),
+      }))
+      .filter((x) => (hasMultiWord ? x.score > 0 : true))
+      .sort((a, b) => b.score - a.score);
+
+    const base = hasStructuredIntent && !hasMultiWord
+      ? ranked.filter((x) => matchesProductAttributes(x.item, { intent }))
+      : ranked;
+
+    return base.map((x) => x.item).slice(0, 8);
+  }, [data?.items, debouncedQuery, fullCatalog?.items, hasMultiWord, hasStructuredIntent, intent]);
 
   const applyToShop = () => {
     addRecentSearch(query);
@@ -166,7 +193,7 @@ export function SearchModal() {
             </div>
           ) : null}
 
-          <div className="mt-4" aria-busy={isLoading}>
+          <div className="mt-4" aria-busy={hasMultiWord ? fullLoading : isLoading}>
             <AnimatePresence mode="wait" initial={false}>
               {debouncedQuery.trim().length <= 1 ? (
                 <motion.div
@@ -232,7 +259,7 @@ export function SearchModal() {
                     </div>
                   </div>
                 </motion.div>
-              ) : isLoading ? (
+              ) : (hasMultiWord ? fullLoading : isLoading) ? (
                 <motion.div
                   key="loading"
                   role="status"

@@ -655,7 +655,7 @@ export default function CheckoutPage() {
                   value={shipping.city}
                   onChange={(e) => updateField("city", e.target.value)}
                   onBlur={() => handleFieldBlur("city")}
-                  placeholder={pincodeCheck?.cityHint ?? "Chennai"}
+                  placeholder="Your city or town"
                   aria-invalid={Boolean(fieldErrors.city)}
                   aria-describedby={fieldErrors.city ? "checkout-err-city" : undefined}
                   className="min-h-11 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-3.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--orange)]"
@@ -703,7 +703,7 @@ export default function CheckoutPage() {
                   value={shipping.state_or_region}
                   onChange={(e) => updateField("state_or_region", e.target.value)}
                   onBlur={() => handleFieldBlur("state_or_region")}
-                  placeholder="Tamil Nadu"
+                  placeholder="Your state or region"
                   aria-invalid={Boolean(fieldErrors.state_or_region)}
                   aria-describedby={fieldErrors.state_or_region ? "checkout-err-state" : undefined}
                   className="min-h-11 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-3.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--orange)]"

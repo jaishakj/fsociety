@@ -615,8 +615,8 @@ export function ProductShowcaseSlider({
                 {linkLabel}
                 <ArrowUpRight size={13} aria-hidden="true" />
               </Link>
-              <span className="font-mono text-xs uppercase tracking-[0.12em] text-[var(--color-steel)]">
-                {String(activeNumber).padStart(2, "0")} / {String(count).padStart(2, "0")}
+              <span className="font-mono text-xs uppercase tracking-[0.12em] text-[var(--fg-muted)]">
+                {String(activeNumber).padStart(2, "0")} / {String(count).padStart(2, "0")} in stock
               </span>
             </div>
 

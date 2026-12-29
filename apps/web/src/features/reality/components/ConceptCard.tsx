@@ -7,28 +7,30 @@ const EVIDENCE_LABEL: Record<string, string> = {
   supported: "Supported",
   mixed: "Mixed evidence",
   speculative: "Speculative",
-  not_applicable: "N/A",
 };
 
 export function ConceptCard({ concept }: { concept: ConceptSummary }) {
+  const evidence = EVIDENCE_LABEL[concept.evidence_level];
+
   return (
     <Link
       to={`/reality/concepts/${concept.slug}`}
-      data-cursor
-      className="block rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6 transition-colors hover:border-[var(--ink-soft)]"
+      className="block rounded-[4px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-5 transition-colors hover:border-[var(--fg-line-strong)]"
     >
-      <div className="flex flex-wrap items-center gap-x-2 font-mono text-xs text-[var(--muted)]">
+      <div className="flex flex-wrap items-center gap-x-2 font-mono text-xs text-[var(--fg-muted)]">
         <span>{concept.domain.name}</span>
         <span aria-hidden="true">/</span>
         <span>{concept.difficulty}</span>
       </div>
-      <h3 className="font-display mt-3 text-xl text-[var(--ink)]">{concept.title}</h3>
-      <p className="mt-2 line-clamp-3 text-sm text-[var(--ink-soft)]">{concept.summary}</p>
+      <h3 className="font-display mt-2.5 text-lg font-bold text-[var(--fg)]">{concept.title}</h3>
+      <p className="mt-1.5 line-clamp-3 text-sm text-[var(--fg-soft)]">{concept.summary}</p>
       <div className="mt-4 flex flex-wrap gap-2 font-mono text-xs">
-        <span className="rounded-[4px] bg-[var(--orange-tint)] px-2 py-0.5 font-medium text-[var(--orange-deep)]">
-          {EVIDENCE_LABEL[concept.evidence_level] ?? concept.evidence_level}
-        </span>
-        <span className="rounded-[4px] border border-[var(--line)] bg-[var(--paper)] px-2 py-0.5 text-[var(--muted)]">
+        {evidence ? (
+          <span className="rounded-[4px] bg-[#FFE7DB] px-2 py-0.5 font-semibold text-[#B83107]">
+            {evidence}
+          </span>
+        ) : null}
+        <span className="rounded-[4px] border border-[var(--fg-line)] bg-[var(--surface-bg)] px-2 py-0.5 text-[var(--fg-muted)]">
           {concept.estimated_reading_minutes} min read
         </span>
       </div>

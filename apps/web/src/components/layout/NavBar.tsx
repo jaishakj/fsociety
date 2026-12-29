@@ -9,7 +9,6 @@ import { useWishlistStore } from "@/stores/wishlistStore";
 import { handleDialogKeyDown, useDialogFocusRestore } from "@/components/ui/dialogKeyboard";
 import { useCustomerAuth } from "@/auth/customerAuth";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
-import { MotionNumber } from "@/components/motion/MotionNumber";
 import { MenuIcon } from "@/components/shared/MorphIcons";
 
 const NAV_LINKS = [
@@ -147,8 +146,8 @@ export function NavBar() {
             >
               <Heart size={15} aria-hidden="true" />
               {wishlistCount > 0 ? (
-                <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#171512] px-1 font-mono text-[10px] font-semibold leading-none text-[#F0EDE1]">
-                  <MotionNumber value={wishlistCount} variant="badge" grouping={false} />
+                <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF4D14] px-1 font-mono text-[10px] font-bold leading-none tabular-nums text-[#171512]">
+                  {wishlistCount}
                 </span>
               ) : null}
             </Link>
@@ -168,8 +167,8 @@ export function NavBar() {
               <span className="hidden sm:inline">Bag</span>
               <ShoppingBag size={14} aria-hidden="true" />
               {cartCount > 0 ? (
-                <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF4D14] px-1 font-mono text-[10px] font-bold leading-none text-[#171512]">
-                  <MotionNumber value={cartCount} variant="badge" grouping={false} />
+                <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#FF4D14] px-1 font-mono text-[10px] font-bold leading-none tabular-nums text-[#171512]">
+                  {cartCount}
                 </span>
               ) : null}
               <AnimatePresence>

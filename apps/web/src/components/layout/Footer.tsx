@@ -7,11 +7,16 @@ import { Mascot } from "@/components/mascot/Mascot";
 import { MOTION_EASE } from "@/components/motion/motionTokens";
 import { PaymentBadges } from "@/components/shared/PaymentBadges";
 import { storeMeta } from "@/config/storeMeta";
+import { useConcepts } from "@/features/reality/hooks/useReality";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 export function Footer() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const reduceMotion = useReducedMotion();
+  const { data: concepts } = useConcepts({ page: 1 });
+  const dailyConcept = concepts?.items?.length
+    ? concepts.items[Math.floor(Date.now() / 86_400_000) % concepts.items.length]
+    : null;
 
   useEffect(() => {
     const onScroll = () => {
@@ -156,7 +161,19 @@ export function Footer() {
                   WhatsApp support ↗
                 </a>
               </li>
-              <li className="pt-1 font-mono text-xs text-[#A79F8F]">13.08°N 80.27°E — Chennai, IN</li>
+              <li className="pt-1 font-mono text-xs text-[#A79F8F]">
+                13.08°N 80.27°E · 48h dispatch · 7-day returns
+              </li>
+              {dailyConcept ? (
+                <li className="pt-1 font-mono text-xs">
+                  <Link
+                    to={`/reality/concepts/${dailyConcept.slug}`}
+                    className="text-[#D9D2C2] underline decoration-[#FF4D14] underline-offset-4 hover:text-[#F0EDE1]"
+                  >
+                    Reality today: {dailyConcept.title} ↗
+                  </Link>
+                </li>
+              ) : null}
             </ul>
           </div>
 
@@ -183,7 +200,7 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--ink-line)] pt-6 text-xs text-[#A79F8F]">
-          <span>&copy; {new Date().getFullYear()} FSOCIETY. All rights reserved.</span>
+          <span>&copy;{" "}{new Date().getFullYear()}{" "}FSOCIETY. All rights reserved.</span>
           <div className="flex items-center gap-4">
             <PaymentBadges compact />
             <button

@@ -84,14 +84,14 @@ export function MotionNumber({
       return;
     }
     if (!inView) return;
-    const startVal =
-      floor != null
-        ? floor
-        : value > 20
-          ? Math.max(0, Math.floor(value * 0.72))
-          : 0;
-    const startTime = performance.now();
-    const durationMs = MOTION_DURATION.countUp * 1000;
+        const startVal =
+          floor != null
+            ? floor
+            : value > 20
+              ? Math.max(0, Math.floor(value * 0.92))
+              : Math.max(0, Math.floor(value - 2));
+        const startTime = performance.now();
+        const durationMs = 480;
     let rafId = 0;
 
     const tick = (now: number) => {

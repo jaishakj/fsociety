@@ -6,6 +6,7 @@ import { useCustomerAuth } from "@/auth/customerAuth";
 import { Mascot } from "@/components/mascot/Mascot";
 import { MotionNumber } from "@/components/motion/MotionNumber";
 import { Button } from "@/components/ui/Button";
+import { useConcepts } from "@/features/reality/hooks/useReality";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import {
@@ -24,6 +25,10 @@ export default function OrderConfirmationPage() {
   const [order, setOrder] = useState<OrderOut | null>(() =>
     orderNumber ? readCachedConfirmedOrder(orderNumber) : null,
   );
+  const { data: concepts } = useConcepts({ page: 1 });
+  const dailyConcept = concepts?.items?.length
+    ? concepts.items[Math.floor(Date.now() / 86_400_000) % concepts.items.length]
+    : null;
   const [loading, setLoading] = useState(!order);
   const [error, setError] = useState<string | null>(null);
 
@@ -225,6 +230,23 @@ export default function OrderConfirmationPage() {
         <p className="mt-6 text-xs text-[var(--color-steel)]">
           Keep your order ID <strong className="font-mono text-[var(--color-paper)]">{order.order_number}</strong> for tracking or support inquiries. Automated email dispatch will connect once an email service is configured by the store owner.
         </p>
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[4px] border border-[var(--ink-line)] bg-[#171512] p-4 text-[#F0EDE1]">
+          <div className="font-mono text-xs">
+            <span className="uppercase tracking-[0.16em] text-[#FF4D14]">FSOCIETY Specimen Stamp</span>
+            <p className="mt-1 text-sm font-semibold tabular-nums">
+              {order.order_number} · {formatINR(order.total_inr)}
+            </p>
+          </div>
+          {dailyConcept ? (
+            <Link
+              to={`/reality/concepts/${dailyConcept.slug}`}
+              className="font-mono text-xs text-[#D9D2C2] underline decoration-[#FF4D14] underline-offset-4 hover:text-[#F0EDE1]"
+            >
+              Read while it ships: {dailyConcept.title} ↗
+            </Link>
+          ) : null}
+        </div>
 
         <div className="mt-6 flex flex-wrap gap-3">
           <Link to="/shop" data-cursor>

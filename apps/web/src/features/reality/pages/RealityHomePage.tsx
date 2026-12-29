@@ -123,12 +123,12 @@ export default function RealityHomePage() {
           <RevealHeading>
             <h2 className="font-display text-2xl font-bold text-[var(--fg)]">Topics</h2>
           </RevealHeading>
-          <RevealBlock delay={0.05} className="mt-4 flex flex-wrap gap-2">
+          <RevealBlock delay={0.05} className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
             {domains.map((domain) => (
               <Link
                 key={domain.id}
                 to={`/reality/topics/${domain.slug}`}
-                className="rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] px-3.5 py-2 text-xs font-medium text-[var(--fg-soft)] transition-colors hover:border-[var(--fg-line-strong)] hover:text-[var(--fg)]"
+                className="flex min-h-10 items-center rounded-[4px] border border-[var(--fg-line)] bg-[var(--surface-card)] px-3.5 py-2 text-xs font-medium text-[var(--fg-soft)] transition-colors hover:border-[var(--fg-line-strong)] hover:text-[var(--fg)]"
               >
                 {domain.name}
               </Link>
@@ -141,7 +141,7 @@ export default function RealityHomePage() {
         <SpecimenRule className="mb-8" />
         <div className="mb-6 flex items-center justify-between">
           <RevealHeading>
-            <h2 className="font-display text-2xl font-bold text-[var(--fg)]">Recent concepts</h2>
+            <h2 className="font-display text-2xl font-bold text-[var(--fg)]">Explore concepts</h2>
           </RevealHeading>
           <Link
             to="/reality/concepts"

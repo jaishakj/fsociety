@@ -148,15 +148,18 @@ export function CartDrawer() {
                 label="Free shipping progress"
                 className="mt-2"
               />
-              <p className="mt-2 font-mono text-xs text-[var(--ink-soft)]">
+              <p className="mt-2 font-mono text-xs text-[var(--fg-muted)]">
+                Free shipping over ₹1,999 <span className="text-[var(--fg-muted)]">(after discounts)</span>
+              </p>
+              <p className="mt-1.5 font-mono text-xs text-[var(--ink-soft)]">
                 {promoCode ? (
-                  <span className="inline-flex items-center rounded-[4px] bg-[var(--orange-tint)] px-2 py-0.5 font-medium text-[var(--orange-deep)]">
+                  <span className="inline-flex items-center rounded-[4px] bg-[#FFE7DB] px-2 py-0.5 font-semibold text-[#B83107]">
                     Promo applied ({promoCode})
                   </span>
                 ) : totalPrice < 699 ? (
-                  <span>Add {formatINR(699 - totalPrice)} more to unlock ₹69 off with <strong className="text-[var(--orange-deep)]">SEIICHI69</strong></span>
+                  <span>Add {formatINR(699 - totalPrice)} more to unlock ₹69 off with <strong className="text-[#B83107]">SEIICHI69</strong></span>
                 ) : (
-                  <span>Use code <strong className="text-[var(--orange-deep)]">SEIICHI69</strong> for ₹69 off</span>
+                  <span>Use code <strong className="text-[#B83107]">SEIICHI69</strong> for ₹69 off</span>
                 )}
               </p>
             </div>
@@ -183,7 +186,7 @@ export function CartDrawer() {
                   <Link
                     to="/shop"
                     onClick={close}
-                    className="inline-flex min-h-10 items-center justify-center rounded-[6px] bg-[var(--ink)] px-5 text-sm font-semibold text-[var(--paper)] transition-colors hover:bg-[var(--ink-soft)]"
+                    className="inline-flex min-h-10 items-center justify-center rounded-[4px] bg-[#FF4D14] px-5 text-sm font-bold text-[#171512] transition-colors hover:bg-[#E03E09]"
                   >
                     Shop the drop
                   </Link>
