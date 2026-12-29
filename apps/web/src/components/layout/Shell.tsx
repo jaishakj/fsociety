@@ -1,4 +1,4 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 
 import { PageTransition } from "@/animations/transitions/PageTransition";
 import { ScrollRestoration } from "@/animations/transitions/ScrollRestoration";
@@ -9,11 +9,14 @@ import { ConsentBanner } from "@/components/legal/ConsentBanner";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Footer } from "@/components/layout/Footer";
 import { IntroShowreel } from "@/components/layout/IntroShowreel";
+import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 import { SizeChoiceDialog } from "@/components/cart/SizeChoiceDialog";
-import { NavBar } from "@/components/layout/NavBar";
-import { SearchModal } from "@/components/search/SearchModal";
+import { isBottomBarHiddenRoute, NavBar } from "@/components/layout/NavBar";
 
 export function Shell() {
+  const { pathname } = useLocation();
+  const hasBottomBar = !isBottomBarHiddenRoute(pathname);
+
   return (
     <ParticleBurstProvider>
       <div className="relative isolate min-h-[100svh] bg-[var(--bg)] text-[var(--text)]">
@@ -24,7 +27,6 @@ export function Shell() {
         <CartDrawer />
         <BagToast />
         <SizeChoiceDialog />
-        <SearchModal />
         <AnnouncementBar />
         <NavBar />
         <ScrollRestoration />
@@ -34,9 +36,10 @@ export function Shell() {
           </PageTransition>
           <div id="page-overlay-root" />
         </main>
-        <div className="relative z-[1]">
+        <div className={`relative z-[1] ${hasBottomBar ? "pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0" : ""}`}>
           <Footer />
         </div>
+        <MobileBottomNav />
         <ConsentBanner />
       </div>
     </ParticleBurstProvider>

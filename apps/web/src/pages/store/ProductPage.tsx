@@ -10,7 +10,6 @@ import { ProductSizePicker } from "@/components/product/ProductSizePicker";
 import { SizeChartModal } from "@/components/product/SizeChartModal";
 import { MotionNumber, MotionTally } from "@/components/motion/MotionNumber";
 import { HeartActionIcon } from "@/components/shared/MorphIcons";
-import { PageOverlay } from "@/components/shared/PageOverlay";
 import { PaymentBadges } from "@/components/shared/PaymentBadges";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -30,6 +29,7 @@ import { pickCompleteTheLook } from "@/lib/recommendations";
 import { buildProductSizeProfile } from "@/lib/sizeChartData";
 import { humanizeProductSlug, toCleanSlug } from "@/lib/slugs";
 import { useCartStore } from "@/stores/cartStore";
+import { useNavUiStore } from "@/stores/navUiStore";
 import { useRecentlyViewedStore } from "@/stores/recentlyViewedStore";
 import { useWishlistStore } from "@/stores/wishlistStore";
 import type { Product } from "@/types/product";
@@ -132,6 +132,37 @@ export default function ProductPage() {
     const timeout = setTimeout(() => setAdded(false), 2000);
     return () => clearTimeout(timeout);
   }, [added]);
+
+  const setProductBar = useNavUiStore((state) => state.setProductBar);
+  const addFromBarRef = useRef<() => void>(() => {});
+  addFromBarRef.current = () => {
+    if (!product) return;
+    const wasAdded = addItem(product, quantity, selectedSize);
+    setAdded(wasAdded);
+  };
+
+  useEffect(() => {
+    if (!product) {
+      setProductBar(null);
+      return;
+    }
+    const sizes = productSizesForCategory(
+      product.category.slug,
+      product.category.name,
+      product.name,
+    );
+    setProductBar({
+      productId: product.id,
+      priceLabel: formatINR(product.price),
+      outOfStock: product.stock <= 0,
+      added,
+      requiresSize: sizes.length > 0,
+      selectedSize,
+      onAdd: () => addFromBarRef.current(),
+    });
+  }, [added, product, selectedSize, setProductBar]);
+
+  useEffect(() => () => setProductBar(null), [setProductBar]);
 
   if (isLoading || isError || !product) {
     return (
@@ -733,14 +764,6 @@ export default function ProductPage() {
           </div>
         </div>
       </section>
-
-      <PageOverlay>
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[var(--color-void)]/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-12px_32px_rgb(0_0_0/0.25)] backdrop-blur-xl md:hidden">
-          <Button variant="primary" disabled={outOfStock} onClick={handleAddToBag} className="w-full">
-            {outOfStock ? "Out of stock" : added ? "Added to bag" : "Add to bag"}
-          </Button>
-        </div>
-      </PageOverlay>
 
       {completeLook.length > 0 ? (
         <section className="relative z-10 mt-20">

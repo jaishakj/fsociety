@@ -1,8 +1,9 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 import { enterTransition } from "@/animations/presets";
+import { isBottomBarHiddenRoute } from "@/components/layout/NavBar";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { usePreferencesStore } from "@/stores/preferencesStore";
 
@@ -13,6 +14,8 @@ import { usePreferencesStore } from "@/stores/preferencesStore";
 export function ConsentBanner() {
   const consent = usePreferencesStore((state) => state.consent);
   const setConsent = usePreferencesStore((state) => state.setConsent);
+  const { pathname } = useLocation();
+  const hasBottomBar = !isBottomBarHiddenRoute(pathname);
   const reduceMotion = useReducedMotion();
   const [personalizeChecked, setPersonalizeChecked] = useState(false);
 
@@ -25,7 +28,9 @@ export function ConsentBanner() {
           animate={{ opacity: 1, y: 0 }}
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
           transition={reduceMotion ? { duration: 0.12 } : enterTransition}
-          className="mono-surface-bar fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-6xl rounded-[6px] px-4 py-3 text-xs sm:inset-x-6 sm:bottom-4"
+          className={`mono-surface-bar fixed inset-x-3 z-[60] mx-auto max-w-6xl rounded-[6px] px-4 py-3 text-xs sm:inset-x-6 md:bottom-4 ${
+            hasBottomBar ? "bottom-[calc(4.75rem+env(safe-area-inset-bottom))]" : "bottom-3"
+          }`}
         >
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div className="space-y-1">
