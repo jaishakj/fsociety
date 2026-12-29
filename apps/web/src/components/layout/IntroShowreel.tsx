@@ -48,7 +48,11 @@ export function IntroShowreel() {
     closingRef.current = true;
     setClosing(true);
 
-    const finish = () => setVisible(false);
+    const finish = () => {
+      document.documentElement.dataset.introDone = "1";
+      window.dispatchEvent(new Event("fsociety:intro-done"));
+      setVisible(false);
+    };
     const root = rootRef.current;
     if (root && root.getAnimations().length === 0) {
       window.setTimeout(finish, FADE_OUT_MS);
@@ -73,8 +77,13 @@ export function IntroShowreel() {
   }, []);
 
   useEffect(() => {
-    if (!visible || !canvasRef.current || !rootRef.current) return;
-
+    if (!visible) {
+      document.documentElement.dataset.introDone = "1";
+      window.dispatchEvent(new Event("fsociety:intro-done"));
+      return;
+    }
+    if (!canvasRef.current || !rootRef.current) return;
+    document.documentElement.dataset.introDone = "0";
     try {
       window.sessionStorage.setItem(INTRO_SEEN_KEY, "1");
     } catch {
@@ -160,7 +169,7 @@ export function IntroShowreel() {
     const fontFallbackTimer = window.setTimeout(beginIntroTyping, 300);
     if (document.fonts && document.fonts.load) {
       document.fonts
-        .load('700 100px "Playfair Display"')
+        .load('italic 600 100px "Fraunces"')
         .then(() => {
           window.clearTimeout(fontFallbackTimer);
           beginIntroTyping();

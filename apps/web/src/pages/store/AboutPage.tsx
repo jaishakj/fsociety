@@ -24,7 +24,7 @@ export default function AboutPage() {
       <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[var(--fg-accent)]">
         FSOCIETY / OUR STORY
       </p>
-      <h1 className="mt-3 font-display text-3xl font-bold leading-tight text-[var(--fg)] sm:text-5xl">
+      <h1 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-[-0.025em] text-[var(--fg)] sm:text-5xl">
         Dresses built for the person who refuses to blend in.
       </h1>
       <p className="mt-4 max-w-2xl text-base leading-relaxed text-[var(--fg-soft)]">
@@ -34,7 +34,7 @@ export default function AboutPage() {
         <div className="mt-10 grid gap-5 sm:grid-cols-3">
           <div className="rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
             <MapPin size={18} className="text-[var(--fg-accent)]" aria-hidden="true" />
-            <h2 className="mt-4 font-display text-lg font-bold text-[var(--fg)]">Chennai dispatch</h2>
+            <h2 className="mt-4 text-lg font-semibold text-[var(--fg)]">Chennai dispatch</h2>
             <p className="mt-2 text-xs leading-relaxed text-[var(--fg-muted)]">
               Every order ships directly from {storeMeta.businessAddress} with pincode-level delivery estimates shown before you pay.
             </p>
@@ -42,7 +42,7 @@ export default function AboutPage() {
 
           <div className="rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
             <Ruler size={18} className="text-[var(--fg-accent)]" aria-hidden="true" />
-            <h2 className="mt-4 font-display text-lg font-bold text-[var(--fg)]">Anatomical sizing</h2>
+            <h2 className="mt-4 text-lg font-semibold text-[var(--fg)]">Anatomical sizing</h2>
             <p className="mt-2 text-xs leading-relaxed text-[var(--fg-muted)]">
               Our Body Anatomy Size Chart maps exact garment measurements so you can pick your fit accurately the first time.
             </p>
@@ -50,7 +50,7 @@ export default function AboutPage() {
 
           <div className="rounded-[6px] border border-[var(--line)] bg-[var(--paper-raised)] p-6">
             <ShieldCheck size={18} className="text-[var(--fg-accent)]" aria-hidden="true" />
-            <h2 className="mt-4 font-display text-lg font-bold text-[var(--fg)]">Upfront totals</h2>
+            <h2 className="mt-4 text-lg font-semibold text-[var(--fg)]">Upfront totals</h2>
             <p className="mt-2 text-xs leading-relaxed text-[var(--fg-muted)]">
               Free shipping at ₹{FREE_SHIPPING_THRESHOLD_INR.toLocaleString("en-IN")}+, ₹{STANDARD_SHIPPING_FEE_INR} standard shipping below, and optional COD (+₹{COD_VERIFICATION_FEE_INR})—always visible upfront.
             </p>

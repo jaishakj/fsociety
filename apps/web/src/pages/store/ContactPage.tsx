@@ -16,7 +16,7 @@ export default function ContactPage() {
       <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
         FSOCIETY / CUSTOMER CARE
       </p>
-      <h1 className="mt-3 font-display text-3xl font-bold leading-tight tracking-[-0.025em] text-[var(--fg)] sm:text-5xl">
+      <h1 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-[-0.025em] text-[var(--fg)] sm:text-5xl">
         Talk to a human
       </h1>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--fg-soft)]">
@@ -32,7 +32,7 @@ export default function ContactPage() {
           <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[#FFE7DB] text-[#B83107]">
             <Mail size={18} aria-hidden="true" />
           </span>
-          <h2 className="mt-4 font-display text-lg font-bold text-[var(--fg)]">Email</h2>
+          <h2 className="mt-4 text-lg font-semibold text-[var(--fg)]">Email</h2>
           <p className="mt-1 font-mono text-sm text-[var(--fg-soft)] group-hover:text-[var(--fg)]">
             {storeMeta.contactEmail}
           </p>
@@ -51,7 +51,7 @@ export default function ContactPage() {
           <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[#FFE7DB] text-[#B83107]">
             <MessageCircle size={18} aria-hidden="true" />
           </span>
-          <h2 className="mt-4 font-display text-lg font-bold text-[var(--fg)]">WhatsApp</h2>
+          <h2 className="mt-4 text-lg font-semibold text-[var(--fg)]">WhatsApp</h2>
           <p className="mt-1 font-mono text-sm text-[var(--fg-soft)] group-hover:text-[var(--fg)]">
             {storeMeta.phoneDisplay}
           </p>
@@ -68,7 +68,7 @@ export default function ContactPage() {
           <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[#FFE7DB] text-[#B83107]">
             <Phone size={18} aria-hidden="true" />
           </span>
-          <h2 className="mt-4 font-display text-lg font-bold text-[var(--fg)]">Phone</h2>
+          <h2 className="mt-4 text-lg font-semibold text-[var(--fg)]">Phone</h2>
           <p className="mt-1 font-mono text-sm text-[var(--fg-soft)] group-hover:text-[var(--fg)]">
             {storeMeta.phoneDisplay}
           </p>
@@ -87,7 +87,7 @@ export default function ContactPage() {
           <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[#FFE7DB] text-[#B83107]">
             <Instagram size={18} aria-hidden="true" />
           </span>
-          <h2 className="mt-4 font-display text-lg font-bold text-[var(--fg)]">Instagram</h2>
+          <h2 className="mt-4 text-lg font-semibold text-[var(--fg)]">Instagram</h2>
           <p className="mt-1 font-mono text-sm text-[var(--fg-soft)] group-hover:text-[var(--fg)]">
             {storeMeta.instagramHandle}
           </p>

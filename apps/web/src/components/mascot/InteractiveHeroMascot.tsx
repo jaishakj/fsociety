@@ -173,7 +173,7 @@ export function InteractiveHeroMascot({
       if (mode === "dizzy") {
         ctx.rotate(rig.time * 8);
         ctx.fillStyle = "#0b0b0e";
-        ctx.font = "bold 44px 'JetBrains Mono', monospace";
+        ctx.font = "bold 44px 'IBM Plex Mono', monospace";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText("@", 0, 0);

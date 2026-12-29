@@ -56,7 +56,7 @@ export function Footer() {
                 label="FSOCIETY footer mascot"
               />
               <div>
-                <span className="inline-flex items-center gap-1 font-display text-lg font-bold text-[#F0EDE1]">
+                <span className="inline-flex items-center gap-1 font-wordmark text-lg text-[#F0EDE1]">
                   <span>FSOCIETY</span>
                   <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#FF4D14]" />
                 </span>

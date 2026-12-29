@@ -76,7 +76,7 @@ export function NavBar() {
             <Link
               to="/"
               data-cursor
-              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-display text-lg font-bold tracking-[-0.03em] text-[var(--fg)]"
+              className="font-wordmark inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-lg text-[var(--fg)]"
             >
               <span>FSOCIETY</span>
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#FF4D14]" />
@@ -241,7 +241,7 @@ export function NavBar() {
             transition={reduceMotion ? { duration: 0.12 } : { duration: 0.2 }}
           >
             <div className="flex items-center justify-between border-b border-[var(--fg-line)] pb-4">
-              <span className="inline-flex items-center gap-1 font-display text-lg font-bold text-[var(--fg)]">
+              <span className="inline-flex items-center gap-1 font-wordmark text-lg text-[var(--fg)]">
                 <span>FSOCIETY</span>
                 <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#FF4D14]" />
               </span>
@@ -264,7 +264,7 @@ export function NavBar() {
                       navigatingCloseRef.current = true;
                       setMobileOpen(false);
                     }}
-                    className={`flex min-h-11 items-center border-b border-[var(--fg-line)] font-display text-lg font-semibold transition-colors ${
+                    className={`flex min-h-11 items-center border-b border-[var(--fg-line)] font-display text-xl font-semibold transition-colors ${
                       active ? "text-[var(--fg-accent)]" : "text-[var(--fg)] hover:text-[var(--fg-accent)]"
                     }`}
                   >
@@ -279,7 +279,7 @@ export function NavBar() {
                   setMobileOpen(false);
                 }}
                 className={({ isActive }) =>
-                  `flex min-h-11 items-center font-display text-lg font-semibold transition-colors ${
+                  `flex min-h-11 items-center font-display text-xl font-semibold transition-colors ${
                     isActive ? "text-[var(--fg-accent)]" : "text-[var(--fg)]"
                   }`
                 }

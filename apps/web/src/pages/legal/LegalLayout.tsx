@@ -11,7 +11,7 @@ export function LegalLayout({ title, updated, sections }: { title: string; updat
       <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
         FSOCIETY / Information
       </p>
-      <h1 className="mt-3 font-display text-3xl font-bold leading-tight tracking-[-0.025em] text-[var(--fg)] sm:text-4xl">
+      <h1 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-[-0.025em] text-[var(--fg)] sm:text-4xl">
         {title}
       </h1>
       <p className="mt-2 font-mono text-xs text-[var(--fg-muted)]">Last updated: {updated}</p>

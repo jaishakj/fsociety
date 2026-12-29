@@ -22,7 +22,7 @@ export function ConceptCard({ concept }: { concept: ConceptSummary }) {
         <span aria-hidden="true">/</span>
         <span>{concept.difficulty}</span>
       </div>
-      <h3 className="font-display mt-2.5 text-lg font-bold text-[var(--fg)]">{concept.title}</h3>
+      <h3 className="mt-2.5 text-lg font-semibold leading-snug text-[var(--fg)]">{concept.title}</h3>
       <p className="mt-1.5 line-clamp-3 text-sm text-[var(--fg-soft)]">{concept.summary}</p>
       <div className="mt-4 flex flex-wrap gap-2 font-mono text-xs">
         {evidence ? (

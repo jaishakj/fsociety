@@ -112,7 +112,7 @@ export function CartDrawer() {
           transition={reduceMotion ? { duration: 0.12 } : { type: "spring", bounce: 0, duration: 0.25 }}
         >
           <div className="flex items-center justify-between border-b border-[var(--fg-line)] pb-4">
-            <h2 id="bag-title" className="font-display text-xl font-bold text-[var(--fg)]">
+            <h2 id="bag-title" className="font-display text-xl font-semibold text-[var(--fg)]">
               Your bag
             </h2>
             <button

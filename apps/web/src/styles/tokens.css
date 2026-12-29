@@ -18,9 +18,12 @@
   --radius-badge: 999px;
   --radius-pill: 999px;
 
-  /* Typography: editorial display, crisp UI sans, mono for meta & numbers */
-  --font-display: "DM Sans", system-ui, -apple-system, sans-serif;
-  --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+  /* Exactly 3 open-license font families:
+     - Display: Fraunces variable (SOFT 0, WONK 0; WONK 1 italic accent)
+     - Body / UI / Wordmark: Archivo variable (400 body, 500 nav/names, 600 buttons, 800 wordmark)
+     - Mono specimen: IBM Plex Mono (500 uppercase eyebrows/stats/prices tabular) */
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Archivo", system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 

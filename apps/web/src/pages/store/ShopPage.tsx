@@ -140,7 +140,7 @@ export default function ShopPage() {
 
       <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold tracking-[-0.025em] text-[var(--fg)] sm:text-4xl">Shop</h1>
+          <h1 className="font-display text-3xl font-semibold tracking-[-0.025em] text-[var(--fg)] sm:text-4xl">Shop</h1>
           <p className="mt-1.5 font-mono text-xs text-[var(--fg-muted)]">
             {activeData && !activeLoading ? (
               <>

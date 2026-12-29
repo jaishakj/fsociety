@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { ProductGridSkeleton } from "@/components/feedback/Skeleton";
@@ -12,6 +12,7 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useAllProducts, useCategories } from "@/hooks/useProducts";
+import { useDomains } from "@/features/reality/hooks/useReality";
 import { formatCategoryLabel } from "@/lib/categoryLabels";
 import { toCleanSlug } from "@/lib/slugs";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -34,6 +35,7 @@ export default function HomePage() {
   usePageMeta("FSOCIETY | Dresses built to stand out", "Discover the latest FSOCIETY styles and shop the current collection.", "/");
   const { data, isLoading, isError, refetch } = useAllProducts("newest");
   const { data: categories, isLoading: categoriesLoading, isError: categoriesError } = useCategories();
+  const { data: realityDomains } = useDomains();
   const reduceMotion = useReducedMotion();
   const products = data?.items ?? EMPTY_PRODUCTS;
   const inStockProducts = useMemo(() => products.filter((p) => p.stock > 0), [products]);
@@ -173,22 +175,27 @@ export default function HomePage() {
   }, [inStockProducts, newArrivals, sareeProducts, sareesForVisit, theEdit]);
 
   const pieceCount = products.length;
+  const dressCount = categoryTiles.find((t) => t.slug === "dress")?.count ?? 0;
 
   return (
-    <div className="relative pb-16">
+    <div className="relative pb-8">
       <DepthStackHero
-        eyebrow="New Collection · Chennai"
-        title="HIT HARD"
-        subtitle="48-hour dispatch · 7-day returns · COD available · Free shipping over ₹1,999."
+        eyebrow="New collection · Chennai"
+        title="Dresses that"
+        italicAccent="hit hard."
+        subtitle="48-hour dispatch from Chennai · 7-day easy returns · COD available · Free shipping over ₹1,999."
         imageUrl="/hero-model.png"
         imageAlt="FSOCIETY interactive mascot"
+        featuredProduct={newArrivals[0] ?? inStockProducts[0] ?? null}
         cta={{ label: "Shop dresses", to: "/shop?category=dress" }}
         secondaryCta={{ label: "Browse all styles", to: "/shop" }}
         offerCode="SEIICHI69"
         offerSummary="₹69 off ₹699+ · Tap to copy"
         specs={[
+          ...(dressCount > 0 ? [{ label: "Dresses", value: String(dressCount) }] : []),
           { label: "In stock", value: String(inStockProducts.length) },
           { label: "Total", value: String(pieceCount) },
+          ...(realityDomains?.length ? [{ label: "Reality topics", value: String(realityDomains.length) }] : []),
         ]}
       />
 
@@ -200,8 +207,8 @@ export default function HomePage() {
             <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
               01 / Categories
             </p>
-            <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.025em] text-[var(--fg)] sm:text-3xl">
-              Shop by category
+            <h2 className="mt-1.5 font-display text-[clamp(2rem,3.6vw,3rem)] font-semibold tracking-[-0.025em] text-[var(--fg)]">
+              Shop by <em>category</em>
             </h2>
           </RevealHeading>
           <Link
@@ -264,24 +271,26 @@ export default function HomePage() {
         <section className="relative z-10 mt-16">
           <SectionRule />
           <div className="mb-6 flex items-end justify-between gap-4">
-            <div>
+            <RevealHeading>
               <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
                 02 / Curated
               </p>
-              <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.025em] text-[var(--fg)] sm:text-3xl">
-                The Edit
+              <h2 className="mt-1.5 font-display text-[clamp(2rem,3.6vw,3rem)] font-semibold tracking-[-0.025em] text-[var(--fg)]">
+                The <em>edit</em>
               </h2>
-            </div>
+            </RevealHeading>
             <Link
               to="/shop?in_stock=1"
-              className="shrink-0 whitespace-nowrap font-mono text-xs font-medium uppercase tracking-[0.1em] text-[var(--fg-soft)] underline-offset-4 hover:text-[var(--fg-accent)] hover:underline"
+              className="link-sweep shrink-0 whitespace-nowrap font-mono text-xs font-medium uppercase tracking-[0.1em] text-[var(--fg-soft)] hover:text-[var(--fg-accent)]"
             >
               View all ↗
             </Link>
           </div>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {theEdit.map((product, idx) => (
-              <ProductCard key={product.id} product={product} specimenIndex={idx + 1} />
+              <RevealBlock key={product.id} delay={idx * 0.06}>
+                <ProductCard product={product} specimenIndex={idx + 1} />
+              </RevealBlock>
             ))}
           </div>
         </section>
@@ -291,18 +300,17 @@ export default function HomePage() {
       <section className="relative z-10 mt-16">
         <SectionRule />
         <div className="mb-6 flex items-end justify-between gap-4">
-          <div>
+          <RevealHeading>
             <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
               03 / Fresh drop
             </p>
-            <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.025em] text-[var(--fg)] sm:text-3xl">
-              New arrivals
+            <h2 className="mt-1.5 font-display text-[clamp(2rem,3.6vw,3rem)] font-semibold tracking-[-0.025em] text-[var(--fg)]">
+              New <em>arrivals</em>
             </h2>
-          </div>
+          </RevealHeading>
           <Link
             to="/shop"
-            data-cursor
-            className="shrink-0 whitespace-nowrap font-mono text-xs font-medium uppercase tracking-[0.1em] text-[var(--fg-soft)] underline-offset-4 hover:text-[var(--fg-accent)] hover:underline"
+            className="link-sweep shrink-0 whitespace-nowrap font-mono text-xs font-medium uppercase tracking-[0.1em] text-[var(--fg-soft)] hover:text-[var(--fg-accent)]"
           >
             View all ↗
           </Link>
@@ -346,7 +354,9 @@ export default function HomePage() {
               className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4"
             >
               {newArrivals.map((product, idx) => (
-                <ProductCard key={product.id} product={product} specimenIndex={idx + 1} />
+                <RevealBlock key={product.id} delay={idx * 0.06}>
+                  <ProductCard product={product} specimenIndex={idx + 1} />
+                </RevealBlock>
               ))}
             </motion.div>
           )}
@@ -357,7 +367,7 @@ export default function HomePage() {
       {sareeCategory && sareesForVisit.length > 0 ? (
         <ProductSection
           eyebrow="04 / Saree edit"
-          title="Timeless drapes. Contemporary attitude."
+          title={<>Timeless drapes. <em>Contemporary attitude.</em></>}
           products={sareesForVisit}
           href={`/shop?category=${encodeURIComponent(sareeCategory.slug)}`}
           linkLabel="View sarees"
@@ -386,12 +396,12 @@ export default function HomePage() {
         />
       ) : null}
 
-      {/* 06 / Editorial media showcase moment — strictly deduplicated from all rails */}
+      {/* 06 / Single deliberate full-bleed Ink editorial band (Paper → Ink → Paper → Ink rhythm) */}
       {editorialProduct?.images[0]?.url ? (
-        <section className="relative z-10 mt-16 overflow-hidden rounded-[4px] border border-[var(--fg-line)] bg-[var(--surface-card)]">
-          <div className="grid items-center md:grid-cols-[1.05fr_0.95fr]">
-            <div className="relative aspect-[4/5] max-h-[520px] w-full overflow-hidden bg-[var(--surface-well)] md:aspect-auto md:h-[460px]">
-              <ScrollParallax offset={24} className="h-[112%] -mt-[6%] w-full">
+        <section className="surface-ink relative z-10 mt-16 mx-[calc(50%-50vw)] w-screen border-y border-[var(--ink-line)] py-12 sm:py-16">
+          <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 sm:px-6 md:grid-cols-[1.05fr_0.95fr] lg:gap-12">
+            <div className="relative aspect-[4/5] max-h-[500px] w-full overflow-hidden rounded-[4px] border border-[var(--ink-line)] bg-[#211e19] md:aspect-auto md:h-[440px]">
+              <ScrollParallax offset={28} className="h-[114%] -mt-[7%] w-full">
                 <RevealMedia className="h-full w-full">
                   <img
                     src={editorialProduct.images[0].url}
@@ -403,33 +413,33 @@ export default function HomePage() {
                 </RevealMedia>
               </ScrollParallax>
             </div>
-            <div className="relative p-7 sm:p-10 lg:p-12">
+            <div className="relative">
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute right-6 top-4 hidden select-none font-display text-7xl font-bold leading-none text-[var(--fg-line)] sm:block"
+                className="pointer-events-none absolute -top-6 right-0 hidden select-none font-display text-8xl font-semibold italic leading-none text-white/[0.06] sm:block"
               >
                 06
               </span>
               <RevealHeading>
-                <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
-                  06 / Editorial
+                <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[#FF4D14]">
+                  06 / Editorial feature
                 </p>
-                <h2 className="mt-2 font-display text-3xl font-bold leading-tight tracking-[-0.025em] text-[var(--fg)] sm:text-4xl">
+                <h2 className="mt-2 font-display text-[clamp(2rem,3.6vw,3.1rem)] font-semibold leading-[1.02] tracking-[-0.025em] text-[#F0EDE1]">
                   {editorialProduct.name}
                 </h2>
               </RevealHeading>
-              <RevealBlock delay={0.08}>
-                <p className="mt-3 max-w-[38ch] text-sm leading-relaxed text-[var(--fg-soft)]">
+              <RevealBlock delay={0.1}>
+                <p className="mt-3 max-w-[38ch] text-sm leading-relaxed text-[#D9D2C2] sm:text-base">
                   Dispatched from Chennai within 48 hours with 7-day returns on unworn pieces and transparent upfront totals.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center gap-4">
                   <Link to={`/product/${toCleanSlug(editorialProduct.slug || editorialProduct.name)}`}>
-                    <Button variant="heat" className="gap-1.5">
+                    <Button variant="heat" className="gap-1.5 rounded-[4px]">
                       <span>View piece</span>
                       <ArrowUpRight size={15} aria-hidden="true" />
                     </Button>
                   </Link>
-                  <span className="font-mono text-sm font-semibold tabular-nums text-[var(--fg)]">
+                  <span className="font-mono text-sm font-semibold tabular-nums text-[#F0EDE1]">
                     ₹{Math.round(Number(editorialProduct.price)).toLocaleString("en-IN")}
                   </span>
                 </div>
@@ -439,19 +449,19 @@ export default function HomePage() {
         </section>
       ) : null}
 
-      {/* 07 / Editorial split — compact, crisp contrast on paper ground */}
+      {/* 07 / Built in Chennai — calm paper band before Ink footer */}
       <section className="relative z-10 mt-16 grid gap-6 rounded-[4px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-6 sm:p-8 md:grid-cols-[1.3fr_auto] md:items-center">
-        <div>
+        <RevealHeading>
           <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
             07 / Built in Chennai
           </p>
-          <h2 className="mt-2 font-display text-2xl font-bold tracking-[-0.025em] text-[var(--fg)] sm:text-3xl">
-            48-hour dispatch, 7-day returns, upfront totals.
+          <h2 className="mt-2 font-display text-[clamp(1.75rem,3vw,2.5rem)] font-semibold tracking-[-0.025em] text-[var(--fg)]">
+            48-hour dispatch, 7-day <em>returns.</em>
           </h2>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--fg-soft)]">
             Every order ships from Chennai (13.08°N 80.27°E) with pincode delivery estimates, body-anatomy sizing, free shipping over ₹1,999 after discounts, and Cash on Delivery (+₹49).
           </p>
-        </div>
+        </RevealHeading>
         <div className="flex flex-wrap gap-2.5">
           <Link
             to="/about"
@@ -467,26 +477,6 @@ export default function HomePage() {
           </Link>
         </div>
       </section>
-
-      {/* Compact closing Ink CTA band (slides cleanly into view) */}
-      <RevealBlock className="mt-14" y={20}>
-      <section className="surface-ink relative z-10 flex flex-col items-start justify-between gap-5 rounded-[6px] border border-[var(--ink-line)] px-6 py-7 sm:flex-row sm:items-center sm:px-8">
-        <div>
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[#FF4D14]">
-            FSOCIETY / Current Drop
-          </p>
-          <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.025em] text-[#F0EDE1] sm:text-3xl">
-            A little less expected. A lot more you.
-          </h2>
-        </div>
-        <Link to="/shop" className="shrink-0">
-          <Button variant="heat" className="gap-1.5">
-            <span>Explore all styles</span>
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </Button>
-        </Link>
-      </section>
-      </RevealBlock>
     </div>
   );
 }
@@ -499,7 +489,7 @@ function ProductSection({
   linkLabel,
 }: {
   eyebrow: string;
-  title: string;
+  title: ReactNode;
   products: Product[];
   href: string;
   linkLabel: string;
@@ -508,24 +498,26 @@ function ProductSection({
     <section className="relative z-10 mt-16">
       <SectionRule />
       <div className="mb-6 flex items-end justify-between gap-4">
-        <div>
+        <RevealHeading>
           <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
             {eyebrow}
           </p>
-          <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.025em] text-[var(--fg)] sm:text-3xl">
+          <h2 className="mt-1.5 font-display text-[clamp(1.75rem,3.2vw,2.75rem)] font-semibold tracking-[-0.025em] text-[var(--fg)]">
             {title}
           </h2>
-        </div>
+        </RevealHeading>
         <Link
           to={href}
-          className="shrink-0 whitespace-nowrap font-mono text-xs font-medium uppercase tracking-[0.1em] text-[var(--fg-soft)] underline-offset-4 hover:text-[var(--fg-accent)] hover:underline"
+          className="link-sweep shrink-0 whitespace-nowrap font-mono text-xs font-medium uppercase tracking-[0.1em] text-[var(--fg-soft)] hover:text-[var(--fg-accent)]"
         >
           {linkLabel} ↗
         </Link>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-        {products.map((product) => (
-          <ProductCard key={product.id} product={product} />
+        {products.map((product, idx) => (
+          <RevealBlock key={product.id} delay={idx * 0.06}>
+            <ProductCard product={product} />
+          </RevealBlock>
         ))}
       </div>
     </section>

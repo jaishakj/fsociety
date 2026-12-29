@@ -56,7 +56,7 @@ export function SizeChoiceDialog() {
             >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 id="size-dialog-title" className="font-display text-2xl font-bold text-[var(--fg)]">
+                <h2 id="size-dialog-title" className="font-display text-2xl font-semibold text-[var(--fg)]">
                   Choose your size
                 </h2>
                 <p className="mt-2 text-sm leading-6 text-[var(--fg-muted)]">

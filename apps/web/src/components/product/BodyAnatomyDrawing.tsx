@@ -87,7 +87,7 @@ function DimensionGuide({
         textAnchor={spec.align ?? "start"}
         fill={isActive ? "var(--color-signal)" : "var(--color-paper)"}
         fontSize="9.5"
-        fontFamily="JetBrains Mono, ui-monospace, monospace"
+        fontFamily="IBM Plex Mono, ui-monospace, monospace"
         fontWeight={isActive ? "600" : "500"}
       >
         {spec.label}
@@ -98,7 +98,7 @@ function DimensionGuide({
         textAnchor={spec.align ?? "start"}
         fill={isActive ? "var(--color-paper)" : "var(--color-steel)"}
         fontSize="8.5"
-        fontFamily="JetBrains Mono, ui-monospace, monospace"
+        fontFamily="IBM Plex Mono, ui-monospace, monospace"
       >
         {valueText}
       </text>
@@ -326,7 +326,7 @@ export function BodyAnatomyDrawing({
               fill="var(--color-panel)"
               fillOpacity="0.7"
             />
-            <text x="220" y="210" textAnchor="middle" fill="var(--color-steel)" fontSize="8" fontFamily="JetBrains Mono, monospace">
+            <text x="220" y="210" textAnchor="middle" fill="var(--color-steel)" fontSize="8" fontFamily="IBM Plex Mono, monospace">
               0.80 m
             </text>
           </g>

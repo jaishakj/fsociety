@@ -572,28 +572,42 @@ select,
   font-family: var(--font-display);
   font-weight: 600;
   font-optical-sizing: auto;
-  font-feature-settings: "liga" 1, "dlig" 1, "kern" 1;
+  font-variation-settings: "SOFT" 0, "WONK" 0;
+  font-feature-settings: "liga" 1, "kern" 1;
   letter-spacing: -0.025em;
-  line-height: 1.05;
+  line-height: 1.02;
   text-wrap: balance;
   min-width: 0;
   overflow-wrap: break-word;
 }
 
+.font-display em,
+.font-display-accent {
+  font-style: italic;
+  font-variation-settings: "SOFT" 0, "WONK" 1;
+  color: var(--fg-accent);
+}
+
+.font-wordmark {
+  font-family: var(--font-body);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
 h1.font-display {
   letter-spacing: -0.032em;
-  line-height: 1;
+  line-height: 0.98;
 }
 
 h2.font-display {
   letter-spacing: -0.024em;
-  line-height: 1.08;
+  line-height: 1.05;
 }
 
 h3.font-display {
   font-weight: 600;
-  letter-spacing: -0.014em;
-  line-height: 1.18;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
 }
 
 .font-mono,

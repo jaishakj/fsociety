@@ -111,7 +111,7 @@ interface DrawBackend {
   text: (ch: string, x: number, y: number, s: number, col: string) => void;
 }
 
-const FONT_STACK = '"Playfair Display", Georgia, serif';
+const FONT_STACK = '"Fraunces", Georgia, serif';
 
 export const ROSE_NOIR_BG = "#171512";
 export const ROSE_NOIR_COLORS: TypeGardenColors = {
@@ -410,7 +410,7 @@ export class TypeGardenEngine {
         g.fillRect(x, y, w, h);
       },
       text: (ch, x, y, S, col) => {
-        g.font = `700 ${S}px ${FONT_STACK}`;
+        g.font = `italic 600 ${S}px ${FONT_STACK}`;
         g.textAlign = "center";
         g.textBaseline = "alphabetic";
         g.fillStyle = col;
@@ -480,7 +480,7 @@ export class TypeGardenEngine {
   // ---------- layout ----------
   private mw(ch: string): number {
     if (this.cache[ch] != null) return this.cache[ch];
-    this.g.font = `700 100px ${FONT_STACK}`;
+    this.g.font = `italic 600 100px ${FONT_STACK}`;
     let w = this.g.measureText(ch).width / 100;
     if (ch === " ") w *= 1.4;
     this.cache[ch] = w;

@@ -36,11 +36,12 @@ export default function RealityHomePage() {
     <div className="pb-16">
       <DepthStackHero
         eyebrow="Human Reality"
-        title="KNOW REAL"
+        title="Knowledge made"
+        italicAccent="real."
         subtitle="A source-backed map of how people and the world actually work. Concepts, not opinions — every claim traces back to a source, every evidence level stated plainly."
         imageUrl="/reality-hero.jpg"
         specs={[
-          { label: "Topics", value: String(domains?.length ?? 9) },
+          { label: "Topics", value: String(domains?.length ?? 11) },
           { label: "Concepts", value: String(totalConcepts) },
         ]}
       />
@@ -56,7 +57,7 @@ export default function RealityHomePage() {
             <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
               <Sparkles size={12} aria-hidden="true" /> Concept of the day
             </span>
-            <h2 className="mt-2 font-display text-2xl font-bold text-[var(--fg)] group-hover:text-[var(--fg-accent)]">
+            <h2 className="mt-2 font-display text-2xl font-semibold text-[var(--fg)] group-hover:text-[var(--fg-accent)]">
               {conceptOfTheDay.title}
             </h2>
             <p className="mt-2 line-clamp-2 text-sm text-[var(--fg-soft)]">
@@ -80,7 +81,7 @@ export default function RealityHomePage() {
           </div>
           <div className="mt-4 flex items-center justify-between gap-4">
             <div>
-              <p className="font-display text-4xl font-bold text-[var(--fg)] tabular-nums">
+              <p className="font-display text-4xl font-semibold text-[var(--fg)] tabular-nums">
                 <MotionNumber value={readSlugs.length} variant="count-up" grouping={false} />
               </p>
               <p className="mt-1 text-xs text-[var(--fg-muted)]">
@@ -121,7 +122,7 @@ export default function RealityHomePage() {
         <section className="mt-12 pt-8">
           <SpecimenRule className="mb-8" />
           <RevealHeading>
-            <h2 className="font-display text-2xl font-bold text-[var(--fg)]">Topics</h2>
+            <h2 className="font-display text-2xl font-semibold text-[var(--fg)]">Topics</h2>
           </RevealHeading>
           <RevealBlock delay={0.05} className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
             {domains.map((domain) => (
@@ -141,7 +142,7 @@ export default function RealityHomePage() {
         <SpecimenRule className="mb-8" />
         <div className="mb-6 flex items-center justify-between">
           <RevealHeading>
-            <h2 className="font-display text-2xl font-bold text-[var(--fg)]">Explore concepts</h2>
+            <h2 className="font-display text-2xl font-semibold text-[var(--fg)]">Explore concepts</h2>
           </RevealHeading>
           <Link
             to="/reality/concepts"
