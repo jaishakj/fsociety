@@ -3,7 +3,7 @@ import { Bookmark, Tag, Truck, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
-import { MotionNumber, MotionProgress } from "@/components/motion/MotionNumber";
+import { MotionProgress } from "@/components/motion/MotionNumber";
 import { Mascot } from "@/components/mascot/Mascot";
 import { PlusMinusIcon } from "@/components/shared/MorphIcons";
 import { Button } from "@/components/ui/Button";
@@ -135,7 +135,9 @@ export function CartDrawer() {
                   ) : (
                     <>
                       Add{" "}
-                      <MotionNumber value={totals.remainingForFreeShipping} variant="digit-roll" prefix="₹" />{" "}
+                      <span className="font-mono font-semibold tabular-nums">
+                        {formatINR(totals.remainingForFreeShipping)}
+                      </span>{" "}
                       more for free shipping
                     </>
                   )}
@@ -388,21 +390,25 @@ export function CartDrawer() {
 
               <div className="flex items-center justify-between text-xs text-[var(--fg-muted)]">
                 <span>Subtotal</span>
-                <MotionNumber value={totals.subtotal} variant="digit-roll" prefix="₹" className="font-mono font-semibold text-[var(--fg)]" />
+                <span className="font-mono font-semibold tabular-nums text-[var(--fg)]">
+                  {formatINR(totals.subtotal)}
+                </span>
               </div>
               {totals.discount > 0 ? (
                 <div className="flex items-center justify-between text-xs text-[var(--fg-accent)]">
                   <span>Promo ({totals.appliedPromoCode})</span>
-                  <span className="font-mono font-semibold">−{formatINR(totals.discount)}</span>
+                  <span className="font-mono font-semibold tabular-nums">−{formatINR(totals.discount)}</span>
                 </div>
               ) : null}
               <div className="flex items-center justify-between text-xs text-[var(--fg-muted)]">
                 <span>Shipping</span>
-                <span className="font-mono font-medium text-[var(--fg)]">{totals.shippingFee === 0 ? "Free" : formatINR(totals.shippingFee)}</span>
+                <span className="font-mono font-medium tabular-nums text-[var(--fg)]">{totals.shippingFee === 0 ? "Free" : formatINR(totals.shippingFee)}</span>
               </div>
               <div className="flex items-center justify-between border-t border-[var(--fg-line)] pt-2.5 text-sm font-semibold text-[var(--fg)]">
                 <span>Estimated total</span>
-                <MotionNumber value={totals.grandTotal} variant="digit-roll" prefix="₹" className="font-mono text-base font-bold text-[var(--fg)]" />
+                <span className="font-mono text-base font-bold tabular-nums text-[var(--fg)]">
+                  {formatINR(totals.grandTotal)}
+                </span>
               </div>
               <Link
                 to="/checkout"

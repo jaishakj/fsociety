@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 
 import { DepthStackHero } from "@/components/hero/DepthStackHero";
 import { MotionNumber, MotionRing, MotionTally } from "@/components/motion/MotionNumber";
+import { RevealBlock, RevealHeading, SpecimenRule } from "@/components/motion/ScrollPrimitives";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useRealityProgressStore } from "@/stores/realityProgressStore";
 import { ConceptCard } from "../components/ConceptCard";
@@ -117,30 +118,34 @@ export default function RealityHomePage() {
       </section>
 
       {domains && domains.length > 0 ? (
-        <section className="mt-12 border-t border-[var(--fg-line)] pt-8">
-          <h2 className="font-display text-2xl font-bold text-[var(--fg)]">Topics</h2>
-          <div className="mt-4 flex flex-wrap gap-2">
+        <section className="mt-12 pt-8">
+          <SpecimenRule className="mb-8" />
+          <RevealHeading>
+            <h2 className="font-display text-2xl font-bold text-[var(--fg)]">Topics</h2>
+          </RevealHeading>
+          <RevealBlock delay={0.05} className="mt-4 flex flex-wrap gap-2">
             {domains.map((domain) => (
               <Link
                 key={domain.id}
                 to={`/reality/topics/${domain.slug}`}
-                data-cursor
                 className="rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] px-3.5 py-2 text-xs font-medium text-[var(--fg-soft)] transition-colors hover:border-[var(--fg-line-strong)] hover:text-[var(--fg)]"
               >
                 {domain.name}
               </Link>
             ))}
-          </div>
+          </RevealBlock>
         </section>
       ) : null}
 
-      <section className="mt-12 border-t border-[var(--fg-line)] pt-8">
+      <section className="mt-12 pt-8">
+        <SpecimenRule className="mb-8" />
         <div className="mb-6 flex items-center justify-between">
-          <h2 className="font-display text-2xl font-bold text-[var(--fg)]">Recent concepts</h2>
+          <RevealHeading>
+            <h2 className="font-display text-2xl font-bold text-[var(--fg)]">Recent concepts</h2>
+          </RevealHeading>
           <Link
             to="/reality/concepts"
-            data-cursor
-            className="font-mono text-xs font-medium uppercase tracking-[0.1em] text-[var(--fg-soft)] hover:text-[var(--fg-accent)]"
+            className="link-sweep font-mono text-xs font-medium uppercase tracking-[0.1em] text-[var(--fg-soft)] hover:text-[var(--fg-accent)]"
           >
             View all ↗
           </Link>

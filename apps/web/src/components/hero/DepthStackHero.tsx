@@ -1,13 +1,15 @@
-import { motion } from "motion/react";
+import { motion, useScroll, useTransform } from "motion/react";
 import { ArrowUpRight, Check } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { InteractiveHeroMascot } from "@/components/mascot/InteractiveHeroMascot";
 import { InteractiveRealityMascot } from "@/components/mascot/InteractiveRealityMascot";
+import { Magnetic } from "@/components/interactions/Magnetic";
 import { MotionNumber } from "@/components/motion/MotionNumber";
 import { MOTION_EASE } from "@/components/motion/motionTokens";
 import { Button } from "@/components/ui/Button";
+import { useCoarsePointer } from "@/hooks/useCoarsePointer";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 interface DepthStackHeroProps {
@@ -24,10 +26,9 @@ interface DepthStackHeroProps {
 }
 
 /**
- * Compact, above-the-fold two-column Ink hero sitting on the Paper Cream ground.
- * - Desktop: headline/CTAs/stats left, mascot head-to-feet right, fits inside 100svh.
- * - Mobile (360–390px): compact stacked grid so headline, CTA, and mascot all show in the first screen.
- * - Headline words stagger up once; stats count up with animated orange underline.
+ * Compact above-the-fold two-column Ink hero sitting on the Paper Cream ground.
+ * Includes subtle scroll parallax (headline vs mascot vs faint background index),
+ * capped to stay fully visible & uncropped on desktop and mobile.
  */
 export function DepthStackHero({
   eyebrow,
@@ -41,8 +42,20 @@ export function DepthStackHero({
   offerCode,
   offerSummary,
 }: DepthStackHeroProps) {
+  const sectionRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
+  const coarse = useCoarsePointer();
   const [copied, setCopied] = useState(false);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+  // Gentle differential travel: bg slowest, headline slight lift, mascot stays crisp & uncropped
+  const travel = reduceMotion ? 0 : coarse ? 8 : 22;
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, travel * 0.65]);
+  const mascotY = useTransform(scrollYProgress, [0, 1], [0, -travel * 0.45]);
+  const ghostY = useTransform(scrollYProgress, [0, 1], [0, travel * 1.4]);
 
   const handleCopyOffer = async () => {
     if (!offerCode) return;
@@ -61,11 +74,24 @@ export function DepthStackHero({
 
   return (
     <section
+      ref={sectionRef}
       className="surface-ink hud-frame relative mt-3 overflow-hidden rounded-[6px] border border-[var(--ink-line)] px-5 py-6 sm:mt-5 sm:px-8 sm:py-8 lg:px-12 lg:py-9"
     >
+      {/* Subtle oversized background specimen numeral drifting slower than foreground */}
+      <motion.span
+        aria-hidden="true"
+        style={reduceMotion ? undefined : { y: ghostY }}
+        className="pointer-events-none absolute -bottom-8 left-6 hidden select-none font-display text-[11rem] font-bold leading-none tracking-[-0.05em] text-white/[0.03] lg:block will-change-transform"
+      >
+        {isRealityMascot ? "02" : "01"}
+      </motion.span>
+
       <div className="relative z-10 grid grid-cols-1 items-center gap-5 sm:gap-7 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
         {/* Left column: copy, CTAs, offer tag, specs */}
-        <div className="flex flex-col items-start">
+        <motion.div
+          style={reduceMotion ? undefined : { y: copyY }}
+          className="flex flex-col items-start will-change-transform"
+        >
           {eyebrow ? (
             <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-[#FF4D14]">
               {eyebrow}
@@ -76,12 +102,12 @@ export function DepthStackHero({
             {words.map((word, idx) => (
               <motion.span
                 key={`${word}-${idx}`}
-                initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+                initial={reduceMotion ? false : { opacity: 0.25, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={
                   reduceMotion
                     ? { duration: 0 }
-                    : { duration: 0.42, delay: idx * 0.08, ease: MOTION_EASE.outCubic }
+                    : { duration: 0.42, delay: idx * 0.07, ease: MOTION_EASE.outCubic }
                 }
                 className="mr-[0.22em] inline-block"
               >
@@ -91,10 +117,10 @@ export function DepthStackHero({
           </h1>
 
           <motion.p
-            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+            initial={reduceMotion ? false : { opacity: 0.3, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={
-              reduceMotion ? { duration: 0 } : { duration: 0.36, delay: 0.14, ease: MOTION_EASE.outCubic }
+              reduceMotion ? { duration: 0 } : { duration: 0.36, delay: 0.12, ease: MOTION_EASE.outCubic }
             }
             className="mt-2.5 max-w-[42ch] text-sm leading-relaxed text-[#D9D2C2] sm:text-base"
           >
@@ -104,21 +130,24 @@ export function DepthStackHero({
           {(cta || secondaryCta) ? (
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
               {cta ? (
-                <Link to={cta.to} data-cursor>
-                  <Button variant="heat" className="gap-1.5">
-                    <span>{cta.label}</span>
-                    <ArrowUpRight size={16} aria-hidden="true" />
-                  </Button>
-                </Link>
+                <Magnetic strength={5}>
+                  <Link to={cta.to}>
+                    <Button variant="heat" className="gap-1.5">
+                      <span>{cta.label}</span>
+                      <ArrowUpRight size={16} aria-hidden="true" />
+                    </Button>
+                  </Link>
+                </Magnetic>
               ) : null}
               {secondaryCta ? (
-                <Link
-                  to={secondaryCta.to}
-                  data-cursor
-                  className="inline-flex min-h-11 items-center rounded-[6px] border border-[rgba(240,237,225,0.28)] bg-transparent px-5 text-sm font-medium text-[#F0EDE1] transition-colors hover:border-[#F0EDE1] hover:bg-white/10"
-                >
-                  {secondaryCta.label}
-                </Link>
+                <Magnetic strength={4}>
+                  <Link
+                    to={secondaryCta.to}
+                    className="inline-flex min-h-11 items-center rounded-[6px] border border-[rgba(240,237,225,0.28)] bg-transparent px-5 text-sm font-medium text-[#F0EDE1] transition-colors hover:border-[#F0EDE1] hover:bg-white/10"
+                  >
+                    {secondaryCta.label}
+                  </Link>
+                </Magnetic>
               ) : null}
             </div>
           ) : null}
@@ -128,7 +157,7 @@ export function DepthStackHero({
               type="button"
               onClick={handleCopyOffer}
               aria-label={`Copy promo code ${offerCode}`}
-              className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-[6px] border border-[#FF4D14]/45 bg-[#FFE7DB] px-3 py-1.5 font-mono text-xs text-[#171512] transition-transform hover:scale-[1.01] active:scale-[0.98]"
+              className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-[6px] border border-[#FF4D14]/45 bg-[#FFE7DB] px-3 py-1.5 font-mono text-xs text-[#171512] transition-transform active:scale-[0.98]"
             >
               <span className="inline-flex items-center gap-1 font-semibold text-[#B83107]">
                 {copied ? (
@@ -167,7 +196,7 @@ export function DepthStackHero({
                         transition={
                           reduceMotion
                             ? { duration: 0 }
-                            : { duration: 0.55, delay: 0.25, ease: MOTION_EASE.outCubic }
+                            : { duration: 0.52, delay: 0.22, ease: MOTION_EASE.outCubic }
                         }
                         className="absolute inset-x-0 -bottom-0.5 h-[2px] origin-left bg-[#FF4D14]"
                       />
@@ -177,11 +206,14 @@ export function DepthStackHero({
               })}
             </div>
           ) : null}
-        </div>
+        </motion.div>
 
         {/* Right column: mascot fully visible head-to-feet inside the hero */}
         {imageUrl ? (
-          <div className="relative mx-auto flex h-[280px] w-full max-w-[260px] items-center justify-center sm:h-[340px] sm:max-w-[300px] lg:h-[min(460px,calc(100svh-14rem))] lg:max-w-[360px]">
+          <motion.div
+            style={reduceMotion ? undefined : { y: mascotY }}
+            className="relative mx-auto flex h-[280px] w-full max-w-[260px] items-center justify-center sm:h-[340px] sm:max-w-[300px] lg:h-[min(460px,calc(100svh-14rem))] lg:max-w-[360px] will-change-transform"
+          >
             {isHeroMascot ? (
               <InteractiveHeroMascot title={title} />
             ) : isRealityMascot ? (
@@ -198,7 +230,7 @@ export function DepthStackHero({
                 draggable={false}
               />
             )}
-          </div>
+          </motion.div>
         ) : null}
       </div>
     </section>

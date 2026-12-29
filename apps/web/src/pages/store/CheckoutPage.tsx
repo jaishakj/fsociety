@@ -13,7 +13,6 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { useCustomerAuth } from "@/auth/customerAuth";
 import { getShippingProfile, type ShippingProfile } from "@/auth/shippingProfile";
-import { MotionNumber } from "@/components/motion/MotionNumber";
 import { PaymentBadges } from "@/components/shared/PaymentBadges";
 import { Button } from "@/components/ui/Button";
 import { extractApiErrorMessage } from "@/lib/apiError";
@@ -883,7 +882,7 @@ export default function CheckoutPage() {
             <div className="mt-6 space-y-2 border-t border-[var(--line)] pt-4 text-xs">
               <div className="flex items-center justify-between text-[var(--muted)]">
                 <span>Subtotal</span>
-                <MotionNumber value={totals.subtotal} variant="digit-roll" prefix="₹" className="font-mono text-[var(--ink)]" />
+                <span className="font-mono tabular-nums text-[var(--ink)]">{formatINR(totals.subtotal)}</span>
               </div>
               {totals.discount > 0 ? (
                 <div className="flex items-center justify-between text-[var(--orange-deep)]">
@@ -909,8 +908,8 @@ export default function CheckoutPage() {
               ) : null}
               <div className="flex items-center justify-between border-t border-[var(--line)] pt-3 text-base font-medium">
                 <span className="text-[var(--ink)]">Order total</span>
-                <span className="font-mono text-lg font-semibold text-[var(--ink)]">
-                  <MotionNumber value={totals.grandTotal} variant="digit-roll" prefix="₹" />
+                <span className="font-mono text-lg font-semibold tabular-nums text-[var(--ink)]">
+                  {formatINR(totals.grandTotal)}
                 </span>
               </div>
             </div>

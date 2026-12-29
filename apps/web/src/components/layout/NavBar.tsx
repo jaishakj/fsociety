@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useScroll } from "motion/react";
 import { Heart, Search, ShoppingBag, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
@@ -44,8 +44,10 @@ export function NavBar() {
   const reduceMotion = useReducedMotion();
   const customerAuth = useCustomerAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const navigatingCloseRef = useRef(false);
   const location = useLocation();
+  const { scrollYProgress } = useScroll();
 
   const dialogRef = useDialogFocusRestore<HTMLDivElement>(
     mobileOpen,
@@ -81,21 +83,28 @@ export function NavBar() {
               <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#FF4D14]" />
             </Link>
 
-            <nav aria-label="Primary navigation" className="hidden items-center gap-4 text-xs font-medium md:flex">
+            <nav
+              aria-label="Primary navigation"
+              className="hidden items-center gap-4 text-xs font-medium md:flex"
+              onMouseLeave={() => setHoveredNav(null)}
+            >
               {NAV_LINKS.filter((link) => link.label !== "Wishlist").map((link) => {
                 const active = isNavLinkActive(link.to, location.pathname, location.search);
                 const isCore = link.label === "Home" || link.label === "Shop" || link.label === "Reality";
+                const showUnderline = hoveredNav ? hoveredNav === link.to : active;
                 return (
                   <Link
                     key={link.to}
                     to={link.to}
-                    data-cursor
+                    onMouseEnter={() => setHoveredNav(link.to)}
+                    onFocus={() => setHoveredNav(link.to)}
+                    onBlur={() => setHoveredNav(null)}
                     className={`relative whitespace-nowrap py-1.5 transition-colors ${
                       isCore ? "inline-block" : "hidden lg:inline-block"
                     } ${active ? "text-[var(--fg)]" : "text-[var(--fg-soft)] hover:text-[var(--fg)]"}`}
                   >
                     {link.label}
-                    {active ? (
+                    {showUnderline ? (
                       <motion.span
                         layoutId="nav-active-underline"
                         transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 38 }}
@@ -196,6 +205,13 @@ export function NavBar() {
             </button>
           </div>
         </div>
+        {!reduceMotion ? (
+          <motion.div
+            aria-hidden="true"
+            style={{ scaleX: scrollYProgress }}
+            className="h-[2px] w-full origin-left bg-[#FF4D14]"
+          />
+        ) : null}
       </header>
 
       <AnimatePresence>

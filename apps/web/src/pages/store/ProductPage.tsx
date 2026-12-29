@@ -417,19 +417,29 @@ export default function ProductPage() {
             </div>
           ) : null}
 
-          <div className="relative min-w-0 flex-1 overflow-hidden rounded-2xl border border-white/10 bg-[var(--color-panel)]">
+          <div
+            style={{ viewTransitionName: "active-product-media" }}
+            className="relative min-w-0 flex-1 overflow-hidden rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)]"
+          >
             {activeImage ? (
               <button
                 type="button"
                 onClick={() => setGalleryOpen(true)}
                 aria-label={`Zoom image of ${product.name}`}
-                className="block w-full"
+                className="relative block aspect-[4/5] max-h-[70vh] w-full overflow-hidden"
               >
-                <img
-                  src={activeImage.url}
-                  alt={activeImage.alt ?? product.name}
-                  className="max-h-[70vh] w-full object-contain object-center"
-                />
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.img
+                    key={activeImage.id ?? activeImage.url}
+                    src={activeImage.url}
+                    alt={activeImage.alt ?? product.name}
+                    initial={reduceMotion ? false : { opacity: 0.35, scale: 1.02 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={reduceMotion ? { opacity: 0 } : { opacity: 0.25, scale: 0.99 }}
+                    transition={reduceMotion ? { duration: 0.08 } : { duration: 0.22, ease: [0.215, 0.61, 0.355, 1] }}
+                    className="h-full w-full object-contain object-center"
+                  />
+                </AnimatePresence>
               </button>
             ) : (
               <div className="flex h-[520px] items-center justify-center px-6 text-center text-sm text-[var(--color-steel)]">

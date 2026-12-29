@@ -1,13 +1,17 @@
+import { motion } from "motion/react";
 import { ArrowUp, Instagram, Mail, Phone } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { Mascot } from "@/components/mascot/Mascot";
+import { MOTION_EASE } from "@/components/motion/motionTokens";
 import { PaymentBadges } from "@/components/shared/PaymentBadges";
 import { storeMeta } from "@/config/storeMeta";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 export function Footer() {
   const [scrollProgress, setScrollProgress] = useState(0);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const onScroll = () => {
@@ -29,7 +33,13 @@ export function Footer() {
   const circ = 2 * Math.PI * r;
 
   return (
-    <footer className="surface-ink mt-16 border-t border-[var(--ink-line)] text-sm text-[var(--ink-muted)]">
+    <motion.footer
+      initial={reduceMotion ? false : { y: 14, opacity: 0.7 }}
+      whileInView={{ y: 0, opacity: 1 }}
+      viewport={{ once: true, amount: "some" }}
+      transition={reduceMotion ? { duration: 0.01 } : { duration: 0.44, ease: MOTION_EASE.outCubic }}
+      className="surface-ink mt-16 border-t border-[var(--ink-line)] text-sm text-[var(--ink-muted)]"
+    >
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid grid-cols-2 gap-8 md:grid-cols-[1.5fr_0.8fr_0.9fr_1.4fr_0.9fr]">
           <div className="col-span-2 md:col-span-1">
@@ -208,6 +218,6 @@ export function Footer() {
           </div>
         </div>
       </div>
-    </footer>
+    </motion.footer>
   );
 }

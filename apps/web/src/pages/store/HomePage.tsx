@@ -7,12 +7,13 @@ import { ProductGridSkeleton } from "@/components/feedback/Skeleton";
 import { DepthStackHero } from "@/components/hero/DepthStackHero";
 import { ProductShowcaseSlider } from "@/components/home/ProductShowcaseSlider";
 import { MotionNumber } from "@/components/motion/MotionNumber";
-import { MOTION_EASE } from "@/components/motion/motionTokens";
+import { RevealBlock, RevealHeading, RevealMedia, ScrollParallax, SpecimenRule } from "@/components/motion/ScrollPrimitives";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { useAllProducts, useCategories } from "@/hooks/useProducts";
 import { formatCategoryLabel } from "@/lib/categoryLabels";
+import { toCleanSlug } from "@/lib/slugs";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { rankPersonalizedProducts } from "@/lib/recommendations";
@@ -26,17 +27,7 @@ const RAIL_SIZE = 4;
 
 /** Animated specimen rule that draws left-to-right once on scroll into view. */
 function SectionRule() {
-  const reduceMotion = useReducedMotion();
-  return (
-    <motion.div
-      aria-hidden="true"
-      initial={reduceMotion ? false : { scaleX: 0 }}
-      whileInView={{ scaleX: 1 }}
-      viewport={{ once: true, amount: "some" }}
-      transition={reduceMotion ? { duration: 0 } : { duration: 0.55, ease: MOTION_EASE.outCubic }}
-      className="mb-8 h-[1px] w-full origin-left bg-[var(--fg-line)]"
-    />
-  );
+  return <SpecimenRule className="mb-8" />;
 }
 
 export default function HomePage() {
@@ -181,26 +172,26 @@ export default function HomePage() {
       <section className="relative z-10 mt-14 sm:mt-16">
         <SectionRule />
         <div className="mb-6 flex items-end justify-between gap-4">
-          <div>
+          <RevealHeading>
             <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
               01 / Categories
             </p>
             <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.025em] text-[var(--fg)] sm:text-3xl">
               Shop by category
             </h2>
-          </div>
+          </RevealHeading>
           <Link
             to="/shop"
-            className="shrink-0 whitespace-nowrap font-mono text-xs font-medium uppercase tracking-[0.1em] text-[var(--fg-soft)] underline-offset-4 hover:text-[var(--fg-accent)] hover:underline"
+            className="link-sweep shrink-0 whitespace-nowrap font-mono text-xs font-medium uppercase tracking-[0.1em] text-[var(--fg-soft)] hover:text-[var(--fg-accent)]"
           >
             All styles ↗
           </Link>
         </div>
         {categoryTiles.length ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-            {categoryTiles.map((tile) => (
+            {categoryTiles.map((tile, idx) => (
+              <RevealMedia key={tile.id} delay={idx * 0.045} className="rounded-[6px]">
               <Link
-                key={tile.id}
                 to={`/shop?category=${encodeURIComponent(tile.slug)}`}
                 className="group relative flex aspect-[4/5] items-end overflow-hidden rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-4 transition-colors hover:border-[var(--fg-line-strong)]"
               >
@@ -232,6 +223,7 @@ export default function HomePage() {
                   </span>
                 </div>
               </Link>
+              </RevealMedia>
             ))}
           </div>
         ) : (
@@ -403,8 +395,62 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Compact closing Ink CTA band (no dead black slab!) */}
-      <section className="surface-ink relative z-10 mt-14 flex flex-col items-start justify-between gap-5 rounded-[6px] border border-[var(--ink-line)] px-6 py-7 sm:flex-row sm:items-center sm:px-8">
+      {/* Editorial media showcase moment — existing real photography + in-frame parallax */}
+      {sareesForVisit[0]?.images[0]?.url ? (
+        <section className="relative z-10 mt-16 overflow-hidden rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)]">
+          <div className="grid items-center md:grid-cols-[1.05fr_0.95fr]">
+            <div className="relative aspect-[4/5] max-h-[520px] w-full overflow-hidden bg-[var(--surface-well)] md:aspect-auto md:h-[460px]">
+              <ScrollParallax offset={24} className="h-[112%] -mt-[6%] w-full">
+                <RevealMedia className="h-full w-full">
+                  <img
+                    src={sareesForVisit[0].images[0].url}
+                    alt={sareesForVisit[0].name}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover object-top"
+                  />
+                </RevealMedia>
+              </ScrollParallax>
+            </div>
+            <div className="relative p-7 sm:p-10 lg:p-12">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-6 top-4 hidden select-none font-display text-7xl font-bold leading-none text-[var(--fg-line)] sm:block"
+              >
+                04
+              </span>
+              <RevealHeading>
+                <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
+                  Editorial / In stock now
+                </p>
+                <h2 className="mt-2 font-display text-3xl font-bold leading-tight tracking-[-0.025em] text-[var(--fg)] sm:text-4xl">
+                  {sareesForVisit[0].name}
+                </h2>
+              </RevealHeading>
+              <RevealBlock delay={0.08}>
+                <p className="mt-3 max-w-[38ch] text-sm leading-relaxed text-[var(--fg-soft)]">
+                  Draped to command the room without saying a word. Dispatched from Chennai with transparent upfront totals.
+                </p>
+                <div className="mt-6 flex flex-wrap items-center gap-4">
+                  <Link to={`/product/${toCleanSlug(sareesForVisit[0].slug || sareesForVisit[0].name)}`}>
+                    <Button variant="heat" className="gap-1.5">
+                      <span>View piece</span>
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                    </Button>
+                  </Link>
+                  <span className="font-mono text-sm font-semibold tabular-nums text-[var(--fg)]">
+                    ₹{Math.round(Number(sareesForVisit[0].price)).toLocaleString("en-IN")}
+                  </span>
+                </div>
+              </RevealBlock>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {/* Compact closing Ink CTA band (slides cleanly into view) */}
+      <RevealBlock className="mt-14" y={20}>
+      <section className="surface-ink relative z-10 flex flex-col items-start justify-between gap-5 rounded-[6px] border border-[var(--ink-line)] px-6 py-7 sm:flex-row sm:items-center sm:px-8">
         <div>
           <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[#FF4D14]">
             FSOCIETY / Current Drop
@@ -420,6 +466,7 @@ export default function HomePage() {
           </Button>
         </Link>
       </section>
+      </RevealBlock>
     </div>
   );
 }
