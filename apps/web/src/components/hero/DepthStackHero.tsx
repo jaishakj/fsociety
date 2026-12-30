@@ -72,6 +72,7 @@ export function DepthStackHero({
   });
   const travel = reduceMotion ? 0 : coarse ? 12 : 34;
   const copyY = useTransform(scrollYProgress, [0, 1], [0, travel * 0.55]);
+  const copyOpacity = useTransform(scrollYProgress, [0, 0.85], [1, reduceMotion ? 1 : 0.2]);
   const mascotY = useTransform(scrollYProgress, [0, 1], [0, -travel * 0.45]);
   const ghostY = useTransform(scrollYProgress, [0, 1], [0, travel * 1.4]);
 
@@ -106,7 +107,7 @@ export function DepthStackHero({
       <div className="relative z-10 grid grid-cols-1 items-center gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10">
         {/* Left column: Fraunces sentence-case headline + italic accent, proof line, CTAs, stats */}
         <motion.div
-          style={reduceMotion ? undefined : { y: copyY }}
+          style={reduceMotion ? undefined : { y: copyY, opacity: copyOpacity }}
           className="flex flex-col items-start will-change-transform"
         >
           {eyebrow ? (

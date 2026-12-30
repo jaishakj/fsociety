@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useScroll } from "motion/react";
+import { AnimatePresence, motion, useScroll, useTransform } from "motion/react";
 import {
   ArrowUpRight,
   ChevronRight,
@@ -70,7 +70,9 @@ export function NavBar() {
   const reduceMotion = useReducedMotion();
   const customerAuth = useCustomerAuth();
   const location = useLocation();
-  const { scrollYProgress } = useScroll();
+  const { scrollYProgress, scrollY } = useScroll();
+  const isHome = location.pathname === "/";
+  const wordmarkScale = useTransform(scrollY, [0, 260], [isHome && !reduceMotion ? 1.07 : 1, 1]);
 
   const { data: categories } = useCategories();
   const { data: allProductsData } = useAllProducts("newest");
@@ -460,8 +462,13 @@ export function NavBar() {
                   onClick={() => closePanel(false)}
                   className="font-wordmark inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-lg text-[var(--fg)]"
                 >
-                  <span>FSOCIETY</span>
-                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#FF4D14]" />
+                  <motion.span
+                    style={isHome && !reduceMotion ? { scale: wordmarkScale, transformOrigin: "left center" } : undefined}
+                    className="inline-flex items-center gap-1 will-change-transform"
+                  >
+                    <span>FSOCIETY</span>
+                    <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#FF4D14]" />
+                  </motion.span>
                 </Link>
 
                 {/* Primary desktop & tablet navigation (md+ / 768px+) */}

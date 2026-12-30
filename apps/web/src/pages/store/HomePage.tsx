@@ -6,7 +6,6 @@ import { Link } from "react-router-dom";
 import { ProductGridSkeleton } from "@/components/feedback/Skeleton";
 import { DepthStackHero } from "@/components/hero/DepthStackHero";
 import { ProductShowcaseSlider } from "@/components/home/ProductShowcaseSlider";
-import { MotionNumber } from "@/components/motion/MotionNumber";
 import { RevealBlock, RevealHeading, RevealMedia, ScrollParallax, SpecimenRule } from "@/components/motion/ScrollPrimitives";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Button } from "@/components/ui/Button";
@@ -17,6 +16,7 @@ import { formatCategoryLabel } from "@/lib/categoryLabels";
 import { toCleanSlug } from "@/lib/slugs";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { useCoarsePointer } from "@/hooks/useCoarsePointer";
 import { rankPersonalizedProducts } from "@/lib/recommendations";
 import { usePreferencesStore } from "@/stores/preferencesStore";
 import { useRecentlyViewedStore } from "@/stores/recentlyViewedStore";
@@ -37,6 +37,9 @@ export default function HomePage() {
   const { data: categories, isLoading: categoriesLoading, isError: categoriesError } = useCategories();
   const { data: realityDomains } = useDomains();
   const reduceMotion = useReducedMotion();
+  const coarse = useCoarsePointer();
+  const [activeCatRow1, setActiveCatRow1] = useState<string | null>(null);
+  const [activeCatRow2, setActiveCatRow2] = useState<string | null>(null);
   const products = data?.items ?? EMPTY_PRODUCTS;
   const inStockProducts = useMemo(() => products.filter((p) => p.stock > 0), [products]);
 
@@ -220,41 +223,71 @@ export default function HomePage() {
           </Link>
         </div>
         {categoryTiles.length ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-            {categoryTiles.map((tile, idx) => (
-              <RevealMedia key={tile.id} delay={idx * 0.045} className="rounded-[4px]">
-              <Link
-                to={`/shop?category=${encodeURIComponent(tile.slug)}`}
-                className="group flex flex-col overflow-hidden rounded-[4px] border border-[var(--fg-line)] bg-[var(--surface-card)] transition-colors hover:border-[var(--fg-line-strong)]"
-              >
-                <div className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--surface-well)]">
-                  {tile.image ? (
-                    <img
-                      src={tile.image}
-                      alt={tile.name}
-                      loading="lazy"
-                      decoding="async"
-                      className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                    />
-                  ) : null}
-                </div>
-                <div className="flex w-full items-center justify-between gap-2 bg-[#171512] px-3.5 py-2.5 text-[#F0EDE1]">
-                  <div className="min-w-0">
-                    <h3 className="truncate text-sm font-semibold leading-tight">
-                      {tile.name}
-                    </h3>
-                    <p className="mt-0.5 font-mono text-[11px] text-[#D9D2C2]">
-                      <MotionNumber value={tile.count} variant="count-up" grouping={false} />{" "}
-                      {tile.count === 1 ? "piece" : "pieces"}
-                    </p>
+          <div className="space-y-3 sm:space-y-4">
+            {[categoryTiles.slice(0, 4), categoryTiles.slice(4, 8)]
+              .filter((row) => row.length > 0)
+              .map((row, rowIdx) => {
+                const activeId = rowIdx === 0 ? activeCatRow1 : activeCatRow2;
+                const setActiveId = rowIdx === 0 ? setActiveCatRow1 : setActiveCatRow2;
+                return (
+                  <div
+                    key={rowIdx}
+                    onMouseLeave={() => setActiveId(null)}
+                    className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:gap-4 lg:overflow-visible lg:pb-0"
+                  >
+                    {row.map((tile) => {
+                      const isActive = !coarse && !reduceMotion && activeId === tile.id;
+                      const isSiblingShrunk =
+                        !coarse && !reduceMotion && activeId !== null && activeId !== tile.id;
+                      return (
+                        <Link
+                          key={tile.id}
+                          to={`/shop?category=${encodeURIComponent(tile.slug)}`}
+                          onMouseEnter={() => {
+                            if (!coarse && !reduceMotion) setActiveId(tile.id);
+                          }}
+                          onFocus={() => {
+                            if (!coarse && !reduceMotion) setActiveId(tile.id);
+                          }}
+                          onBlur={() => setActiveId(null)}
+                          className={`group flex w-[44vw] min-w-[156px] shrink-0 snap-start flex-col overflow-hidden rounded-[4px] border border-[var(--fg-line)] bg-[var(--surface-card)] transition-[flex-grow,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[var(--fg-line-strong)] lg:w-auto lg:min-w-0 lg:shrink lg:basis-0 ${
+                            isActive
+                              ? "lg:flex-[2]"
+                              : isSiblingShrunk
+                                ? "lg:flex-[0.67]"
+                                : "lg:flex-1"
+                          }`}
+                        >
+                          <div className="relative h-[220px] w-full overflow-hidden bg-[var(--surface-well)] sm:h-[270px] lg:h-[310px]">
+                            {tile.image ? (
+                              <img
+                                src={tile.image}
+                                alt={tile.name}
+                                loading="lazy"
+                                decoding="async"
+                                className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                              />
+                            ) : null}
+                          </div>
+                          <div className="flex w-full items-center justify-between gap-2 bg-[#171512] px-3.5 py-2.5 text-[#F0EDE1]">
+                            <div className="min-w-0">
+                              <h3 className="truncate text-sm font-semibold leading-tight">
+                                {tile.name}
+                              </h3>
+                              <p className="mt-0.5 font-mono text-[11px] tabular-nums text-[#D9D2C2]">
+                                {tile.count} {tile.count === 1 ? "piece" : "pieces"}
+                              </p>
+                            </div>
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-white/25 text-[#F0EDE1] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
+                              <ArrowUpRight size={13} aria-hidden="true" />
+                            </span>
+                          </div>
+                        </Link>
+                      );
+                    })}
                   </div>
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-white/25 text-[#F0EDE1] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
-                    <ArrowUpRight size={13} aria-hidden="true" />
-                  </span>
-                </div>
-              </Link>
-              </RevealMedia>
-            ))}
+                );
+              })}
           </div>
         ) : (
           <p className="text-sm text-[var(--fg-muted)]">
