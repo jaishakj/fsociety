@@ -74,7 +74,6 @@ export function DepthStackHero({
   const copyY = useTransform(scrollYProgress, [0, 1], [0, travel * 0.55]);
   const copyOpacity = useTransform(scrollYProgress, [0, 0.85], [1, reduceMotion ? 1 : 0.2]);
   const mascotY = useTransform(scrollYProgress, [0, 1], [0, -travel * 0.45]);
-  const ghostY = useTransform(scrollYProgress, [0, 1], [0, travel * 1.4]);
 
   const handleCopyOffer = async () => {
     if (!offerCode) return;
@@ -93,22 +92,13 @@ export function DepthStackHero({
   return (
     <section
       ref={sectionRef}
-      className="surface-paper relative border-b border-[var(--fg-line)] py-6 sm:py-8 lg:py-10"
+      className="surface-paper relative w-full min-w-0 border-b border-[var(--fg-line)] py-6 sm:py-8 lg:py-10"
     >
-      {/* Subtle oversized background specimen numeral drifting slower than foreground */}
-      <motion.span
-        aria-hidden="true"
-        style={reduceMotion ? undefined : { y: ghostY }}
-        className="pointer-events-none absolute -top-2 right-4 hidden select-none font-display text-[10rem] font-semibold italic leading-none text-[var(--fg-line)]/65 lg:block will-change-transform"
-      >
-        {isRealityMascot ? "02" : "01"}
-      </motion.span>
-
-      <div className="relative z-10 grid grid-cols-1 items-center gap-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10">
+      <div className="relative z-10 grid w-full min-w-0 grid-cols-1 items-center gap-8 lg:grid-cols-[1.06fr_0.94fr] lg:gap-10">
         {/* Left column: Fraunces sentence-case headline + italic accent, proof line, CTAs, stats */}
         <motion.div
           style={reduceMotion ? undefined : { y: copyY, opacity: copyOpacity }}
-          className="flex flex-col items-start will-change-transform"
+          className="flex min-w-0 flex-col items-start will-change-transform"
         >
           {eyebrow ? (
             <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
@@ -166,9 +156,9 @@ export function DepthStackHero({
               type="button"
               onClick={handleCopyOffer}
               aria-label={`Copy promo code ${offerCode}`}
-              className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-[4px] border border-[#FF4D14]/45 bg-[#FFE7DB] px-3 py-1.5 font-mono text-xs text-[#171512] transition-transform active:scale-[0.98]"
+              className="mt-4 inline-flex max-w-full flex-wrap items-center gap-2 rounded-[4px] border border-[#FF4D14]/45 bg-[var(--color-signal-dim)] px-3 py-1.5 font-mono text-xs text-[var(--fg)] transition-transform active:scale-[0.98]"
             >
-              <span className="inline-flex items-center gap-1 font-semibold text-[#B83107]">
+              <span className="inline-flex items-center gap-1 font-semibold text-[var(--fg-accent)]">
                 {copied ? (
                   <>
                     <Check size={12} aria-hidden="true" />
@@ -178,12 +168,12 @@ export function DepthStackHero({
                   <span>{offerCode}</span>
                 )}
               </span>
-              {offerSummary ? <span className="text-[#3B372F]">{offerSummary}</span> : null}
+              {offerSummary ? <span className="text-[var(--fg-soft)]">{offerSummary}</span> : null}
             </button>
           ) : null}
 
           {specs.length > 0 ? (
-            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-[var(--fg-line)] pt-4">
+            <div className="mt-6 flex w-full flex-wrap gap-x-5 gap-y-2.5 border-t border-[var(--fg-line)] pt-4">
               {specs.map((spec) => (
                 <div
                   key={spec.label}
@@ -213,17 +203,17 @@ export function DepthStackHero({
           ) : null}
         </motion.div>
 
-        {/* Right column: large uncropped mascot (>= 320px desktop) + real product specimen card */}
+        {/* Right column: mascot standing directly on the open hero surface (NO box!) + real product specimen card */}
         {imageUrl ? (
           <motion.div
             style={reduceMotion ? undefined : { y: mascotY }}
-            className={`relative grid items-end gap-4 will-change-transform ${
+            className={`relative grid min-w-0 items-end gap-4 will-change-transform ${
               featuredProduct?.images[0]?.url
-                ? "grid-cols-1 sm:grid-cols-[1.2fr_0.8fr]"
+                ? "grid-cols-1 sm:grid-cols-[1.22fr_0.78fr]"
                 : "grid-cols-1 justify-items-center"
             }`}
           >
-            <div className="relative mx-auto flex h-[300px] w-full max-w-[300px] items-center justify-center rounded-[4px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-3 sm:h-[360px] sm:max-w-[340px] lg:h-[420px] lg:max-w-[380px]">
+            <div className="relative mx-auto flex h-[320px] w-full max-w-[320px] items-end justify-center sm:h-[380px] sm:max-w-[350px] lg:h-[440px] lg:max-w-[390px]">
               {isHeroMascot ? (
                 <InteractiveHeroMascot title={title} />
               ) : isRealityMascot ? (
@@ -236,7 +226,7 @@ export function DepthStackHero({
                   height={853}
                   loading="eager"
                   decoding="async"
-                  className="h-full w-full select-none object-contain object-center"
+                  className="h-full w-full select-none object-contain object-bottom"
                   draggable={false}
                 />
               )}

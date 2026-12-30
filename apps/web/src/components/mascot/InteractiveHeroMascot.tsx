@@ -511,14 +511,14 @@ export function InteractiveHeroMascot({
         />
       </div>
 
-      <div className="pointer-events-none z-30 mt-1.5 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[6px] border border-[rgba(240,237,225,0.22)] bg-[#171512] px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-[#F0EDE1] transition-transform duration-200 group-hover:border-[#FF4D14]">
+      <div className="pointer-events-none z-30 mt-2 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--fg-muted)] transition-colors duration-200 group-hover:text-[var(--fg)]">
         <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#FF4D14]" />
         {boopCount === 0 ? (
           <span>Click to boop</span>
         ) : (
           <span className="inline-flex items-center gap-1">
             <span>Booped</span>
-            <span className="font-semibold text-[#FF4D14] tabular-nums">{boopCount}×</span>
+            <span className="font-semibold text-[var(--fg-accent)] tabular-nums">{boopCount}×</span>
           </span>
         )}
       </div>
