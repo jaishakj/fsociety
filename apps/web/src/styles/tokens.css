@@ -178,8 +178,20 @@
   color: var(--ink-text);
 }
 
-/* Optional dark theme toggle — cleanly sets ALL context tokens together */
-[data-theme="dark"] {
+/* Optional dark theme toggle — cleanly flips ALL surface tokens together (including .surface-paper!) */
+[data-theme="dark"],
+[data-theme="dark"] .surface-paper {
+  --paper: #171512;
+  --paper-raised: #211e19;
+  --paper-sunk: #2b2721;
+  --ink: #f0ede1;
+  --ink-soft: #d9d2c2;
+  --muted: #a79f8f;
+  --line: rgba(240, 237, 225, 0.16);
+  --orange-deep: #ff6a38;
+  --orange-tint: #341d14;
+  --orange-tint-ink: #ffb399;
+
   --surface-bg: var(--ink-bg);
   --surface-card: var(--ink-surface);
   --surface-well: #2b2721;
@@ -211,7 +223,7 @@
   --color-steel: var(--ink-muted);
   --color-faint: var(--ink-muted);
   --color-signal: var(--orange);
-  --color-signal-dim: #3b2016;
+  --color-signal-dim: #341d14;
   color-scheme: dark;
 }
 
@@ -297,10 +309,28 @@
   border-right: 2px solid var(--orange);
 }
 
-/* Neutral hairline helper inside layered Tailwind */
+/* Neutral hairline helper inside layered Tailwind + smooth 300ms theme transitions */
 @layer base {
   body {
     background-color: var(--bg);
     color: var(--fg);
+  }
+
+  body,
+  header,
+  footer,
+  .surface-paper,
+  .surface-ink {
+    transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body,
+    header,
+    footer,
+    .surface-paper,
+    .surface-ink {
+      transition-duration: 0.01ms !important;
+    }
   }
 }

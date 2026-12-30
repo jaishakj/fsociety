@@ -50,19 +50,18 @@
   </head>
   <body>
     <script>
-      // Default to warm Paper Cream (#F0EDE1) before first paint.
+      // Apply saved theme or system preference before first paint (zero flash).
       (function () {
         try {
-          var theme = window.localStorage.getItem("fsociety.theme");
-          if (theme === "dark") {
-            document.documentElement.dataset.theme = "dark";
-            document.documentElement.style.colorScheme = "dark";
-            var meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute("content", "#171512");
-          } else {
-            document.documentElement.dataset.theme = "light";
-            document.documentElement.style.colorScheme = "light";
-          }
+          var saved = window.localStorage.getItem("fsociety.theme");
+          var prefersDark =
+            typeof window.matchMedia === "function" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var theme = saved === "dark" || saved === "light" ? saved : (prefersDark ? "dark" : "light");
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", theme === "dark" ? "#171512" : "#F0EDE1");
         } catch (error) {
           document.documentElement.dataset.theme = "light";
           document.documentElement.style.colorScheme = "light";

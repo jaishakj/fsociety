@@ -26,7 +26,7 @@ export function ConceptCard({ concept }: { concept: ConceptSummary }) {
       <p className="mt-1.5 line-clamp-3 text-sm text-[var(--fg-soft)]">{concept.summary}</p>
       <div className="mt-4 flex flex-wrap gap-2 font-mono text-xs">
         {evidence ? (
-          <span className="rounded-[4px] bg-[#FFE7DB] px-2 py-0.5 font-semibold text-[#B83107]">
+          <span className="rounded-[4px] bg-[var(--color-signal-dim)] px-2 py-0.5 font-semibold text-[var(--fg-accent)]">
             {evidence}
           </span>
         ) : null}

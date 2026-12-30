@@ -153,13 +153,13 @@ export function CartDrawer() {
               </p>
               <p className="mt-1.5 font-mono text-xs text-[var(--ink-soft)]">
                 {promoCode ? (
-                  <span className="inline-flex items-center rounded-[4px] bg-[#FFE7DB] px-2 py-0.5 font-semibold text-[#B83107]">
+                  <span className="inline-flex items-center rounded-[4px] bg-[var(--color-signal-dim)] px-2 py-0.5 font-semibold text-[var(--fg-accent)]">
                     Promo applied ({promoCode})
                   </span>
                 ) : totalPrice < 699 ? (
-                  <span>Add {formatINR(699 - totalPrice)} more to unlock ₹69 off with <strong className="text-[#B83107]">SEIICHI69</strong></span>
+                  <span>Add {formatINR(699 - totalPrice)} more to unlock ₹69 off with <strong className="text-[var(--fg-accent)]">SEIICHI69</strong></span>
                 ) : (
-                  <span>Use code <strong className="text-[#B83107]">SEIICHI69</strong> for ₹69 off</span>
+                  <span>Use code <strong className="text-[var(--fg-accent)]">SEIICHI69</strong> for ₹69 off</span>
                 )}
               </p>
             </div>

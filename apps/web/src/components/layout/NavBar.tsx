@@ -758,7 +758,7 @@ export function NavBar() {
                           <Link
                             to="/shop"
                             onClick={() => closePanel(false)}
-                            className="inline-flex min-h-9 items-center gap-1 rounded-[4px] bg-[#171512] px-3.5 text-xs font-semibold text-[#F0EDE1] transition-colors hover:bg-[#3B372F]"
+                            className="inline-flex min-h-9 items-center gap-1 rounded-[4px] bg-[var(--inverse-bg)] px-3.5 text-xs font-semibold text-[var(--inverse-text)] transition-opacity hover:opacity-90"
                           >
                             Shop all{totalProducts > 0 ? ` (${totalProducts})` : ""}
                             <ArrowUpRight size={13} aria-hidden="true" />
@@ -891,7 +891,7 @@ export function NavBar() {
                           </div>
                           <div className="flex items-center gap-2 font-mono text-xs tabular-nums">
                             {topicCount > 0 ? (
-                              <span className="rounded-[4px] bg-[#FFE7DB] px-2 py-1 font-semibold text-[#B83107]">
+                              <span className="rounded-[4px] bg-[var(--color-signal-dim)] px-2 py-1 font-semibold text-[var(--fg-accent)]">
                                 {topicCount} topics
                               </span>
                             ) : null}
@@ -1154,22 +1154,22 @@ export function NavBar() {
                           initial={reduceMotion ? false : { opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={stagger(2)}
-                          className="my-2 rounded-[4px] border border-[#FF4D14]/45 border-l-4 border-l-[#FF4D14] bg-[#FFE7DB] p-3.5"
+                          className="my-2 rounded-[4px] border border-[#FF4D14]/45 border-l-4 border-l-[#FF4D14] bg-[var(--color-signal-dim)] p-3.5"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <Link
                               to="/reality"
                               onClick={() => closePanel(false)}
-                              className="font-display text-2xl font-semibold text-[#171512]"
+                              className="font-display text-2xl font-semibold text-[var(--fg)]"
                             >
                               Reality
                             </Link>
-                            <span className="rounded-[4px] bg-[#171512] px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[#F0EDE1]">
+                            <span className="rounded-[4px] bg-[var(--inverse-bg)] px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-[var(--inverse-text)]">
                               {topicCount > 0 ? `${topicCount} topics` : "Explore"}
                               {conceptCount > 0 ? ` · ${conceptCount}` : ""}
                             </span>
                           </div>
-                          <p className="mt-1 text-xs text-[#3B372F]">
+                          <p className="mt-1 text-xs text-[var(--fg-soft)]">
                             Concepts, not opinions — source-backed map of reality.
                           </p>
                           <div className="mt-2.5 flex flex-wrap gap-2">
@@ -1183,7 +1183,7 @@ export function NavBar() {
                             <Link
                               to="/reality/concepts"
                               onClick={() => closePanel(false)}
-                              className="inline-flex min-h-9 items-center rounded-[4px] border border-[#171512]/25 bg-[#F0EDE1] px-3 text-xs font-semibold text-[#171512]"
+                              className="inline-flex min-h-9 items-center rounded-[4px] border border-[var(--fg-line-strong)] bg-[var(--surface-bg)] px-3 text-xs font-semibold text-[var(--fg)]"
                             >
                               All concepts
                             </Link>

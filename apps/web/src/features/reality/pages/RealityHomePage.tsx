@@ -74,7 +74,7 @@ export default function RealityHomePage() {
             <span className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[var(--fg-muted)]">
               Your reading loop
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[#FFE7DB] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#B83107]">
+            <span className="inline-flex items-center gap-1.5 rounded-[6px] bg-[var(--color-signal-dim)] px-2.5 py-0.5 font-mono text-xs font-semibold text-[var(--fg-accent)]">
               <Flame size={12} aria-hidden="true" />
               <MotionNumber value={streakDays} variant="flip" grouping={false} />d streak
             </span>

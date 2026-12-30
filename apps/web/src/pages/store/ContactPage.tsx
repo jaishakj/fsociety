@@ -29,7 +29,7 @@ export default function ContactPage() {
           data-cursor
           className="group rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-6 transition-colors hover:border-[var(--fg-line-strong)]"
         >
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[#FFE7DB] text-[#B83107]">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[var(--color-signal-dim)] text-[var(--fg-accent)]">
             <Mail size={18} aria-hidden="true" />
           </span>
           <h2 className="mt-4 text-lg font-semibold text-[var(--fg)]">Email</h2>
@@ -48,7 +48,7 @@ export default function ContactPage() {
           data-cursor
           className="group rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-6 transition-colors hover:border-[var(--fg-line-strong)]"
         >
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[#FFE7DB] text-[#B83107]">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[var(--color-signal-dim)] text-[var(--fg-accent)]">
             <MessageCircle size={18} aria-hidden="true" />
           </span>
           <h2 className="mt-4 text-lg font-semibold text-[var(--fg)]">WhatsApp</h2>
@@ -65,7 +65,7 @@ export default function ContactPage() {
           data-cursor
           className="group rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-6 transition-colors hover:border-[var(--fg-line-strong)]"
         >
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[#FFE7DB] text-[#B83107]">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[var(--color-signal-dim)] text-[var(--fg-accent)]">
             <Phone size={18} aria-hidden="true" />
           </span>
           <h2 className="mt-4 text-lg font-semibold text-[var(--fg)]">Phone</h2>
@@ -84,7 +84,7 @@ export default function ContactPage() {
           data-cursor
           className="group rounded-[6px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-6 transition-colors hover:border-[var(--fg-line-strong)]"
         >
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[#FFE7DB] text-[#B83107]">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-[var(--color-signal-dim)] text-[var(--fg-accent)]">
             <Instagram size={18} aria-hidden="true" />
           </span>
           <h2 className="mt-4 text-lg font-semibold text-[var(--fg)]">Instagram</h2>

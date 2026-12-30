@@ -505,7 +505,7 @@ export default function HomePage() {
           </Link>
           <Link
             to="/contact"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-[4px] bg-[#171512] px-4 text-xs font-semibold text-[#F0EDE1] transition-colors hover:bg-[#3B372F]"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-[4px] bg-[var(--inverse-bg)] px-4 text-xs font-semibold text-[var(--inverse-text)] transition-opacity hover:opacity-90"
           >
             Contact support
           </Link>

@@ -30,7 +30,7 @@ export function AnnouncementBar() {
     <div
       role="region"
       aria-label="Store offer announcement"
-      className="relative z-30 border-b border-[var(--ink-line)] bg-[var(--ink)] text-[var(--ink-text)]"
+      className="surface-ink relative z-30 border-b border-[var(--ink-line)] text-[var(--ink-text)]"
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-1.5 sm:px-6">
         <span className="w-6 shrink-0" aria-hidden="true" />

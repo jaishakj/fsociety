@@ -204,7 +204,7 @@ export function ExpandingSearchPanel({
             {intent.tags.map((tag) => (
               <span
                 key={tag}
-                className="rounded-[4px] bg-[#FFE7DB] px-2 py-0.5 text-[11px] font-medium text-[#B83107]"
+                className="rounded-[4px] bg-[var(--color-signal-dim)] px-2 py-0.5 text-[11px] font-medium text-[var(--fg-accent)]"
               >
                 {tag}
               </span>
