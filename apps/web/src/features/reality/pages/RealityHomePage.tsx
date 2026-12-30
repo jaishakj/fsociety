@@ -29,7 +29,7 @@ export default function RealityHomePage() {
     return list[dayIndex % list.length];
   }, [concepts?.items]);
 
-  const totalConcepts = concepts?.total ?? 140;
+  const totalConcepts = concepts?.total ?? 0;
   const progressRatio = totalConcepts > 0 ? Math.min(1, readSlugs.length / totalConcepts) : 0;
 
   return (
@@ -41,8 +41,8 @@ export default function RealityHomePage() {
         subtitle="A source-backed map of how people and the world actually work. Concepts, not opinions — every claim traces back to a source, every evidence level stated plainly."
         imageUrl="/reality-hero.jpg"
         specs={[
-          { label: "Topics", value: String(domains?.length ?? 11) },
-          { label: "Concepts", value: String(totalConcepts) },
+          { label: "Topics", value: domains?.length ? String(domains.length) : "—" },
+          { label: "Concepts", value: totalConcepts > 0 ? String(totalConcepts) : "—" },
         ]}
       />
 

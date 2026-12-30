@@ -6,7 +6,6 @@ import { Link } from "react-router-dom";
 import { InteractiveHeroMascot } from "@/components/mascot/InteractiveHeroMascot";
 import { InteractiveRealityMascot } from "@/components/mascot/InteractiveRealityMascot";
 import { Magnetic } from "@/components/interactions/Magnetic";
-import { MotionNumber } from "@/components/motion/MotionNumber";
 import { Button } from "@/components/ui/Button";
 import { useCoarsePointer } from "@/hooks/useCoarsePointer";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -184,35 +183,31 @@ export function DepthStackHero({
 
           {specs.length > 0 ? (
             <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-[var(--fg-line)] pt-4">
-              {specs.map((spec) => {
-                const numeric = /^\d+$/.test(spec.value) ? Number(spec.value) : null;
-                return (
-                  <div
-                    key={spec.label}
-                    className="flex items-baseline gap-1.5 font-mono text-xs text-[var(--fg-muted)]"
+              {specs.map((spec) => (
+                <div
+                  key={spec.label}
+                  className="flex items-baseline gap-1.5 font-mono text-xs text-[var(--fg-muted)]"
+                >
+                  <span className="uppercase tracking-[0.1em]">{spec.label}</span>
+                  <span
+                    className="relative inline-block min-w-[2ch] text-center text-sm font-semibold tabular-nums text-[var(--fg)]"
+                    aria-label={spec.value === "—" ? `${spec.label} loading` : `${spec.label} ${spec.value}`}
                   >
-                    <span className="uppercase tracking-[0.1em]">{spec.label}</span>
-                    <span className="relative text-sm font-semibold text-[var(--fg)] tabular-nums">
-                      {numeric !== null ? (
-                        <MotionNumber value={numeric} variant="count-up" grouping={false} />
-                      ) : (
-                        spec.value
-                      )}
-                      <motion.span
-                        aria-hidden="true"
-                        initial={reduceMotion ? false : { scaleX: 0 }}
-                        animate={{ scaleX: 1 }}
-                        transition={
-                          reduceMotion
-                            ? { duration: 0 }
-                            : { duration: 0.56, delay: 0.18, ease: [0.22, 1, 0.36, 1] }
-                        }
-                        className="absolute inset-x-0 -bottom-0.5 h-[2px] origin-left bg-[#FF4D14]"
-                      />
-                    </span>
-                  </div>
-                );
-              })}
+                    {spec.value}
+                    <motion.span
+                      aria-hidden="true"
+                      initial={reduceMotion ? false : { scaleX: 0 }}
+                      animate={{ scaleX: spec.value === "—" ? 0.35 : 1 }}
+                      transition={
+                        reduceMotion
+                          ? { duration: 0 }
+                          : { duration: 0.56, delay: 0.14, ease: [0.22, 1, 0.36, 1] }
+                      }
+                      className="absolute inset-x-0 -bottom-0.5 h-[2px] origin-left bg-[#FF4D14]"
+                    />
+                  </span>
+                </div>
+              ))}
             </div>
           ) : null}
         </motion.div>

@@ -174,6 +174,7 @@ export default function HomePage() {
     );
   }, [inStockProducts, newArrivals, sareeProducts, sareesForVisit, theEdit]);
 
+  const catalogLoaded = Boolean(data && !isLoading);
   const pieceCount = products.length;
   const dressCount = categoryTiles.find((t) => t.slug === "dress")?.count ?? 0;
 
@@ -192,10 +193,10 @@ export default function HomePage() {
         offerCode="SEIICHI69"
         offerSummary="₹69 off ₹699+ · Tap to copy"
         specs={[
-          ...(dressCount > 0 ? [{ label: "Dresses", value: String(dressCount) }] : []),
-          { label: "In stock", value: String(inStockProducts.length) },
-          { label: "Total", value: String(pieceCount) },
-          ...(realityDomains?.length ? [{ label: "Reality topics", value: String(realityDomains.length) }] : []),
+          { label: "Dresses", value: catalogLoaded && dressCount > 0 ? String(dressCount) : "—" },
+          { label: "In stock", value: catalogLoaded ? String(inStockProducts.length) : "—" },
+          { label: "Total", value: catalogLoaded ? String(pieceCount) : "—" },
+          { label: "Reality topics", value: realityDomains?.length ? String(realityDomains.length) : "—" },
         ]}
       />
 
