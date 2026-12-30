@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { MapPin, MessageCircle, RotateCcw, Ruler, ShieldCheck, Truck, ZoomIn } from "lucide-react";
+import { Check, MapPin, MessageCircle, RotateCcw, Ruler, ShieldCheck, Truck, ZoomIn } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type MouseEvent, type TouchEvent } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
@@ -130,7 +130,7 @@ export default function ProductPage() {
 
   useEffect(() => {
     if (!added) return;
-    const timeout = setTimeout(() => setAdded(false), 2000);
+    const timeout = setTimeout(() => setAdded(false), 900);
     return () => clearTimeout(timeout);
   }, [added]);
 
@@ -371,12 +371,24 @@ export default function ProductPage() {
           <div className="mt-3 flex items-center gap-2">
             <Button
               variant="heat"
-              disabled={outOfStock}
+              disabled={outOfStock || added}
               onClick={handleAddToBag}
-              className="flex-1"
+              className="flex-1 gap-1.5 disabled:opacity-100"
             >
-              {outOfStock ? "Out of stock" : added ? "Added to bag" : "Add to bag"}
+              {outOfStock ? (
+                "Out of stock"
+              ) : added ? (
+                <>
+                  <Check size={16} aria-hidden="true" />
+                  <span>Added</span>
+                </>
+              ) : (
+                "Add to bag"
+              )}
             </Button>
+            <span className="sr-only" aria-live="polite">
+              {added ? `Added ${product.name} to bag` : ""}
+            </span>
           </div>
 
           {product.description ? (
@@ -575,12 +587,24 @@ export default function ProductPage() {
 
             <Button
               variant="heat"
-              disabled={outOfStock}
+              disabled={outOfStock || added}
               onClick={handleAddToBag}
-              className="flex-1"
+              className="flex-1 gap-1.5 disabled:opacity-100"
             >
-              {outOfStock ? "Out of stock" : added ? "Added to bag" : "Add to bag"}
+              {outOfStock ? (
+                "Out of stock"
+              ) : added ? (
+                <>
+                  <Check size={16} aria-hidden="true" />
+                  <span>Added</span>
+                </>
+              ) : (
+                "Add to bag"
+              )}
             </Button>
+            <span className="sr-only" aria-live="polite">
+              {added ? `Added ${product.name} to bag` : ""}
+            </span>
 
             <button
               type="button"

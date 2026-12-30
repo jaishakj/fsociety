@@ -31,6 +31,8 @@ export function ExpandingSearchPanel({
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [shakeSearch, setShakeSearch] = useState(false);
   const recentSearches = usePreferencesStore((state) => state.recentSearches);
   const addRecentSearch = usePreferencesStore((state) => state.addRecentSearch);
   const removeRecentSearch = usePreferencesStore((state) => state.removeRecentSearch);
@@ -146,18 +148,33 @@ export function ExpandingSearchPanel({
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-6 pt-3 sm:px-6">
-      <div className="flex min-h-12 items-center gap-3 rounded-[4px] border border-[var(--fg-line-strong)] bg-[var(--surface-card)] px-3.5 py-2 transition-colors focus-within:border-[#FF4D14]">
+      <div
+        className={`flex min-h-12 items-center gap-3 rounded-[4px] border bg-[var(--surface-card)] px-3.5 py-2 transition-colors focus-within:border-[#FF4D14] ${
+          searchError ? "border-[#FF4D14]" : "border-[var(--fg-line-strong)]"
+        } ${shakeSearch ? "field-shake" : ""}`}
+      >
         <Search size={16} className="shrink-0 text-[var(--fg-muted)]" aria-hidden="true" />
         <input
           ref={inputRef}
           type="search"
           aria-label="Search products"
+          aria-invalid={Boolean(searchError)}
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            if (searchError) setSearchError(null);
+          }}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && query.trim().length > 1) {
+            if (e.key === "Enter") {
               e.preventDefault();
-              applyToShop();
+              if (query.trim().length > 1) {
+                applyToShop();
+              } else {
+                setSearchError("Enter at least 2 characters to search.");
+                setShakeSearch(false);
+                window.requestAnimationFrame(() => setShakeSearch(true));
+                window.setTimeout(() => setShakeSearch(false), 320);
+              }
             }
           }}
           placeholder="Search dresses, sarees, or 'dark dress under 2000'..."
@@ -172,6 +189,11 @@ export function ExpandingSearchPanel({
           <X size={16} aria-hidden="true" />
         </button>
       </div>
+      {searchError ? (
+        <p role="alert" className="mt-1.5 text-xs font-medium text-[var(--fg-accent)]">
+          {searchError}
+        </p>
+      ) : null}
 
       {intent.tags.length > 0 && debouncedQuery.trim().length > 1 ? (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[4px] border border-[var(--fg-line)] bg-[var(--surface-card)] px-3 py-2 text-xs">

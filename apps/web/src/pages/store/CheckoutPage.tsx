@@ -153,6 +153,7 @@ export default function CheckoutPage() {
   const [promoApplying, setPromoApplying] = useState(false);
 
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [shakeActive, setShakeActive] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -403,6 +404,26 @@ export default function CheckoutPage() {
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
       setSubmitError("Please fix the highlighted delivery details before placing your order.");
+      setShakeActive(false);
+      window.requestAnimationFrame(() => setShakeActive(true));
+      window.setTimeout(() => setShakeActive(false), 320);
+      const firstErrorKey = Object.keys(errors)[0];
+      const errIdMap: Record<string, string> = {
+        recipient_name: "checkout-err-recipient",
+        email: "checkout-err-email",
+        phone_number: "checkout-err-phone",
+        postal_code: "checkout-err-pincode",
+        city: "checkout-err-city",
+        state_or_region: "checkout-err-state",
+        address_line_1: "checkout-err-address",
+      };
+      const targetId = firstErrorKey ? errIdMap[firstErrorKey] : undefined;
+      if (targetId) {
+        window.requestAnimationFrame(() => {
+          const el = document.querySelector<HTMLInputElement>(`[aria-describedby="${targetId}"]`);
+          el?.focus();
+        });
+      }
       return;
     }
 
@@ -584,7 +605,9 @@ export default function CheckoutPage() {
                   placeholder="Full name for delivery"
                   aria-invalid={Boolean(fieldErrors.recipient_name)}
                   aria-describedby={fieldErrors.recipient_name ? "checkout-err-recipient" : undefined}
-                  className="min-h-11 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-3.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--orange)]"
+                  className={`min-h-11 rounded-[6px] border bg-[var(--paper)] px-3.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--orange)] ${
+                    fieldErrors.recipient_name ? "border-[#FF4D14]" : "border-[var(--line)]"
+                  } ${shakeActive && fieldErrors.recipient_name ? "field-shake" : ""}`}
                 />
                 {fieldErrors.recipient_name ? (
                   <span id="checkout-err-recipient" role="alert" className="text-[11px] font-medium text-[var(--orange-deep)]">{fieldErrors.recipient_name}</span>
@@ -602,7 +625,9 @@ export default function CheckoutPage() {
                   placeholder="you@example.com"
                   aria-invalid={Boolean(fieldErrors.email)}
                   aria-describedby={fieldErrors.email ? "checkout-err-email" : undefined}
-                  className="min-h-11 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-3.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--orange)]"
+                  className={`min-h-11 rounded-[6px] border bg-[var(--paper)] px-3.5 text-sm text-[var(--ink)] outline-none focus:border-[var(--orange)] ${
+                    fieldErrors.email ? "border-[#FF4D14]" : "border-[var(--line)]"
+                  } ${shakeActive && fieldErrors.email ? "field-shake" : ""}`}
                 />
                 {fieldErrors.email ? (
                   <span id="checkout-err-email" role="alert" className="text-[11px] font-medium text-[var(--orange-deep)]">{fieldErrors.email}</span>
@@ -620,7 +645,9 @@ export default function CheckoutPage() {
                   placeholder="+91 98..."
                   aria-invalid={Boolean(fieldErrors.phone_number)}
                   aria-describedby={fieldErrors.phone_number ? "checkout-err-phone" : undefined}
-                  className="min-h-11 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-3.5 font-mono text-sm text-[var(--ink)] outline-none focus:border-[var(--orange)]"
+                  className={`min-h-11 rounded-[6px] border bg-[var(--paper)] px-3.5 font-mono text-sm text-[var(--ink)] outline-none focus:border-[var(--orange)] ${
+                    fieldErrors.phone_number ? "border-[#FF4D14]" : "border-[var(--line)]"
+                  } ${shakeActive && fieldErrors.phone_number ? "field-shake" : ""}`}
                 />
                 {fieldErrors.phone_number ? (
                   <span id="checkout-err-phone" role="alert" className="text-[11px] font-medium text-[var(--orange-deep)]">{fieldErrors.phone_number}</span>
@@ -640,7 +667,9 @@ export default function CheckoutPage() {
                   placeholder="600001"
                   aria-invalid={Boolean(fieldErrors.postal_code)}
                   aria-describedby={fieldErrors.postal_code ? "checkout-err-pincode" : undefined}
-                  className="min-h-11 rounded-[6px] border border-[var(--line)] bg-[var(--paper)] px-3.5 font-mono text-sm text-[var(--ink)] outline-none focus:border-[var(--orange)]"
+                  className={`min-h-11 rounded-[6px] border bg-[var(--paper)] px-3.5 font-mono text-sm text-[var(--ink)] outline-none focus:border-[var(--orange)] ${
+                    fieldErrors.postal_code ? "border-[#FF4D14]" : "border-[var(--line)]"
+                  } ${shakeActive && fieldErrors.postal_code ? "field-shake" : ""}`}
                 />
                 {fieldErrors.postal_code ? (
                   <span id="checkout-err-pincode" role="alert" className="text-[11px] font-medium text-[var(--orange-deep)]">{fieldErrors.postal_code}</span>

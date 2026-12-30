@@ -31,6 +31,7 @@ export function ProductCard({
   const reduceMotion = useReducedMotion();
 
   const [quickAdded, setQuickAdded] = useState(false);
+  const [liveStatus, setLiveStatus] = useState("");
   const [likePulseKey, setLikePulseKey] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [isTransitionTarget, setIsTransitionTarget] = useState(false);
@@ -48,11 +49,15 @@ export function ProductCard({
   function onQuickAdd(e: MouseEvent<HTMLButtonElement>) {
     e.preventDefault();
     e.stopPropagation();
-    if (product.stock <= 0) return;
+    if (product.stock <= 0 || quickAdded) return;
     const addedDirectly = addItem(product, 1);
     if (addedDirectly) {
       setQuickAdded(true);
-      window.setTimeout(() => setQuickAdded(false), 1500);
+      setLiveStatus(`Added ${product.name} to bag`);
+      window.setTimeout(() => {
+        setQuickAdded(false);
+        setLiveStatus("");
+      }, 900);
     }
   }
 
@@ -188,12 +193,13 @@ export function ProductCard({
         ) : (
           <button
             type="button"
+            disabled={quickAdded}
             onClick={onQuickAdd}
-            aria-label={`Quick add ${product.name}`}
-            className={`absolute bottom-2 right-2 z-10 inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[6px] border px-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] transition-all duration-150 active:scale-95 ${
+            aria-label={quickAdded ? `${product.name} added to bag` : `Quick add ${product.name}`}
+            className={`absolute bottom-2 right-2 z-10 inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[4px] border px-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] transition-transform duration-150 disabled:cursor-default ${
               quickAdded
-                ? "border-[#FF4D14] bg-[#FF4D14] text-[#171512]"
-                : "border-[#171512] bg-[#171512] text-[#F0EDE1] hover:border-[#FF4D14] hover:bg-[#FF4D14] hover:text-[#171512]"
+                ? "scale-95 border-[#FF4D14] bg-[#FF4D14] text-[#171512]"
+                : "border-[#171512] bg-[#171512] text-[#F0EDE1] hover:border-[#FF4D14] hover:bg-[#FF4D14] hover:text-[#171512] active:scale-95"
             }`}
           >
             {quickAdded ? (
@@ -209,6 +215,9 @@ export function ProductCard({
             )}
           </button>
         )}
+        <span className="sr-only" aria-live="polite">
+          {liveStatus}
+        </span>
       </div>
 
       <Link
