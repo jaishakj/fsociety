@@ -99,7 +99,7 @@ export default function ShopPage() {
 
   // Exact per-category counts from the complete catalogue (matches HomePage tiles 1:1)
   const { categoryCounts, inStockTotal } = useMemo(() => {
-    const map: Record<string, number> = { all: fullCatalog?.total ?? 0 };
+    const map: Record<string, number> = fullCatalog ? { all: fullCatalog.total } : {};
     let inStock = 0;
     for (const item of fullCatalog?.items ?? []) {
       const slug = item.category.slug;
