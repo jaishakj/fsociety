@@ -7,6 +7,7 @@ import { MotionNumber, MotionProgress } from "@/components/motion/MotionNumber";
 import { ProductGridSkeleton } from "@/components/feedback/Skeleton";
 import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
+import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useCategories, useAllProducts, useProducts } from "@/hooks/useProducts";
 import { resolveCategorySlugAlias } from "@/lib/categoryLabels";
@@ -131,6 +132,7 @@ export default function ShopPage() {
   }, [filters.category, filters.color, filters.inStockOnly, filters.max_price, filters.min_price, filters.q, filters.size, fullCatalog?.items, hasClientFilter, products?.items, resolvedCategory]);
 
   const totalCount = hasClientFilter ? visibleItems.length : (products?.total ?? 0);
+  const showSkeleton = useDelayedLoading(activeLoading, 200);
   const page = filters.page ?? 1;
   const pageSize = products?.page_size ?? 20;
   const totalPages = hasClientFilter ? 1 : products ? Math.max(1, Math.ceil(totalCount / pageSize)) : 1;
@@ -184,8 +186,10 @@ export default function ShopPage() {
               </Button>
             }
           />
-        ) : activeLoading ? (
+        ) : showSkeleton ? (
           <ProductGridSkeleton count={8} className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4" />
+        ) : activeLoading ? (
+          <div className="min-h-[420px]" aria-hidden="true" />
         ) : (
           <div>
             <ProductGrid products={visibleItems} />

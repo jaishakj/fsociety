@@ -16,6 +16,7 @@ import { Chip } from "@/components/ui/Chip";
 import { StateMessage } from "@/components/ui/StateMessage";
 import { storeMeta } from "@/config/storeMeta";
 import { useParticleBurst } from "@/components/feedback/ParticleBurst";
+import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useProduct, useProducts, useRelatedProducts } from "@/hooks/useProducts";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -164,18 +165,25 @@ export default function ProductPage() {
 
   useEffect(() => () => setProductBar(null), [setProductBar]);
 
+  const showProductSkeleton = useDelayedLoading(isLoading, 200);
+
   if (isLoading || isError || !product) {
     return (
       <AnimatePresence mode="wait" initial={false}>
         {isLoading ? (
-          <motion.div
-            key="loading"
-            initial={false}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduceMotion ? 0.12 : 0.16 }}
-          >
-            <ProductDetailSkeleton />
-          </motion.div>
+          showProductSkeleton ? (
+            <motion.div
+              key="loading"
+              aria-busy="true"
+              initial={false}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0.12 : 0.16 }}
+            >
+              <ProductDetailSkeleton />
+            </motion.div>
+          ) : (
+            <div key="loading-wait" className="min-h-[70vh]" aria-busy="true" />
+          )
         ) : (
           <motion.div
             key="error"

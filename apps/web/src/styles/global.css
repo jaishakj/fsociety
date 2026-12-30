@@ -98,13 +98,32 @@ label[for] {
     background: var(--orange);
     transform: scaleX(0);
     transform-origin: right center;
-    transition: transform 240ms cubic-bezier(0.215, 0.61, 0.355, 1);
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .link-sweep:hover::after,
   .link-sweep:focus-visible::after {
     transform: scaleX(1);
     transform-origin: left center;
+  }
+}
+
+/* Soft shake for validation errors only (never on success or under reduced motion) */
+@keyframes soft-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  45% { transform: translateX(5px); }
+  70% { transform: translateX(-3px); }
+  88% { transform: translateX(2px); }
+}
+
+.field-shake {
+  animation: soft-shake 300ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field-shake {
+    animation: none !important;
   }
 }
 
@@ -515,6 +534,13 @@ select,
   transform: translateX(-100%);
   background: rgba(255, 255, 255, 0.35);
   animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+    display: none;
+  }
 }
 
 @keyframes skeleton-shimmer {

@@ -82,12 +82,12 @@ export function Footer() {
             <span className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-[#F0EDE1]">Shop</span>
             <ul className="mt-4 space-y-2.5 text-xs sm:text-sm">
               <li>
-                <Link to="/shop" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                <Link to="/shop" className="link-sweep text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
                   All products
                 </Link>
               </li>
               <li>
-                <Link to="/wishlist" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                <Link to="/wishlist" className="link-sweep text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
                   Wishlist
                 </Link>
               </li>
@@ -98,32 +98,32 @@ export function Footer() {
             <span className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-[#F0EDE1]">Explore</span>
             <ul className="mt-4 space-y-2.5 text-xs sm:text-sm">
               <li>
-                <Link to="/" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                <Link to="/" className="link-sweep text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
                   Home
                 </Link>
               </li>
               <li>
-                <Link to="/about" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                <Link to="/about" className="link-sweep text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
                   About us
                 </Link>
               </li>
               <li>
-                <Link to="/contact" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                <Link to="/contact" className="link-sweep text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
                   Contact us
                 </Link>
               </li>
               <li>
-                <Link to="/reality" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                <Link to="/reality" className="link-sweep text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
                   Reality
                 </Link>
               </li>
               <li>
-                <Link to="/about#android-app" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                <Link to="/about#android-app" className="link-sweep text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
                   Android App
                 </Link>
               </li>
               <li>
-                <Link to="/settings" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                <Link to="/settings" className="link-sweep text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
                   Preferences
                 </Link>
               </li>
@@ -181,17 +181,17 @@ export function Footer() {
             <span className="font-mono text-xs font-medium uppercase tracking-[0.12em] text-[#F0EDE1]">Legal</span>
             <ul className="mt-4 space-y-2.5 text-xs sm:text-sm">
               <li>
-                <Link to="/shipping" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                <Link to="/shipping" className="link-sweep text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
                   Shipping &amp; Returns
                 </Link>
               </li>
               <li>
-                <Link to="/privacy-policy" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                <Link to="/privacy-policy" className="link-sweep text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link to="/terms-of-service" data-cursor className="text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
+                <Link to="/terms-of-service" className="link-sweep text-[#A79F8F] transition-colors hover:text-[#F0EDE1]">
                   Terms of Service
                 </Link>
               </li>
