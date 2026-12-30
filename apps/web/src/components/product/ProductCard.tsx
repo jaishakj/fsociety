@@ -2,13 +2,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { Check, Heart, ShoppingBag } from "lucide-react";
 import type { MouseEvent, PointerEvent } from "react";
 import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { useCoarsePointer } from "@/hooks/useCoarsePointer";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { formatCategoryLabel } from "@/lib/categoryLabels";
 import { formatINR } from "@/lib/pricing";
 import { toCleanSlug } from "@/lib/slugs";
+import { navigateWithSharedElement } from "@/lib/viewTransitionNav";
 import { useCartStore } from "@/stores/cartStore";
 import { useWishlistStore } from "@/stores/wishlistStore";
 import type { Product } from "@/types/product";
@@ -29,6 +30,7 @@ export function ProductCard({
   const addItem = useCartStore((state) => state.addItem);
   const coarse = useCoarsePointer();
   const reduceMotion = useReducedMotion();
+  const navigate = useNavigate();
 
   const [quickAdded, setQuickAdded] = useState(false);
   const [liveStatus, setLiveStatus] = useState("");
@@ -95,7 +97,17 @@ export function ProductCard({
         <Link
           to={productPath}
           state={{ productPreview: product }}
-          onClick={() => setIsTransitionTarget(true)}
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            e.preventDefault();
+            setIsTransitionTarget(true);
+            navigateWithSharedElement(
+              navigate,
+              productPath,
+              { state: { productPreview: product } },
+              reduceMotion,
+            );
+          }}
           aria-label={`View ${product.name}`}
           className="block h-full w-full"
         >
