@@ -1,10 +1,6 @@
 import { flushSync } from "react-dom";
 import type { NavigateFunction, NavigateOptions } from "react-router-dom";
 
-interface DocumentWithViewTransition extends Document {
-  startViewTransition?: (update: () => void) => { finished: Promise<void> };
-}
-
 /**
  * Triggers a browser View Transition for shared-element card morphs when supported,
  * and falls back cleanly to standard SPA navigation otherwise.
@@ -20,13 +16,14 @@ export function navigateWithSharedElement(
     navigate(to, options);
     return;
   }
-  const doc = document as DocumentWithViewTransition;
-  if (typeof doc.startViewTransition !== "function") {
+  const start = (document as unknown as { startViewTransition?: (cb: () => void) => unknown })
+    .startViewTransition;
+  if (typeof start !== "function") {
     navigate(to, options);
     return;
   }
   try {
-    doc.startViewTransition(() => {
+    start.call(document, () => {
       flushSync(() => {
         navigate(to, options);
       });
