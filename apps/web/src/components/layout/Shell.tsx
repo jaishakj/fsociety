@@ -10,6 +10,7 @@ import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Footer } from "@/components/layout/Footer";
 import { IntroShowreel } from "@/components/layout/IntroShowreel";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
+import { RealityCurtain } from "@/components/motion/RealityCurtain";
 import { SizeChoiceDialog } from "@/components/cart/SizeChoiceDialog";
 import { isBottomBarHiddenRoute, NavBar } from "@/components/layout/NavBar";
 
@@ -24,6 +25,7 @@ export function Shell() {
           Skip to main content
         </a>
         <IntroShowreel />
+        <RealityCurtain />
         <CartDrawer />
         <BagToast />
         <SizeChoiceDialog />
