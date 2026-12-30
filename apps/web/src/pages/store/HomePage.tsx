@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { ProductGridSkeleton } from "@/components/feedback/Skeleton";
 import { DepthStackHero } from "@/components/hero/DepthStackHero";
 import { ProductShowcaseSlider } from "@/components/home/ProductShowcaseSlider";
-import { RevealBlock, RevealHeading, RevealMedia, ScrollParallax, SpecimenRule } from "@/components/motion/ScrollPrimitives";
+import { RevealBand, RevealBlock, RevealHeading, RevealMedia, ScrollParallax, SpecimenRule } from "@/components/motion/ScrollPrimitives";
 import { ProductCard } from "@/components/product/ProductCard";
 import { Button } from "@/components/ui/Button";
 import { StateMessage } from "@/components/ui/StateMessage";
@@ -230,8 +230,8 @@ export default function HomePage() {
                 const activeId = rowIdx === 0 ? activeCatRow1 : activeCatRow2;
                 const setActiveId = rowIdx === 0 ? setActiveCatRow1 : setActiveCatRow2;
                 return (
+                  <RevealBlock key={rowIdx} delay={rowIdx * 0.08} y={28}>
                   <div
-                    key={rowIdx}
                     onMouseLeave={() => setActiveId(null)}
                     className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:gap-4 lg:overflow-visible lg:pb-0"
                   >
@@ -286,6 +286,7 @@ export default function HomePage() {
                       );
                     })}
                   </div>
+                  </RevealBlock>
                 );
               })}
           </div>
@@ -432,7 +433,8 @@ export default function HomePage() {
 
       {/* 06 / Single deliberate full-bleed Ink editorial band (Paper → Ink → Paper → Ink rhythm) */}
       {editorialProduct?.images[0]?.url ? (
-        <section className="surface-ink relative z-10 mt-16 mx-[calc(50%-50vw)] w-screen border-y border-[var(--ink-line)] py-12 sm:py-16">
+        <RevealBand className="relative z-10 mt-16 mx-[calc(50%-50vw)] w-screen">
+        <section className="surface-ink border-y border-[var(--ink-line)] py-12 sm:py-16">
           <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 sm:px-6 md:grid-cols-[1.05fr_0.95fr] lg:gap-12">
             <div className="relative aspect-[4/5] max-h-[500px] w-full overflow-hidden rounded-[4px] border border-[var(--ink-line)] bg-[#211e19] md:aspect-auto md:h-[440px]">
               <ScrollParallax offset={28} className="h-[114%] -mt-[7%] w-full">
@@ -481,10 +483,12 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+        </RevealBand>
       ) : null}
 
-      {/* 07 / Built in Chennai — calm paper band before Ink footer */}
-      <section className="relative z-10 mt-16 grid gap-6 rounded-[4px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-6 sm:p-8 md:grid-cols-[1.3fr_auto] md:items-center">
+      {/* 07 / Built in Chennai — calm surface band before Ink footer */}
+      <RevealBlock y={30} className="relative z-10 mt-16">
+      <section className="grid gap-6 rounded-[4px] border border-[var(--fg-line)] bg-[var(--surface-card)] p-6 sm:p-8 md:grid-cols-[1.3fr_auto] md:items-center">
         <RevealHeading>
           <p className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[var(--fg-accent)]">
             07 / Built in Chennai
@@ -511,6 +515,7 @@ export default function HomePage() {
           </Link>
         </div>
       </section>
+      </RevealBlock>
     </div>
   );
 }

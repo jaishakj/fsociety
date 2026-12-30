@@ -25,14 +25,43 @@ export function RevealHeading({
 }) {
   const reduceMotion = useReducedMotion();
   return (
+    <div className={`overflow-hidden ${className}`}>
+      <motion.div
+        initial={reduceMotion ? false : { y: "34%", opacity: 0 }}
+        whileInView={{ y: "0%", opacity: 1 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={
+          reduceMotion
+            ? { duration: 0.01 }
+            : { duration: 0.7, delay: Math.min(delay, 0.24), ease: REVEAL_EASE }
+        }
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
+/** Major colour-band boundary transition: rising clip-path wipe + gentle settle (Paper ↔ Ink). */
+export function RevealBand({
+  children,
+  className = "",
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const reduceMotion = useReducedMotion();
+  return (
     <motion.div
-      initial={reduceMotion ? false : { y: 26, opacity: 0 }}
-      whileInView={{ y: 0, opacity: 1 }}
-      viewport={{ once: true, amount: 0.18 }}
+      initial={reduceMotion ? false : { clipPath: "inset(9% 0% 0% 0%)", y: 28, opacity: 0.15 }}
+      whileInView={{ clipPath: "inset(0% 0% 0% 0%)", y: 0, opacity: 1 }}
+      viewport={{ once: true, amount: 0.16 }}
       transition={
         reduceMotion
           ? { duration: 0.01 }
-          : { duration: 0.68, delay: Math.min(delay, 0.24), ease: REVEAL_EASE }
+          : { duration: 0.76, delay: Math.min(delay, 0.2), ease: REVEAL_EASE }
       }
       className={className}
     >
